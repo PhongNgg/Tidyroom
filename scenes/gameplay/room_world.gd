@@ -1,0 +1,293 @@
+class_name RoomWorld
+extends Node2D
+## Không gian căn phòng 45° oblique chứa nền phòng, nội thất tĩnh, toàn bộ RoomItem,
+## RoomCamera (Pan/Zoom) và hiệu ứng quét sáng khi thắng (ALL CLEAR!).
+
+signal item_picked(instance_id: int)
+
+var camera: RoomCamera
+var items_container: Node2D
+var room_items: Dictionary = {} # instance_id -> RoomItem
+var _blueprint: RoomBlueprint = null
+var _backdrop_rect: ColorRect = null
+var _bg_sprite: Sprite2D = null
+var _sheen_rect: ColorRect = null
+var _sheen_mat: ShaderMaterial = null
+var _occlusion_ref: OcclusionGraph = null
+
+
+func _ready() -> void:
+	_backdrop_rect = ColorRect.new()
+	_backdrop_rect.size = Vector2(4400.0, 4400.0)
+	_backdrop_rect.position = Vector2(-2200.0, -2200.0)
+	_backdrop_rect.color = Color("#FCEEE2")
+	_backdrop_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop_rect.z_index = -200
+	add_child(_backdrop_rect)
+
+	camera = RoomCamera.new()
+	camera.name = "RoomCamera"
+	camera.enabled = true
+	add_child(camera)
+	camera.tap_detected.connect(_on_camera_tap)
+
+	items_container = Node2D.new()
+	items_container.name = "ItemsContainer"
+	add_child(items_container)
+
+	# Lớp quét ánh sáng chiến thắng (Room Sheen Shader) phủ trọn room_bounds 1400x1520
+	_sheen_rect = ColorRect.new()
+	_sheen_rect.size = Vector2(1600.0, 1700.0)
+	_sheen_rect.position = Vector2(-800.0, -620.0)
+	_sheen_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheen_rect.z_index = 3900
+	_sheen_rect.visible = false
+	var shader := load("res://shaders/room_sheen.gdshader") as Shader
+	if shader != null:
+		_sheen_mat = ShaderMaterial.new()
+		_sheen_mat.shader = shader
+		_sheen_rect.material = _sheen_mat
+	add_child(_sheen_rect)
+
+
+func load_room(
+	level_data: LevelData,
+	blueprint: RoomBlueprint,
+	catalog: ContentCatalog,
+	graph: OcclusionGraph,
+	active_filter: Dictionary = {}
+) -> void:
+	clear_room()
+	_blueprint = blueprint
+	_occlusion_ref = graph
+	camera.setup_bounds(blueprint.room_bounds)
+
+	if blueprint.background_texture != null:
+		var bg_img := blueprint.background_texture.get_image()
+		if bg_img != null and bg_img.get_width() > 8 and bg_img.get_height() > 8:
+			if bg_img.is_compressed():
+				bg_img.decompress()
+			_backdrop_rect.color = bg_img.get_pixel(6, 6)
+		else:
+			_backdrop_rect.color = blueprint.wall_color
+		_bg_sprite = Sprite2D.new()
+		_bg_sprite.texture = blueprint.background_texture
+		_bg_sprite.position = Vector2(0.0, 45.0)
+		var tex_w := maxf(1.0, blueprint.background_texture.get_size().x)
+		var bg_scale := 1420.0 / tex_w
+		_bg_sprite.scale = Vector2(bg_scale, bg_scale)
+		_bg_sprite.z_index = -100
+		add_child(_bg_sprite)
+
+	# Sắp xếp toàn bộ vật phẩm theo z_order tăng dần để gán draw_rank nén (0..N-1 << 4096)
+	var ordered_items: Array[PlacedItemData] = level_data.placed_items.duplicate()
+	ordered_items.sort_custom(func(a: PlacedItemData, b: PlacedItemData) -> bool:
+		if a.z_order != b.z_order:
+			return a.z_order < b.z_order
+		return a.instance_id < b.instance_id
+	)
+
+	var use_filter := not active_filter.is_empty()
+	var draw_rank := 0
+	for pi in ordered_items:
+		if use_filter and not active_filter.has(pi.instance_id):
+			continue
+		var idef := catalog.get_item(pi.item_id)
+		if idef == null:
+			continue
+		var node := RoomItem.new()
+		node.name = "Item_%d" % pi.instance_id
+		items_container.add_child(node)
+		node.setup(pi, idef, draw_rank)
+		draw_rank += 1
+		node.set_occluded(not graph.is_free(pi.instance_id), false)
+		room_items[pi.instance_id] = node
+
+		# Pop-in nhẹ theo tầng tạo cảm giác sống động khi vào màn
+		var target_scale := node.scale
+		node.scale = target_scale * 0.72
+		var delay := float(pi.layer_index) * 0.035
+		var tw := node.create_tween()
+		tw.tween_interval(delay)
+		tw.tween_property(node, "scale", target_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	queue_redraw()
+
+
+func respawn_item_from_undo(pi: PlacedItemData, idef: ItemDef, from_world_pos: Vector2, graph: OcclusionGraph) -> RoomItem:
+	## Trả vật phẩm từ Holding Tray bay mượt trở lại đúng vị trí cũ trong phòng!
+	if idef == null:
+		return null
+	var node := RoomItem.new()
+	node.name = "Item_%d" % pi.instance_id
+	items_container.add_child(node)
+	node.setup(pi, idef, 0)
+	room_items[pi.instance_id] = node
+	_recompute_draw_ranks()
+	sync_occlusion_visuals(graph)
+
+	var dest_pos := pi.position
+	var dest_scale := pi.scale
+	node.position = from_world_pos
+	node.scale = dest_scale * 0.48
+	node.z_index = 3500
+	var tw := node.create_tween().set_parallel(true)
+	tw.tween_property(node, "position", dest_pos, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "scale", dest_scale, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(node):
+			_recompute_draw_ranks()
+	)
+	return node
+
+
+func _recompute_draw_ranks() -> void:
+	var active_nodes: Array[RoomItem] = []
+	for iid in room_items.keys():
+		var n: RoomItem = room_items[iid]
+		if is_instance_valid(n) and not n.is_collected:
+			active_nodes.append(n)
+	active_nodes.sort_custom(func(a: RoomItem, b: RoomItem) -> bool:
+		if a.placed_data.z_order != b.placed_data.z_order:
+			return a.placed_data.z_order < b.placed_data.z_order
+		return a.placed_data.instance_id < b.placed_data.instance_id
+	)
+	for i in range(active_nodes.size()):
+		active_nodes[i].z_index = clampi(i, 0, 3400)
+
+
+func sync_occlusion_visuals(graph: OcclusionGraph) -> void:
+	for iid in room_items.keys():
+		var n: RoomItem = room_items[iid]
+		if is_instance_valid(n) and not n.is_collected:
+			n.set_occluded(not graph.is_free(int(iid)), true)
+
+
+func focus_camera_on_world_pos(world_pos: Vector2) -> void:
+	if camera == null or not is_inside_tree():
+		return
+	var target := Vector2(
+		clampf(world_pos.x, camera.room_bounds.position.x * 0.55, camera.room_bounds.end.x * 0.55),
+		clampf(world_pos.y, camera.room_bounds.position.y * 0.55, camera.room_bounds.end.y * 0.55)
+	)
+	var tw := create_tween()
+	tw.tween_property(camera, "position", target, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func clear_room() -> void:
+	for iid in room_items.keys():
+		var n: Node = room_items[iid]
+		if is_instance_valid(n):
+			n.queue_free()
+	room_items.clear()
+	if _bg_sprite != null and is_instance_valid(_bg_sprite):
+		_bg_sprite.queue_free()
+		_bg_sprite = null
+	_sheen_rect.visible = false
+
+
+func screen_to_world(screen_pos: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * screen_pos
+
+
+func world_to_screen(world_pos: Vector2) -> Vector2:
+	return get_canvas_transform() * world_pos
+
+
+func get_room_item(instance_id: int) -> RoomItem:
+	return room_items.get(instance_id, null)
+
+
+func remove_room_item_ref(instance_id: int) -> void:
+	room_items.erase(instance_id)
+
+
+func clear_all_hints() -> void:
+	for iid in room_items.keys():
+		var item: RoomItem = room_items[iid]
+		if is_instance_valid(item):
+			item.set_hint_active(false)
+
+
+func play_victory_sheen() -> void:
+	if _sheen_mat == null:
+		return
+	_sheen_rect.visible = true
+	_sheen_mat.set_shader_parameter("progress", -0.35)
+	var tw := create_tween()
+	tw.tween_method(
+		func(v: float) -> void: _sheen_mat.set_shader_parameter("progress", v),
+		-0.35,
+		1.35,
+		0.85
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void: _sheen_rect.visible = false)
+
+
+func _on_camera_tap(world_pos: Vector2) -> void:
+	## Duyệt từ placed_data.z_order cao nhất xuống thấp nhất để luôn chọn đúng vật nằm trên cùng!
+	var candidates: Array[RoomItem] = []
+	for iid in room_items.keys():
+		var node: RoomItem = room_items[iid]
+		if is_instance_valid(node) and not node.is_collected:
+			candidates.append(node)
+	candidates.sort_custom(func(a: RoomItem, b: RoomItem) -> bool:
+		if a.placed_data.z_order != b.placed_data.z_order:
+			return a.placed_data.z_order > b.placed_data.z_order
+		return a.placed_data.instance_id > b.placed_data.instance_id
+	)
+	for node in candidates:
+		if node.contains_world_point(world_pos):
+			item_picked.emit(node.placed_data.instance_id)
+			return
+
+
+func _draw() -> void:
+	if _blueprint == null or _bg_sprite != null:
+		return
+	var b := _blueprint.room_bounds
+
+	# Tường phía trên góc nhìn 45° cutaway
+	draw_rect(Rect2(b.position - Vector2(200, 260), b.size + Vector2(400, 420)), _blueprint.wall_color.darkened(0.25), true)
+
+	# 2 mảng tường chéo tạo góc phòng isometric 45°
+	var left_wall := PackedVector2Array([
+		Vector2(-520, -240),
+		Vector2(0, -470),
+		Vector2(0, -370),
+		Vector2(-460, -170),
+	])
+	var right_wall := PackedVector2Array([
+		Vector2(0, -470),
+		Vector2(520, -240),
+		Vector2(460, -170),
+		Vector2(0, -370),
+	])
+	draw_colored_polygon(left_wall, _blueprint.wall_color)
+	draw_colored_polygon(right_wall, _blueprint.wall_color.darkened(0.10))
+
+	# Sàn phòng chính (Spawn Zone 0)
+	if not _blueprint.spawn_zones.is_empty():
+		var floor_poly: PackedVector2Array = _blueprint.spawn_zones[0]
+		draw_colored_polygon(floor_poly, _blueprint.floor_color)
+		# Đường kẻ gạch/gỗ chéo nhẹ tạo cảm giác 45° oblique
+		for k in range(-6, 7):
+			var p1 := Vector2(-420.0, float(k) * 75.0)
+			var p2 := Vector2(420.0, float(k) * 75.0 - 180.0)
+			draw_line(p1, p2, _blueprint.floor_color.darkened(0.12), 2.0)
+		var border := PackedVector2Array(floor_poly)
+		border.append(floor_poly[0])
+		draw_polyline(border, _blueprint.accent_color, 8.0)
+
+	# Quầy / Bàn góc phải (Spawn Zone 1)
+	if _blueprint.spawn_zones.size() > 1:
+		var counter_poly: PackedVector2Array = _blueprint.spawn_zones[1]
+		draw_colored_polygon(counter_poly, _blueprint.accent_color.lightened(0.25))
+		var cb := PackedVector2Array(counter_poly)
+		cb.append(counter_poly[0])
+		draw_polyline(cb, _blueprint.accent_color.darkened(0.25), 5.0)
+
+	# Đồ nội thất tĩnh trang trí ở góc tường
+	for r in _blueprint.static_furniture_rects:
+		draw_rect(r, _blueprint.accent_color, true)
+		draw_rect(r.grow(-8.0), _blueprint.accent_color.lightened(0.18), true)

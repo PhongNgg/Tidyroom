@@ -1,0 +1,836 @@
+#!/usr/bin/env python3
+"""
+Offline Level Baker & Playliner Solver Verifier cho Tidy Room (Godot 4.7).
+Sinh sẵn 30 màn Starter Pack (res://data/levels/level_001.tres .. level_030.tres)
+tuân thủ chính xác thuật toán Reverse-Playliner + Sutherland-Hodgman Polygon Occlusion
++ LevelSolver (5 ô Tray cơ bản, 2 giỏ mở, không cần booster).
+"""
+
+import math
+import os
+import random
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "levels")
+MASTER_SEED = 20261222
+OCCLUSION_THRESHOLD = 0.15
+OVERLAP_MIN = 0.22
+OVERLAP_MAX = 0.62
+
+# Tier enum matching LevelData.DifficultyTier
+TIER_ONBOARDING = 0
+TIER_NORMAL = 1
+TIER_HARD = 2
+TIER_SUPER_HARD = 3
+TIER_RELIEF = 4
+
+TIER_NAMES = {
+    0: "ONBOARDING",
+    1: "NORMAL",
+    2: "HARD",
+    3: "SUPER_HARD",
+    4: "RELIEF",
+}
+
+SAWTOOTH_CYCLE = [
+    TIER_NORMAL,
+    TIER_NORMAL,
+    TIER_NORMAL,
+    TIER_HARD,
+    TIER_RELIEF,
+    TIER_NORMAL,
+    TIER_NORMAL,
+    TIER_HARD,
+    TIER_RELIEF,
+    TIER_SUPER_HARD,
+]
+
+# 40 Categories khớp 100% ContentCatalog.gd
+CATEGORIES = [
+    ("bottled_drink", "Bottled Drink", ["sauce_bottle", "shampoo_bottle"], (68, 114), False),
+    ("sauce_bottle", "Sauce Bottle", ["bottled_drink"], (64, 108), False),
+    ("onion_rings", "Onion Rings", ["popcorn", "fries"], (96, 86), False),
+    ("burger", "Burger", ["croissant", "sandwich"], (96, 88), False),
+    ("fries", "French Fries", ["popcorn", "onion_rings"], (82, 98), False),
+    ("popcorn", "Popcorn", ["fries", "onion_rings"], (90, 104), False),
+    ("coffee_cup", "Coffee Cup", ["ceramic_mug", "milkshake"], (74, 96), False),
+    ("ceramic_mug", "Ceramic Mug", ["coffee_cup", "milkshake"], (78, 88), False),
+    ("milkshake", "Milkshake", ["coffee_cup", "bottled_drink"], (70, 112), False),
+    ("croissant", "Croissant", ["burger", "sandwich"], (94, 74), False),
+    ("sandwich", "Sandwich", ["burger", "croissant"], (96, 80), False),
+    ("pizza_box", "Pizza Box", ["laptop", "sketch_frame"], (142, 118), True),
+    ("notebook", "Notebook", ["textbook", "comic_book"], (96, 112), False),
+    ("textbook", "Textbook", ["notebook", "comic_book"], (104, 118), False),
+    ("comic_book", "Comic Book", ["notebook", "textbook"], (98, 114), False),
+    ("paint_brush", "Paint Brush", ["pencil", "screwdriver"], (114, 48), False),
+    ("pencil", "Pencil", ["paint_brush", "toothbrush"], (108, 42), False),
+    ("paint_jar", "Paint Jar", ["ceramic_mug", "spray_can"], (72, 84), False),
+    ("sketch_frame", "Art Frame", ["pizza_box", "laptop"], (138, 116), True),
+    ("scissors", "Scissors", ["wrench", "screwdriver"], (106, 56), False),
+    ("laptop", "Laptop", ["pizza_box", "sketch_frame"], (146, 116), True),
+    ("clapperboard", "Clapperboard", ["speaker", "notebook"], (104, 92), False),
+    ("cinema_glasses", "3D Glasses", ["eyeglasses"], (106, 56), False),
+    ("eyeglasses", "Eyeglasses", ["cinema_glasses"], (102, 52), False),
+    ("speaker", "Speaker", ["clapperboard", "toy_block"], (94, 106), False),
+    ("headphones", "Headphones", ["eyeglasses", "bowling_ball"], (96, 94), False),
+    ("plush_toy", "Plush Toy", ["dino_toy", "rubber_duck"], (102, 102), False),
+    ("dino_toy", "Dino Toy", ["plush_toy", "rubber_duck"], (104, 98), False),
+    ("bowling_ball", "Bowling Ball", ["rubber_duck", "headphones"], (96, 96), False),
+    ("pillow", "Pillow", ["tshirt", "backpack"], (138, 114), True),
+    ("tshirt", "T-Shirt", ["pillow", "towel"], (126, 112), True),
+    ("backpack", "Backpack", ["pillow", "tshirt"], (132, 122), True),
+    ("shampoo_bottle", "Shampoo", ["bottled_drink", "spray_can"], (70, 114), False),
+    ("towel", "Rolled Towel", ["tshirt", "pillow"], (106, 78), False),
+    ("rubber_duck", "Rubber Duck", ["plush_toy", "dino_toy"], (84, 84), False),
+    ("toothbrush", "Toothbrush", ["pencil", "screwdriver"], (106, 40), False),
+    ("wrench", "Wrench", ["screwdriver", "scissors"], (118, 52), False),
+    ("screwdriver", "Screwdriver", ["wrench", "paint_brush"], (114, 44), False),
+    ("spray_can", "Spray Can", ["shampoo_bottle", "paint_jar"], (68, 110), False),
+    ("toy_block", "Toy Block", ["speaker", "fries"], (84, 84), False),
+]
+
+CAT_MAP = {c[0]: c for c in CATEGORIES}
+
+ROOMS = [
+    ("study_desk", "Study Desk", ["notebook", "textbook", "pencil", "scissors", "coffee_cup", "eyeglasses", "laptop", "backpack"]),
+    ("cozy_kitchen", "Cozy Kitchen", ["ceramic_mug", "bottled_drink", "sauce_bottle", "croissant", "sandwich", "pizza_box", "coffee_cup", "burger"]),
+    ("living_room", "Living Room", ["pillow", "headphones", "comic_book", "ceramic_mug", "plush_toy", "laptop", "eyeglasses", "popcorn"]),
+    ("mini_cafe", "Coffee Bar", ["coffee_cup", "croissant", "milkshake", "sandwich", "ceramic_mug", "bottled_drink", "burger", "fries"]),
+    ("bedroom_nook", "Cozy Bedroom", ["tshirt", "pillow", "backpack", "eyeglasses", "plush_toy", "notebook", "headphones", "laptop"]),
+    ("art_studio", "Art Studio", ["paint_brush", "paint_jar", "sketch_frame", "pencil", "scissors", "notebook", "ceramic_mug", "pillow", "backpack", "tshirt"]),
+    ("cinema_lobby", "Cinema Lobby", ["bottled_drink", "onion_rings", "burger", "fries", "popcorn", "clapperboard", "cinema_glasses", "plush_toy", "dino_toy", "laptop", "speaker", "bowling_ball", "milkshake", "pizza_box"]),
+    ("bathroom_vanity", "Bathroom Vanity", ["towel", "shampoo_bottle", "toothbrush", "rubber_duck", "spray_can", "ceramic_mug", "eyeglasses", "tshirt"]),
+    ("kids_playroom", "Kids Playroom", ["toy_block", "dino_toy", "plush_toy", "comic_book", "bowling_ball", "pillow", "backpack", "pencil", "rubber_duck", "headphones"]),
+    ("retro_garage", "Retro Workshop", ["wrench", "screwdriver", "spray_can", "scissors", "paint_jar", "speaker", "backpack", "bottled_drink", "pizza_box", "laptop"]),
+]
+
+MAIN_FLOOR_POLY = [
+    (0.0, -35.0),
+    (465.0, 310.0),
+    (0.0, 695.0),
+    (-465.0, 310.0),
+]
+
+CINEMA_FLOOR_POLY = [
+    (-20.0, -125.0),
+    (380.0, 170.0),
+    (-10.0, 490.0),
+    (-415.0, 185.0),
+]
+
+ACTIVE_FLOOR_POLY = MAIN_FLOOR_POLY
+
+
+def point_in_poly(x: float, y: float, poly: List[Tuple[float, float]]) -> bool:
+    inside = False
+    n = len(poly)
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) + 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def is_in_spawn_zones(x: float, y: float) -> bool:
+    return point_in_poly(x, y, ACTIVE_FLOOR_POLY)
+
+
+def sample_in_zones(rng: random.Random) -> Tuple[float, float]:
+    poly = ACTIVE_FLOOR_POLY
+    min_x = min(p[0] for p in poly)
+    max_x = max(p[0] for p in poly)
+    min_y = min(p[1] for p in poly)
+    max_y = max(p[1] for p in poly)
+    for _ in range(32):
+        cx = rng.uniform(min_x, max_x)
+        cy = rng.uniform(min_y, max_y)
+        if point_in_poly(cx, cy, poly):
+            return (cx, cy)
+    return ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5)
+
+
+def compute_item_poly(cx: float, cy: float, w: float, h: float, rot_deg: float) -> List[Tuple[float, float]]:
+    hw, hh = w * 0.46, h * 0.46
+    rad = math.radians(rot_deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
+    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in corners]
+
+
+def poly_area(poly: List[Tuple[float, float]]) -> float:
+    n = len(poly)
+    if n < 3:
+        return 0.0
+    s = 0.0
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        s += x1 * y2 - x2 * y1
+    return abs(s) * 0.5
+
+
+def clip_convex_polygons(subject: List[Tuple[float, float]], clip: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+    """Sutherland-Hodgman clipping for convex oriented boxes (counter-clockwise or clockwise)."""
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    # Ensure positive winding for clip polygon
+    signed = sum((clip[i][0] * clip[(i + 1) % len(clip)][1] - clip[(i + 1) % len(clip)][0] * clip[i][1]) for i in range(len(clip)))
+    if signed < 0:
+        clip = list(reversed(clip))
+
+    output = list(subject)
+    for i in range(len(clip)):
+        cp1 = clip[i]
+        cp2 = clip[(i + 1) % len(clip)]
+        inp = output
+        output = []
+        if not inp:
+            break
+        s = inp[-1]
+        for e in inp:
+            e_in = cross(cp1, cp2, e) >= 0
+            s_in = cross(cp1, cp2, s) >= 0
+            if e_in:
+                if not s_in:
+                    output.append(_line_intersect(s, e, cp1, cp2))
+                output.append(e)
+            elif s_in:
+                output.append(_line_intersect(s, e, cp1, cp2))
+            s = e
+    return output
+
+
+def _line_intersect(p1, p2, p3, p4):
+    x1, y1 = p1
+    x2, y2 = p2
+    x3, y3 = p3
+    x4, y4 = p4
+    denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+    if abs(denom) < 1e-12:
+        return p2
+    t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom
+    return (x1 + t * (x2 - x1), y1 + t * (y2 - y1))
+
+
+def overlap_area(poly_a, poly_b) -> float:
+    clipped = clip_convex_polygons(poly_a, poly_b)
+    return poly_area(clipped)
+
+
+def poly_aabb(poly):
+    xs = [p[0] for p in poly]
+    ys = [p[1] for p in poly]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def aabb_intersects(a, b) -> bool:
+    return not (a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1])
+
+
+@dataclass
+class Order:
+    category_id: str
+    display_name: str
+    required_count: int
+    wave_index: int
+    is_choke_order: bool
+
+
+@dataclass
+class Placed:
+    instance_id: int
+    item_id: str
+    category_id: str
+    x: float
+    y: float
+    rotation_deg: float
+    scale: float
+    layer_index: int
+    z_order: int
+    target_wave_index: int
+    w: float
+    h: float
+
+
+def get_profile(lv: int) -> dict:
+    if lv <= 5:
+        profiles = {
+            1: dict(level_number=1, tier=TIER_ONBOARDING, room_index=0, category_count=4, min_cnt=3, max_cnt=4, max_layers=1, choke_nodes=0, confusion_pairs=0, max_peak=1, tut="tap_basic"),
+            2: dict(level_number=2, tier=TIER_ONBOARDING, room_index=1, category_count=6, min_cnt=4, max_cnt=5, max_layers=2, choke_nodes=1, confusion_pairs=0, max_peak=2, tut="occlusion_zoom"),
+            3: dict(level_number=3, tier=TIER_ONBOARDING, room_index=2, category_count=8, min_cnt=4, max_cnt=5, max_layers=3, choke_nodes=1, confusion_pairs=1, max_peak=3, tut="tray_autotransfer"),
+            4: dict(level_number=4, tier=TIER_ONBOARDING, room_index=3, category_count=9, min_cnt=4, max_cnt=5, max_layers=3, choke_nodes=1, confusion_pairs=1, max_peak=3, tut="boosters_intro"),
+            5: dict(level_number=5, tier=TIER_ONBOARDING, room_index=4, category_count=10, min_cnt=4, max_cnt=6, max_layers=3, choke_nodes=2, confusion_pairs=2, max_peak=3, tut="graduation"),
+        }
+        return profiles[lv]
+    offset = lv - 6
+    cycle = offset // 10
+    pos = offset % 10
+    tier = SAWTOOTH_CYCLE[pos]
+    prog = min(1.0, math.log(cycle + 1) / math.log(12.0))
+    room_idx = (lv - 1) % 10
+    if lv == 6:
+        room_idx = 5
+    elif lv == 7:
+        room_idx = 6
+
+    if tier == TIER_NORMAL:
+        ramp = 1 if pos in (2, 6) else 0
+        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=12 + ramp * 2 + round(prog * 4), min_cnt=4, max_cnt=6, max_layers=3 + ramp, choke_nodes=2 + ramp, confusion_pairs=1 + ramp + round(prog * 2), max_peak=4, tut="")
+    elif tier == TIER_HARD:
+        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=18 + round(prog * 5), min_cnt=5, max_cnt=7, max_layers=5, choke_nodes=4, confusion_pairs=3 + round(prog * 2), max_peak=4, tut="")
+    elif tier == TIER_SUPER_HARD:
+        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=23 + round(prog * 6), min_cnt=5, max_cnt=7, max_layers=6, choke_nodes=5, confusion_pairs=5 + round(prog * 2), max_peak=4, tut="")
+    else:
+        return dict(level_number=lv, tier=TIER_RELIEF, room_index=room_idx, category_count=9 + round(prog * 2), min_cnt=4, max_cnt=5, max_layers=2, choke_nodes=1, confusion_pairs=0, max_peak=2, tut="")
+
+
+def build_occlusion(placed: List[Placed]):
+    ordered = sorted(placed, key=lambda p: p.z_order)
+    polys = {}
+    areas = {}
+    aabbs = {}
+    blocked_by = {p.instance_id: [] for p in ordered}
+    blocking = {p.instance_id: [] for p in ordered}
+    for p in ordered:
+        poly = compute_item_poly(p.x, p.y, p.w * p.scale, p.h * p.scale, p.rotation_deg)
+        polys[p.instance_id] = poly
+        areas[p.instance_id] = max(1.0, poly_area(poly))
+        aabbs[p.instance_id] = poly_aabb(poly)
+
+    n = len(ordered)
+    for i in range(n):
+        li = ordered[i]
+        la = aabbs[li.instance_id]
+        lp = polys[li.instance_id]
+        larea = areas[li.instance_id]
+        for j in range(i + 1, n):
+            ui = ordered[j]
+            if ui.z_order <= li.z_order:
+                continue
+            if not aabb_intersects(la, aabbs[ui.instance_id]):
+                continue
+            ov = overlap_area(lp, polys[ui.instance_id])
+            if ov / larea >= OCCLUSION_THRESHOLD:
+                blocked_by[li.instance_id].append(ui.instance_id)
+                blocking[ui.instance_id].append(li.instance_id)
+    return blocked_by, blocking
+
+
+def solve_level(orders: List[Order], placed: List[Placed], base_tray: int = 5):
+    blocked_by, blocking = build_occlusion(placed)
+    active = {p.instance_id: True for p in placed}
+    by_id = {p.instance_id: p for p in placed}
+
+    queue_idx = 0
+    slots = [None, None]
+    collected = [0, 0]
+    for s in range(2):
+        if queue_idx < len(orders):
+            slots[s] = orders[queue_idx]
+            queue_idx += 1
+
+    tray: List[str] = []
+    peak_tray = 0
+    peak_culprits: List[int] = []
+    # Khớp 100% Runtime: tray chạm base_tray (5/5) là THUA ngay, nên giới hạn sống tối đa là base_tray - 1 (= 4)
+    max_live_tray = max(1, base_tray - 1)
+
+    def all_done():
+        return queue_idx >= len(orders) and all(slots[s] is None or collected[s] >= slots[s].required_count for s in range(2))
+
+    def open_cats():
+        return [slots[s].category_id for s in range(2) if slots[s] is not None and collected[s] < slots[s].required_count]
+
+    def upcoming_rank(cat_id: str) -> int:
+        if cat_id in open_cats():
+            return 0
+        for idx in range(queue_idx, len(orders)):
+            if orders[idx].category_id == cat_id:
+                return (idx - queue_idx) + 1
+        return 999
+
+    def remove_from_graph(iid: int):
+        active[iid] = False
+        for child in list(blocking[iid]):
+            if active[child] and iid in blocked_by[child]:
+                blocked_by[child].remove(iid)
+
+    steps = 0
+    limit = len(placed) * 3 + 20
+    while not all_done() and steps < limit:
+        # 1. Auto-Transfer from Tray
+        moved_tray = False
+        keep = True
+        while keep:
+            keep = False
+            for s in range(2):
+                if slots[s] is None or collected[s] >= slots[s].required_count:
+                    continue
+                cat = slots[s].category_id
+                while cat in tray and collected[s] < slots[s].required_count:
+                    tray.remove(cat)
+                    collected[s] += 1
+                    moved_tray = True
+                    keep = True
+                if collected[s] >= slots[s].required_count:
+                    if queue_idx < len(orders):
+                        slots[s] = orders[queue_idx]
+                        collected[s] = 0
+                        queue_idx += 1
+                    else:
+                        slots[s] = None
+                        collected[s] = 0
+        if moved_tray:
+            continue
+
+        free_ids = [iid for iid, is_act in active.items() if is_act and len(blocked_by[iid]) == 0]
+        oc = open_cats()
+
+        # 2. Direct matching free pick
+        best_direct = -1
+        best_score = -1e9
+        for iid in free_ids:
+            cat = by_id[iid].category_id
+            slot_match = -1
+            rem_best = 999
+            for s in range(2):
+                if slots[s] is not None and slots[s].category_id == cat and collected[s] < slots[s].required_count:
+                    rem = slots[s].required_count - collected[s]
+                    if rem < rem_best:
+                        rem_best = rem
+                        slot_match = s
+            if slot_match != -1:
+                sc = (10 - rem_best) * 20.0 + len(blocking[iid]) * 5.0
+                if sc > best_score:
+                    best_score = sc
+                    best_direct = iid
+
+        if best_direct != -1:
+            cat = by_id[best_direct].category_id
+            for s in range(2):
+                if slots[s] is not None and slots[s].category_id == cat and collected[s] < slots[s].required_count:
+                    collected[s] += 1
+                    if collected[s] >= slots[s].required_count:
+                        if queue_idx < len(orders):
+                            slots[s] = orders[queue_idx]
+                            collected[s] = 0
+                            queue_idx += 1
+                        else:
+                            slots[s] = None
+                            collected[s] = 0
+                    break
+            remove_from_graph(best_direct)
+            steps += 1
+            continue
+
+        # 3. Pick blocker into tray (thất bại nếu thêm vào sẽ chạm ngưỡng đầy khay 5/5)
+        if len(tray) >= max_live_tray:
+            culprits = [iid for iid, is_act in active.items() if is_act and by_id[iid].category_id in oc and len(blocked_by[iid]) > 0]
+            return False, peak_tray, culprits, peak_culprits
+
+        # Reverse BFS for needed ancestors
+        dist = {}
+        q = []
+        for iid, is_act in active.items():
+            if is_act and by_id[iid].category_id in oc:
+                for b in blocked_by[iid]:
+                    if b not in dist:
+                        dist[b] = 1
+                        q.append(b)
+        head = 0
+        while head < len(q):
+            cur = q[head]
+            head += 1
+            if dist[cur] >= 5:
+                continue
+            for up in blocked_by[cur]:
+                if up not in dist:
+                    dist[up] = dist[cur] + 1
+                    q.append(up)
+
+        best_blocker = -1
+        best_bscore = -1e9
+        for iid in free_ids:
+            sc = 0.0
+            for ch in blocking[iid]:
+                if active[ch] and by_id[ch].category_id in oc:
+                    sc += 120.0 if len(blocked_by[ch]) == 1 else 45.0
+            if iid in dist:
+                sc += max(10.0, 80.0 - dist[iid] * 18.0)
+            rk = upcoming_rank(by_id[iid].category_id)
+            if rk <= 2:
+                sc += 35.0 / max(1, rk)
+            elif rk <= 4:
+                sc += 12.0
+            sc += len(blocking[iid]) * 3.0
+            if sc > best_bscore:
+                best_bscore = sc
+                best_blocker = iid
+
+        if best_blocker == -1:
+            return False, peak_tray, [], peak_culprits
+        tray.append(by_id[best_blocker].category_id)
+        if len(tray) > peak_tray:
+            peak_tray = len(tray)
+            peak_culprits = [iid for iid, is_act in active.items() if is_act and by_id[iid].category_id in oc and len(blocked_by[iid]) > 0]
+        remove_from_graph(best_blocker)
+        steps += 1
+
+    return all_done(), peak_tray, [], peak_culprits
+
+
+def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List[str], seed: int):
+    rng = random.Random(seed)
+
+    # Select categories
+    target_cnt = min(prof["category_count"], len(CATEGORIES))
+    chosen: List[str] = []
+    pref_copy = list(pref_cats)
+    rng.shuffle(pref_copy)
+    for c in pref_copy:
+        if len(chosen) >= target_cnt:
+            break
+        if c in CAT_MAP and c not in chosen:
+            chosen.append(c)
+
+    pairs_added = 0
+    for c in list(chosen):
+        if pairs_added >= prof["confusion_pairs"] or len(chosen) >= target_cnt:
+            break
+        for partner in CAT_MAP[c][2]:
+            if partner in CAT_MAP and partner not in chosen and len(chosen) < target_cnt:
+                chosen.append(partner)
+                pairs_added += 1
+                break
+
+    all_cids = [c[0] for c in CATEGORIES]
+    rng.shuffle(all_cids)
+    for c in all_cids:
+        if len(chosen) >= target_cnt:
+            break
+        if c not in chosen:
+            chosen.append(c)
+    rng.shuffle(chosen)
+
+    # Choke waves
+    choke_set = set()
+    if prof["choke_nodes"] > 0 and len(chosen) > 3:
+        span = max(1, (len(chosen) - 2) - 2 + 1)
+        step = max(2.0, span / float(prof["choke_nodes"]))
+        cur = 2.0
+        for _ in range(prof["choke_nodes"]):
+            choke_set.add(max(2, min(len(chosen) - 2, round(cur))))
+            cur += step
+
+    orders: List[Order] = []
+    for w, cid in enumerate(chosen):
+        orders.append(Order(
+            category_id=cid,
+            display_name=CAT_MAP[cid][1],
+            required_count=rng.randint(prof["min_cnt"], prof["max_cnt"]),
+            wave_index=w,
+            is_choke_order=(w in choke_set),
+        ))
+
+    max_layers = max(1, prof["max_layers"])
+    max_lidx = max_layers - 1
+    raw_items: List[Placed] = []
+    buried_targets: Dict[int, List[Placed]] = {}
+    iid = 1
+    total_planned = sum(o.required_count for o in orders)
+    density_scale = 0.74 if total_planned > 135 else (0.78 if total_planned > 115 else (0.86 if total_planned > 90 else 1.0))
+
+    for o in orders:
+        w = o.wave_index
+        cat_w, cat_h = CAT_MAP[o.category_id][3]
+        is_canopy = CAT_MAP[o.category_id][4]
+        for k in range(o.required_count):
+            v = rng.randint(1, 3)
+            rot = round(rng.uniform(-22.0, 22.0), 1)
+            sc = round(rng.uniform(0.94, 1.06) * density_scale, 3)
+            is_choke_buried = False
+            if max_layers == 1:
+                lidx = 0
+            elif w <= 1:
+                lidx = max_lidx
+            elif o.is_choke_order and k == o.required_count - 1:
+                lidx = 0
+                is_choke_buried = True
+            elif o.is_choke_order and k == o.required_count - 2 and max_layers >= 3:
+                lidx = min(1, max_lidx - 1)
+                is_choke_buried = True
+            else:
+                wp = float(w) / float(max(1, len(orders) - 1))
+                dl = round((1.0 - wp * 0.72) * max_lidx)
+                lidx = max(0, min(max_lidx, dl + rng.randint(-1, 1)))
+                if is_canopy:
+                    lidx = min(max_lidx, lidx + 1)
+
+            p = Placed(
+                instance_id=iid,
+                item_id=f"{o.category_id}_v{v}",
+                category_id=o.category_id,
+                x=0.0,
+                y=0.0,
+                rotation_deg=rot,
+                scale=sc,
+                layer_index=lidx,
+                z_order=0,
+                target_wave_index=w,
+                w=cat_w,
+                h=cat_h,
+            )
+            iid += 1
+            raw_items.append(p)
+            if is_choke_buried and w + 1 < len(orders):
+                buried_targets.setdefault(w + 1, []).append(p)
+
+    raw_items.sort(key=lambda it: (it.layer_index, it.target_wave_index))
+    by_layer: Dict[int, List[Placed]] = {l: [] for l in range(max_layers)}
+    z_counter = 10
+
+    for p in raw_items:
+        same_l = by_layer[p.layer_index]
+        low_l = by_layer[p.layer_index - 1] if p.layer_index > 0 else []
+        anchor = None
+        if p.layer_index > 0 and buried_targets.get(p.target_wave_index):
+            anchor = buried_targets[p.target_wave_index].pop(0)
+
+        px, py = _place_item(p, same_l, low_l, anchor, rng)
+        p.x, p.y = round(px, 1), round(py, 1)
+        p.z_order = p.layer_index * 1000 + z_counter
+        z_counter += 1
+        same_l.append(p)
+
+    # Auto-repair loop (nhắm trúng culprits kẹt hoặc peak_culprits gây tràn khay)
+    max_z = max(p.z_order for p in raw_items)
+    max_allowed_peak = min(4, prof["max_peak"])
+    for _repair in range(32):
+        solvable, peak_tray, culprits, peak_culprits = solve_level(orders, raw_items, 5)
+        if solvable and peak_tray <= max_allowed_peak:
+            bb, _ = build_occlusion(raw_items)
+            buried_ratio = sum(1 for v in bb.values() if len(v) > 0) / float(len(raw_items))
+            di = compute_di(orders, raw_items, buried_ratio, peak_tray)
+            return {
+                "profile": prof,
+                "room_id": room_id,
+                "room_title": room_title,
+                "seed": seed,
+                "orders": orders,
+                "placed": raw_items,
+                "peak_tray": peak_tray,
+                "burial_ratio": round(buried_ratio, 2),
+                "difficulty_index": di,
+            }
+        target_culprits = culprits if culprits else peak_culprits
+        promoted = False
+        for cid in target_culprits[:2]:
+            for p in raw_items:
+                if p.instance_id == cid:
+                    max_z += 15
+                    p.z_order = max_z
+                    p.layer_index = max_lidx
+                    promoted = True
+                    break
+        if not promoted:
+            bb, _ = build_occlusion(raw_items)
+            buried_early = sorted([p for p in raw_items if len(bb[p.instance_id]) > 0], key=lambda x: x.target_wave_index)
+            for p in buried_early[:2]:
+                max_z += 15
+                p.z_order = max_z
+                p.layer_index = max_lidx
+    return None
+
+
+def generate_level(lv: int):
+    global ACTIVE_FLOOR_POLY
+    prof = get_profile(lv)
+    base_seed = ((MASTER_SEED * 1664525 + lv * 1013904223 + 374761393) & 0x7FFFFFFF)
+    room_id, room_title, pref_cats = ROOMS[prof["room_index"] % len(ROOMS)]
+    ACTIVE_FLOOR_POLY = CINEMA_FLOOR_POLY if room_id == "cinema_lobby" else MAIN_FLOOR_POLY
+
+    for attempt in range(10):
+        seed = ((base_seed * 1664525 + attempt * 9973 + 17) & 0x7FFFFFFF)
+        res = _generate_attempt(prof, room_id, room_title, pref_cats, seed)
+        if res is not None:
+            return res
+
+    # Fallback nấc 1: giảm max_layers xuống 2
+    safe_prof = dict(prof)
+    safe_prof["max_layers"] = min(2, prof["max_layers"])
+    safe_prof["choke_nodes"] = min(1, prof["choke_nodes"])
+    for f_try in range(4):
+        seed = ((base_seed * 1664525 + (77777 + f_try * 131)) & 0x7FFFFFFF)
+        res = _generate_attempt(safe_prof, room_id, room_title, pref_cats, seed)
+        if res is not None:
+            return res
+
+    # Fallback nấc 2 tuyệt đối: 1 lớp phẳng
+    safe_prof["max_layers"] = 1
+    safe_prof["choke_nodes"] = 0
+    res = _generate_attempt(safe_prof, room_id, room_title, pref_cats, (base_seed + 99991) & 0x7FFFFFFF)
+    if res is not None:
+        return res
+    raise RuntimeError(f"Failed to generate solvable level {lv}")
+
+
+def _place_item(p: Placed, same_l: List[Placed], low_l: List[Placed], anchor: Optional[Placed], rng: random.Random):
+    pw, ph = p.w * p.scale, p.h * p.scale
+    if anchor is not None:
+        tpoly = compute_item_poly(anchor.x, anchor.y, anchor.w * anchor.scale, anchor.h * anchor.scale, anchor.rotation_deg)
+        tarea = max(1.0, poly_area(tpoly))
+        rad = (math.hypot(pw, ph) + math.hypot(anchor.w * anchor.scale, anchor.h * anchor.scale)) * 0.22
+        for _ in range(24):
+            ang = rng.uniform(0.0, math.tau)
+            dist = rng.uniform(rad * 0.35, rad * 0.85)
+            cx = anchor.x + math.cos(ang) * dist
+            cy = anchor.y + math.sin(ang) * dist
+            if not is_in_spawn_zones(cx, cy):
+                continue
+            cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg)
+            ratio = overlap_area(tpoly, cpoly) / tarea
+            if OVERLAP_MIN <= ratio <= OVERLAP_MAX:
+                return (cx, cy)
+
+    best_pos = sample_in_zones(rng)
+    best_pen = 1e9
+    min_dist = max(pw, ph) * 0.72
+    for _ in range(24):
+        cx, cy = sample_in_zones(rng)
+        pen = 0.0
+        for o in same_l:
+            d = math.hypot(cx - o.x, cy - o.y)
+            if d < min_dist:
+                pen += (min_dist - d) * 4.0
+        if low_l:
+            cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg)
+            nice = False
+            for lw in low_l:
+                if (cx - lw.x) ** 2 + (cy - lw.y) ** 2 > 220.0 ** 2:
+                    continue
+                lpoly = compute_item_poly(lw.x, lw.y, lw.w * lw.scale, lw.h * lw.scale, lw.rotation_deg)
+                larea = max(1.0, poly_area(lpoly))
+                ratio = overlap_area(lpoly, cpoly) / larea
+                if ratio > OVERLAP_MAX:
+                    pen += (ratio - OVERLAP_MAX) * 350.0
+                elif ratio >= OVERLAP_MIN:
+                    nice = True
+            if nice:
+                pen -= 15.0
+        if pen < best_pen:
+            best_pen = pen
+            best_pos = (cx, cy)
+            if pen <= 0.0:
+                break
+    return best_pos
+
+
+def compute_di(orders: List[Order], placed: List[Placed], burial_ratio: float, peak_tray: int) -> float:
+    n_score = min(1.0, len(placed) / 180.0) * 100.0
+    b_score = min(1.0, burial_ratio / 0.75) * 100.0
+    present = {o.category_id for o in orders}
+    pair_hits = sum(1 for cid in present for partner in CAT_MAP[cid][2] if partner in present)
+    s_score = min(1.0, (pair_hits * 0.5) / 6.0) * 100.0
+    p_score = min(1.0, peak_tray / 5.0) * 100.0
+    return round(0.25 * n_score + 0.25 * b_score + 0.20 * s_score + 0.30 * p_score, 1)
+
+
+def write_tres(level_dict: dict, out_path: str) -> None:
+    prof = level_dict["profile"]
+    orders: List[Order] = level_dict["orders"]
+    placed: List[Placed] = level_dict["placed"]
+    load_steps = 1 + 3 + len(orders) + len(placed)
+
+    lines = [
+        f'[gd_resource type="Resource" script_class="LevelData" load_steps={load_steps} format=3]',
+        "",
+        '[ext_resource type="Script" path="res://data/schemas/level_data.gd" id="1_level"]',
+        '[ext_resource type="Script" path="res://data/schemas/basket_order_data.gd" id="2_order"]',
+        '[ext_resource type="Script" path="res://data/schemas/placed_item_data.gd" id="3_placed"]',
+        "",
+    ]
+
+    order_refs = []
+    for i, o in enumerate(orders):
+        oid = f"BasketOrderData_{i}"
+        order_refs.append(f'SubResource("{oid}")')
+        lines += [
+            f'[sub_resource type="Resource" id="{oid}"]',
+            'script = ExtResource("2_order")',
+            f'category_id = &"{o.category_id}"',
+            f'display_name = "{o.display_name}"',
+            f"required_count = {o.required_count}",
+            f"wave_index = {o.wave_index}",
+            f'is_choke_order = {"true" if o.is_choke_order else "false"}',
+            "",
+        ]
+
+    placed_refs = []
+    for p in placed:
+        pid = f"PlacedItemData_{p.instance_id}"
+        placed_refs.append(f'SubResource("{pid}")')
+        lines += [
+            f'[sub_resource type="Resource" id="{pid}"]',
+            'script = ExtResource("3_placed")',
+            f"instance_id = {p.instance_id}",
+            f'item_id = &"{p.item_id}"',
+            f'category_id = &"{p.category_id}"',
+            f"position = Vector2({p.x}, {p.y})",
+            f"rotation_deg = {p.rotation_deg}",
+            f"scale = Vector2({p.scale}, {p.scale})",
+            f"layer_index = {p.layer_index}",
+            f"z_order = {p.z_order}",
+            f"target_wave_index = {p.target_wave_index}",
+            "",
+        ]
+
+    lines += [
+        "[resource]",
+        'script = ExtResource("1_level")',
+        f'level_number = {prof["level_number"]}',
+        f'difficulty_tier = {prof["tier"]}',
+        f'room_blueprint_id = &"{level_dict["room_id"]}"',
+        f'room_title = "{level_dict["room_title"]}"',
+        f'generation_seed = {level_dict["seed"]}',
+        "base_tray_slots = 5",
+        "max_tray_slots = 7",
+        "initial_open_baskets = 2",
+        "max_baskets = 3",
+        f'tutorial_step_type = "{prof["tut"]}"',
+        f'basket_queue = Array[ExtResource("2_order")]([{", ".join(order_refs)}])',
+        f'placed_items = Array[ExtResource("3_placed")]([{", ".join(placed_refs)}])',
+        "solver_verified = true",
+        f'solver_peak_tray = {level_dict["peak_tray"]}',
+        f'difficulty_index = {level_dict["difficulty_index"]}',
+        f'burial_ratio = {level_dict["burial_ratio"]}',
+        f'max_layer_depth = {prof["max_layers"]}',
+        "",
+    ]
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def main() -> None:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    print(f"{'Lv':>3} | {'Tier':<10} | {'Room':<15} | {'Items':>5} | {'Cats':>4} | {'Lay':>3} | {'Burial':>6} | {'Peak':>4} | {'DI':>5} | Status")
+    print("-" * 82)
+    for lv in range(1, 31):
+        data = generate_level(lv)
+        out_path = os.path.join(OUT_DIR, f"level_{lv:03d}.tres")
+        write_tres(data, out_path)
+        prof = data["profile"]
+        print(
+            f"{lv:>3} | {TIER_NAMES[prof['tier']]:<10} | {data['room_title']:<15} | "
+            f"{len(data['placed']):>5} | {len(data['orders']):>4} | {prof['max_layers']:>3} | "
+            f"{data['burial_ratio']*100:>5.1f}% | {data['peak_tray']:>4} | {data['difficulty_index']:>5.1f} | SOLVABLE"
+        )
+
+
+if __name__ == "__main__":
+    main()

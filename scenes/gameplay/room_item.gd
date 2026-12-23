@@ -1,0 +1,311 @@
+class_name RoomItem
+extends Node2D
+## Đại diện trực quan cho 1 vật phẩm trong phòng chơi.
+## - Khi ItemDef.texture != null: tự động hiển thị Sprite2D + pixel-accurate BitMap hit-test.
+## - Khi chưa có PNG thật: tự vẽ hình 2.5D stylized rõ hình dáng để test trọn vẹn gameplay ngay.
+
+const HIGHLIGHT_SHADER := preload("res://shaders/outline_highlight.gdshader")
+
+var placed_data: PlacedItemData
+var item_def: ItemDef
+var is_occluded: bool = false
+var is_collected: bool = false
+
+var _sprite: Sprite2D = null
+var _shadow_sprite: Sprite2D = null
+var _highlight_mat: ShaderMaterial = null
+var _blocked_cross: Label = null
+var _hint_active: bool = false
+var _hint_time: float = 0.0
+var _flash_amount: float = 0.0
+var _base_pos: Vector2 = Vector2.ZERO
+var _base_scale: Vector2 = Vector2.ONE
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
+	placed_data = data
+	item_def = def
+	position = data.position
+	_base_pos = data.position
+	rotation_degrees = data.rotation_deg
+	scale = data.scale
+	_base_scale = data.scale
+	# Dùng rank nén 0..N-1 thay cho z_order thô để tuyệt đối không vượt giới hạn ±4096 của Godot!
+	z_index = clampi(draw_rank, 0, 3400)
+
+	if item_def != null and item_def.texture != null:
+		var sp_scale := item_def.get_sprite_scale()
+
+		# Bóng đổ mềm 2.5D dưới mỗi vật phẩm giúp nổi khối rõ rệt khi chồng lớp!
+		_shadow_sprite = Sprite2D.new()
+		_shadow_sprite.texture = item_def.texture
+		_shadow_sprite.scale = sp_scale
+		_shadow_sprite.position = Vector2(5.0, 8.0)
+		_shadow_sprite.modulate = Color(0.05, 0.03, 0.08, 0.28)
+		add_child(_shadow_sprite)
+
+		_sprite = Sprite2D.new()
+		_sprite.texture = item_def.texture
+		_sprite.scale = sp_scale
+		if HIGHLIGHT_SHADER != null:
+			_highlight_mat = ShaderMaterial.new()
+			_highlight_mat.shader = HIGHLIGHT_SHADER
+			_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
+			_sprite.material = _highlight_mat
+		add_child(_sprite)
+
+	_blocked_cross = Label.new()
+	_blocked_cross.text = "X"
+	_blocked_cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_blocked_cross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_blocked_cross.add_theme_font_size_override("font_size", 42)
+	_blocked_cross.add_theme_color_override("font_color", Color(1.0, 0.22, 0.24))
+	_blocked_cross.add_theme_color_override("font_outline_color", Color.WHITE)
+	_blocked_cross.add_theme_constant_override("outline_size", 8)
+	_blocked_cross.position = Vector2(-24.0, -28.0)
+	_blocked_cross.size = Vector2(48.0, 56.0)
+	_blocked_cross.visible = false
+	_blocked_cross.z_index = 3800
+	add_child(_blocked_cross)
+
+	set_process(false)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	var needs_redraw := false
+	if _hint_active:
+		_hint_time += delta
+		var pulse := 1.0 + 0.08 * sin(_hint_time * 6.5)
+		scale = _base_scale * pulse
+		if _highlight_mat != null:
+			_highlight_mat.set_shader_parameter("highlight_color", Color(1.0, 0.92, 0.35, 1.0))
+			_highlight_mat.set_shader_parameter("highlight_strength", 0.95)
+		needs_redraw = true
+	if _flash_amount > 0.0:
+		_flash_amount = maxf(0.0, _flash_amount - delta * 3.5)
+		if _highlight_mat != null and not _hint_active:
+			_highlight_mat.set_shader_parameter("highlight_color", Color(1.0, 0.96, 0.80, 1.0))
+			_highlight_mat.set_shader_parameter("highlight_strength", _flash_amount)
+		needs_redraw = true
+	if not _hint_active and _flash_amount <= 0.0:
+		if _highlight_mat != null:
+			_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
+		set_process(false)
+	if needs_redraw and _sprite == null:
+		queue_redraw()
+
+
+func set_occluded(occluded: bool, animate: bool = false) -> void:
+	is_occluded = occluded
+	var target_mod := Color(0.84, 0.84, 0.88, 1.0) if occluded else Color.WHITE
+	if animate and is_inside_tree():
+		var tw := create_tween()
+		tw.tween_property(self, "modulate", target_mod, 0.18)
+	else:
+		modulate = target_mod
+
+
+func contains_world_point(world_pos: Vector2) -> bool:
+	if is_collected or item_def == null:
+		return false
+	var local_pos := to_local(world_pos)
+	var half := item_def.get_half_extents()
+	if absf(local_pos.x) > half.x or absf(local_pos.y) > half.y:
+		return false
+
+	# Hit-test chính xác từng pixel qua BitMap alpha (đã quy đổi ngược _sprite.scale)!
+	var bm := item_def.get_hit_bitmap()
+	if bm != null and item_def.texture != null:
+		var sp_scale := item_def.get_sprite_scale()
+		var unscaled_pos := Vector2(local_pos.x / sp_scale.x, local_pos.y / sp_scale.y)
+		var tex_size := item_def.texture.get_size()
+		var px := Vector2i(int(unscaled_pos.x + tex_size.x * 0.5), int(unscaled_pos.y + tex_size.y * 0.5))
+		if px.x < 0 or px.y < 0 or px.x >= bm.get_size().x or px.y >= bm.get_size().y:
+			return false
+		return bm.get_bitv(px)
+	return true
+
+
+func play_blocked_feedback() -> void:
+	## Rung ngang tắt dần + hiện dấu X đỏ chuẩn Tidy Room khi chạm vật đang bị đè.
+	var tw := create_tween()
+	tw.tween_property(self, "position:x", _base_pos.x - 9.0, 0.045)
+	tw.tween_property(self, "position:x", _base_pos.x + 9.0, 0.06)
+	tw.tween_property(self, "position:x", _base_pos.x - 5.0, 0.05)
+	tw.tween_property(self, "position:x", _base_pos.x, 0.05)
+
+	_blocked_cross.visible = true
+	_blocked_cross.modulate = Color.WHITE
+	_blocked_cross.scale = Vector2(0.4, 0.4)
+	_blocked_cross.pivot_offset = _blocked_cross.size * 0.5
+	var ctw := create_tween()
+	ctw.tween_property(_blocked_cross, "scale", Vector2(1.15, 1.15), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	ctw.tween_interval(0.18)
+	ctw.tween_property(_blocked_cross, "modulate:a", 0.0, 0.14)
+	ctw.tween_callback(func() -> void: _blocked_cross.visible = false)
+
+
+func play_blocker_flash() -> void:
+	## Nháy sáng nhẹ các vật đang đè lên trên để người chơi biết ngay phải nhấc vật nào trước.
+	_flash_amount = 1.0
+	set_process(true)
+	var tw := create_tween()
+	tw.tween_property(self, "scale", _base_scale * 1.08, 0.10).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "scale", _base_scale, 0.12).set_trans(Tween.TRANS_SINE)
+
+
+func set_hint_active(active: bool) -> void:
+	_hint_active = active
+	_hint_time = 0.0
+	if active:
+		set_process(true)
+	else:
+		scale = _base_scale
+		if _flash_amount <= 0.0:
+			if _highlight_mat != null:
+				_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
+			set_process(false)
+	queue_redraw()
+
+
+func play_fly_to_world_target(target_world_pos: Vector2, on_arrived: Callable) -> void:
+	## Đường bay cong Parabol Quadratic Bézier + squash & stretch chuẩn game casual mobile.
+	is_collected = true
+	set_hint_active(false)
+	z_index = 3500
+	modulate = Color.WHITE
+
+	var start_pos := global_position
+	var mid_pos := (start_pos + target_world_pos) * 0.5 + Vector2(0.0, -140.0)
+	var tw := create_tween()
+	# Squash ngắn tạo lực bật
+	tw.tween_property(self, "scale", _base_scale * Vector2(1.14, 0.86), 0.05)
+	tw.parallel().tween_property(self, "rotation_degrees", rotation_degrees + 12.0, 0.05)
+	# Bay theo đường cong Bézier
+	tw.tween_method(
+		func(t: float) -> void:
+			var a := start_pos.lerp(mid_pos, t)
+			var b := mid_pos.lerp(target_world_pos, t)
+			global_position = a.lerp(b, t)
+			var s := lerpf(1.22, 0.42, t)
+			scale = _base_scale * s,
+		0.0,
+		1.0,
+		0.34
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if on_arrived.is_valid():
+			on_arrived.call()
+		queue_free()
+	)
+
+
+func _draw() -> void:
+	if item_def == null or _sprite != null:
+		return
+	var sz := item_def.size_px
+	var half := sz * 0.5
+	var base := item_def.base_color
+	var detail := item_def.detail_color
+	var outline := item_def.accent_color
+	if _flash_amount > 0.01:
+		base = base.lerp(Color(1.0, 0.96, 0.72), _flash_amount * 0.65)
+	if _hint_active:
+		var pulse := 0.5 + 0.5 * sin(_hint_time * 6.5)
+		draw_circle(Vector2.ZERO, maxf(half.x, half.y) * 0.95, Color(1.0, 0.92, 0.30, 0.25 + 0.22 * pulse))
+
+	# Đổ bóng mềm 2.5D xuống sàn/vật bên dưới
+	draw_set_transform(Vector2(5.0, 8.0), 0.0, Vector2.ONE)
+	_draw_shape_silhouette(sz, Color(0.05, 0.03, 0.08, 0.26), Color.TRANSPARENT, Color.TRANSPARENT, false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# Vẽ thân vật phẩm + viền crisp
+	_draw_shape_silhouette(sz, base, detail, outline, true)
+
+	# Nhãn ngắn tinh tế trên placeholder để người chơi phân biệt tức thì khi chưa có PNG thật
+	var font := ThemeDB.fallback_font
+	if font != null:
+		var short_txt := item_def.display_label
+		if short_txt.length() > 10:
+			short_txt = short_txt.split(" ")[0]
+		var font_sz := 14
+		var text_size := font.get_string_size(short_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, font_sz)
+		var text_pos := Vector2(-text_size.x * 0.5, text_size.y * 0.28)
+		draw_string_outline(font, text_pos, short_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, 4, Color(0.12, 0.08, 0.06, 0.85))
+		draw_string(font, text_pos, short_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, Color.WHITE)
+
+
+func _draw_shape_silhouette(sz: Vector2, base: Color, detail: Color, outline: Color, with_details: bool) -> void:
+	var half := sz * 0.5
+	match item_def.shape_kind:
+		ItemDef.PlaceholderShape.BOTTLE:
+			var body := Rect2(Vector2(-half.x * 0.75, -half.y * 0.35), Vector2(sz.x * 0.75, sz.y * 0.82))
+			var neck := Rect2(Vector2(-half.x * 0.32, -half.y * 0.92), Vector2(sz.x * 0.32, sz.y * 0.62))
+			draw_rect(body, base, true)
+			draw_rect(neck, base, true)
+			if with_details:
+				draw_rect(Rect2(Vector2(-half.x * 0.36, -half.y * 0.96), Vector2(sz.x * 0.36, sz.y * 0.14)), detail, true)
+				draw_rect(Rect2(Vector2(-half.x * 0.68, -half.y * 0.05), Vector2(sz.x * 0.68, sz.y * 0.34)), detail, true)
+				draw_rect(body, outline, false, 3.0)
+				draw_rect(neck, outline, false, 2.5)
+		ItemDef.PlaceholderShape.BURGER:
+			draw_circle(Vector2(0, -half.y * 0.15), half.x * 0.88, base)
+			draw_rect(Rect2(Vector2(-half.x * 0.88, -half.y * 0.10), Vector2(sz.x * 0.88, sz.y * 0.45)), base, true)
+			if with_details:
+				draw_rect(Rect2(Vector2(-half.x * 0.92, -half.y * 0.04), Vector2(sz.x * 0.92, sz.y * 0.14)), Color("#66BB6A"), true)
+				draw_rect(Rect2(Vector2(-half.x * 0.90, half.y * 0.10), Vector2(sz.x * 0.90, sz.y * 0.14)), Color("#5D4037"), true)
+				draw_arc(Vector2(0, -half.y * 0.15), half.x * 0.88, PI, TAU, 24, outline, 3.0)
+		ItemDef.PlaceholderShape.RING_BASKET:
+			draw_circle(Vector2.ZERO, minf(half.x, half.y) * 0.92, base)
+			if with_details:
+				draw_circle(Vector2.ZERO, minf(half.x, half.y) * 0.58, detail)
+				draw_circle(Vector2.ZERO, minf(half.x, half.y) * 0.25, base)
+				draw_arc(Vector2.ZERO, minf(half.x, half.y) * 0.92, 0.0, TAU, 28, outline, 3.5)
+		ItemDef.PlaceholderShape.MUG_CUP:
+			var cup := Rect2(Vector2(-half.x * 0.72, -half.y * 0.72), Vector2(sz.x * 0.72, sz.y * 0.78))
+			draw_rect(cup, base, true)
+			if with_details:
+				draw_arc(Vector2(half.x * 0.42, 0.0), half.x * 0.34, -PI * 0.5, PI * 0.5, 16, base, 7.0)
+				draw_rect(Rect2(Vector2(-half.x * 0.62, -half.y * 0.62), Vector2(sz.x * 0.62, sz.y * 0.16)), detail, true)
+				draw_rect(cup, outline, false, 3.0)
+		ItemDef.PlaceholderShape.LAPTOP_CANOPY, ItemDef.PlaceholderShape.BAG_PILLOW:
+			var r := Rect2(-half * 0.92, sz * 0.92)
+			draw_rect(r, base, true)
+			if with_details:
+				draw_rect(Rect2(-half * 0.76, sz * Vector2(0.76, 0.42)), detail, true)
+				draw_rect(r, outline, false, 3.5)
+		ItemDef.PlaceholderShape.PLUSH_ROUND:
+			var rad := minf(half.x, half.y) * 0.78
+			draw_circle(Vector2(-rad * 0.68, -rad * 0.72), rad * 0.36, base)
+			draw_circle(Vector2(rad * 0.68, -rad * 0.72), rad * 0.36, base)
+			draw_circle(Vector2.ZERO, rad, base)
+			if with_details:
+				draw_circle(Vector2(0, rad * 0.18), rad * 0.45, detail)
+				draw_circle(Vector2(-rad * 0.3, -rad * 0.12), 4.5, Color(0.12, 0.1, 0.1))
+				draw_circle(Vector2(rad * 0.3, -rad * 0.12), 4.5, Color(0.12, 0.1, 0.1))
+				draw_arc(Vector2.ZERO, rad, 0.0, TAU, 28, outline, 3.0)
+		ItemDef.PlaceholderShape.LONG_TOOL, ItemDef.PlaceholderShape.GLASSES:
+			var bar := Rect2(Vector2(-half.x * 0.92, -half.y * 0.55), Vector2(sz.x * 0.92, sz.y * 0.55))
+			draw_rect(bar, base, true)
+			if with_details:
+				draw_rect(Rect2(Vector2(-half.x * 0.92, -half.y * 0.55), Vector2(sz.x * 0.34, sz.y * 0.55)), detail, true)
+				draw_rect(bar, outline, false, 3.0)
+		ItemDef.PlaceholderShape.BALL_SPHERE:
+			var br := minf(half.x, half.y) * 0.90
+			draw_circle(Vector2.ZERO, br, base)
+			if with_details:
+				draw_circle(Vector2(-br * 0.28, -br * 0.32), br * 0.18, detail)
+				draw_circle(Vector2(br * 0.15, -br * 0.20), br * 0.10, outline)
+				draw_circle(Vector2(br * 0.32, 0.02), br * 0.10, outline)
+				draw_arc(Vector2.ZERO, br, 0.0, TAU, 28, outline, 3.5)
+		_: # BOX_CARTON, BOOK_FLAT
+			var box := Rect2(-half * 0.88, sz * 0.88)
+			draw_rect(box, base, true)
+			if with_details:
+				draw_rect(Rect2(Vector2(-half.x * 0.88, -half.y * 0.88), Vector2(sz.x * 0.88, sz.y * 0.24)), detail, true)
+				draw_rect(box, outline, false, 3.0)
