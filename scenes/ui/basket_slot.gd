@@ -157,7 +157,7 @@ func update_view(state_dict: Dictionary, free_fills_left: int, can_unlock_more: 
 
 
 func get_drop_target_screen_pos() -> Vector2:
-	return _bin_container.global_position + Vector2(_bin_container.size.x * 0.5, _bin_container.size.y * 0.35)
+	return _bin_container.global_position + Vector2(_bin_container.size.x * 0.5, _bin_container.size.y * 0.30)
 
 
 func play_collect_bounce() -> void:

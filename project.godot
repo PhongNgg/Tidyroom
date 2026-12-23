@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; Tidy Room - Godot 4.7 Project (Playliner Endless Edition)
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -39,15 +44,10 @@ enabled=PackedStringArray("res://addons/tidy_room_editor/plugin.cfg")
 
 theme/custom_font="res://assets/fonts/LilitaOne-Regular.ttf"
 
-[input_devices]
-
-pointing/emulate_touch_from_mouse=false
-
 [rendering]
 
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
 textures/canvas_textures/default_texture_filter=2
+renderer/rendering_method="mobile"
 textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_2d=2
 environment/defaults/default_clear_color=Color(0.16, 0.14, 0.2, 1)

@@ -60,8 +60,8 @@ func load_room(
 	clear_room()
 	_blueprint = blueprint
 	_occlusion_ref = graph
-	camera.setup_bounds(blueprint.room_bounds)
 
+	var bg_world_rect := Rect2()
 	if blueprint.background_texture != null:
 		var bg_img := blueprint.background_texture.get_image()
 		if bg_img != null and bg_img.get_width() > 8 and bg_img.get_height() > 8:
@@ -73,11 +73,22 @@ func load_room(
 		_bg_sprite = Sprite2D.new()
 		_bg_sprite.texture = blueprint.background_texture
 		_bg_sprite.position = Vector2(0.0, 45.0)
-		var tex_w := maxf(1.0, blueprint.background_texture.get_size().x)
+		var tex_sz := blueprint.background_texture.get_size()
+		var tex_w := maxf(1.0, tex_sz.x)
 		var bg_scale := 1420.0 / tex_w
 		_bg_sprite.scale = Vector2(bg_scale, bg_scale)
+		_bg_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var bg_shader := load("res://shaders/room_backdrop_sharp.gdshader") as Shader
+		if bg_shader != null:
+			var bg_mat := ShaderMaterial.new()
+			bg_mat.shader = bg_shader
+			_bg_sprite.material = bg_mat
 		_bg_sprite.z_index = -100
 		add_child(_bg_sprite)
+		var scaled_sz := tex_sz * bg_scale
+		bg_world_rect = Rect2(_bg_sprite.position - scaled_sz * 0.5, scaled_sz)
+
+	camera.setup_bounds(blueprint.room_bounds, bg_world_rect)
 
 	# Sắp xếp toàn bộ vật phẩm theo z_order tăng dần để gán draw_rank nén (0..N-1 << 4096)
 	var ordered_items: Array[PlacedItemData] = level_data.placed_items.duplicate()
@@ -166,10 +177,7 @@ func sync_occlusion_visuals(graph: OcclusionGraph) -> void:
 func focus_camera_on_world_pos(world_pos: Vector2) -> void:
 	if camera == null or not is_inside_tree():
 		return
-	var target := Vector2(
-		clampf(world_pos.x, camera.room_bounds.position.x * 0.55, camera.room_bounds.end.x * 0.55),
-		clampf(world_pos.y, camera.room_bounds.position.y * 0.55, camera.room_bounds.end.y * 0.55)
-	)
+	var target := camera.clamp_world_pos(world_pos)
 	var tw := create_tween()
 	tw.tween_property(camera, "position", target, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 

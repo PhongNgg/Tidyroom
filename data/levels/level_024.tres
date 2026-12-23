@@ -1,633 +1,651 @@
-[gd_resource type="Resource" script_class="LevelData" load_steps=58 format=3]
+[gd_resource type="Resource" script_class="LevelData" format=3]
 
-[ext_resource type="Script" path="res://data/schemas/level_data.gd" id="1_level"]
-[ext_resource type="Script" path="res://data/schemas/basket_order_data.gd" id="2_order"]
-[ext_resource type="Script" path="res://data/schemas/placed_item_data.gd" id="3_placed"]
+[ext_resource type="Script" path="res://data/schemas/basket_order_data.gd" id="1_3h8gd"]
+[ext_resource type="Script" path="res://data/schemas/placed_item_data.gd" id="2_1pdmg"]
+[ext_resource type="Script" path="res://data/schemas/level_data.gd" id="3_35dou"]
 
-[sub_resource type="Resource" id="BasketOrderData_0"]
-script = ExtResource("2_order")
-category_id = &"clapperboard"
-display_name = "Clapperboard"
+[sub_resource type="Resource" id="Resource_yv71i"]
+script = ExtResource("1_3h8gd")
+category_id = &"notebook"
+display_name = "Notebook"
 required_count = 5
-wave_index = 0
-is_choke_order = false
 
-[sub_resource type="Resource" id="BasketOrderData_1"]
-script = ExtResource("2_order")
-category_id = &"fries"
-display_name = "French Fries"
+[sub_resource type="Resource" id="Resource_4ovjn"]
+script = ExtResource("1_3h8gd")
+category_id = &"coffee_cup"
+display_name = "Coffee Cup"
 required_count = 5
 wave_index = 1
-is_choke_order = false
 
-[sub_resource type="Resource" id="BasketOrderData_2"]
-script = ExtResource("2_order")
-category_id = &"burger"
-display_name = "Burger"
-required_count = 4
+[sub_resource type="Resource" id="Resource_mcqk8"]
+script = ExtResource("1_3h8gd")
+category_id = &"toothbrush"
+display_name = "Toothbrush"
+required_count = 5
 wave_index = 2
 is_choke_order = true
 
-[sub_resource type="Resource" id="BasketOrderData_3"]
-script = ExtResource("2_order")
-category_id = &"coffee_cup"
-display_name = "Coffee Cup"
-required_count = 4
+[sub_resource type="Resource" id="Resource_ljp8x"]
+script = ExtResource("1_3h8gd")
+category_id = &"burger"
+display_name = "Burger"
+required_count = 5
 wave_index = 3
-is_choke_order = false
 
-[sub_resource type="Resource" id="BasketOrderData_4"]
-script = ExtResource("2_order")
-category_id = &"ceramic_mug"
-display_name = "Ceramic Mug"
-required_count = 4
-wave_index = 4
-is_choke_order = false
-
-[sub_resource type="Resource" id="BasketOrderData_5"]
-script = ExtResource("2_order")
+[sub_resource type="Resource" id="Resource_uyqev"]
+script = ExtResource("1_3h8gd")
 category_id = &"bottled_drink"
 display_name = "Bottled Drink"
-required_count = 4
-wave_index = 5
-is_choke_order = false
+required_count = 5
+wave_index = 4
 
-[sub_resource type="Resource" id="BasketOrderData_6"]
-script = ExtResource("2_order")
+[sub_resource type="Resource" id="Resource_5ys3j"]
+script = ExtResource("1_3h8gd")
+category_id = &"fries"
+display_name = "French Fries"
+required_count = 5
+wave_index = 5
+
+[sub_resource type="Resource" id="Resource_62ogk"]
+script = ExtResource("1_3h8gd")
+category_id = &"croissant"
+display_name = "Croissant"
+required_count = 5
+wave_index = 6
+
+[sub_resource type="Resource" id="Resource_sq4xs"]
+script = ExtResource("1_3h8gd")
 category_id = &"sandwich"
 display_name = "Sandwich"
 required_count = 5
-wave_index = 6
-is_choke_order = false
-
-[sub_resource type="Resource" id="BasketOrderData_7"]
-script = ExtResource("2_order")
-category_id = &"backpack"
-display_name = "Backpack"
-required_count = 4
 wave_index = 7
-is_choke_order = false
 
-[sub_resource type="Resource" id="BasketOrderData_8"]
-script = ExtResource("2_order")
-category_id = &"croissant"
-display_name = "Croissant"
-required_count = 4
-wave_index = 8
-is_choke_order = false
-
-[sub_resource type="Resource" id="BasketOrderData_9"]
-script = ExtResource("2_order")
+[sub_resource type="Resource" id="Resource_b1bnq"]
+script = ExtResource("1_3h8gd")
 category_id = &"milkshake"
 display_name = "Milkshake"
 required_count = 5
-wave_index = 9
-is_choke_order = false
+wave_index = 8
 
-[sub_resource type="Resource" id="PlacedItemData_14"]
-script = ExtResource("3_placed")
-instance_id = 14
-item_id = &"burger_v3"
-category_id = &"burger"
-position = Vector2(-13.1, 95.0)
-rotation_deg = -3.8
-scale = Vector2(1.023, 1.023)
-layer_index = 0
+[sub_resource type="Resource" id="Resource_7umlo"]
+script = ExtResource("1_3h8gd")
+category_id = &"ceramic_mug"
+display_name = "Ceramic Mug"
+required_count = 4
+wave_index = 9
+
+[sub_resource type="Resource" id="Resource_7hoqc"]
+script = ExtResource("2_1pdmg")
+instance_id = 15
+item_id = &"toothbrush_v2"
+category_id = &"toothbrush"
+position = Vector2(208.75287, 365.08685)
+rotation_deg = -3.891695
+scale = Vector2(0.9994605, 0.9994605)
 z_order = 10
 target_wave_index = 2
 
-[sub_resource type="Resource" id="PlacedItemData_15"]
-script = ExtResource("3_placed")
-instance_id = 15
-item_id = &"coffee_cup_v2"
-category_id = &"coffee_cup"
-position = Vector2(-265.2, 219.2)
-rotation_deg = -6.9
-scale = Vector2(1.036, 1.036)
-layer_index = 1
-z_order = 1098
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_16"]
-script = ExtResource("3_placed")
-instance_id = 16
-item_id = &"coffee_cup_v3"
-category_id = &"coffee_cup"
-position = Vector2(229.0, 309.2)
-rotation_deg = -0.6
-scale = Vector2(0.957, 0.957)
-layer_index = 0
-z_order = 12
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_22"]
-script = ExtResource("3_placed")
-instance_id = 22
-item_id = &"ceramic_mug_v1"
-category_id = &"ceramic_mug"
-position = Vector2(-116.9, 292.7)
-rotation_deg = 18.6
-scale = Vector2(0.959, 0.959)
-layer_index = 0
-z_order = 13
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_23"]
-script = ExtResource("3_placed")
-instance_id = 23
-item_id = &"bottled_drink_v3"
-category_id = &"bottled_drink"
-position = Vector2(-313.2, 320.9)
-rotation_deg = -18.3
-scale = Vector2(1.04, 1.04)
-layer_index = 1
-z_order = 1068
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_29"]
-script = ExtResource("3_placed")
-instance_id = 29
-item_id = &"sandwich_v3"
-category_id = &"sandwich"
-position = Vector2(-173.1, 548.3)
-rotation_deg = 7.0
-scale = Vector2(0.987, 0.987)
-layer_index = 0
-z_order = 15
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_36"]
-script = ExtResource("3_placed")
-instance_id = 36
-item_id = &"croissant_v3"
-category_id = &"croissant"
-position = Vector2(60.7, 521.0)
-rotation_deg = -6.7
-scale = Vector2(1.038, 1.038)
-layer_index = 0
-z_order = 16
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_37"]
-script = ExtResource("3_placed")
-instance_id = 37
-item_id = &"croissant_v3"
-category_id = &"croissant"
-position = Vector2(263.1, 468.9)
-rotation_deg = 1.8
-scale = Vector2(0.988, 0.988)
-layer_index = 0
-z_order = 17
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_40"]
-script = ExtResource("3_placed")
-instance_id = 40
-item_id = &"milkshake_v1"
-category_id = &"milkshake"
-position = Vector2(-228.2, 320.1)
-rotation_deg = 10.9
-scale = Vector2(1.047, 1.047)
-layer_index = 0
-z_order = 18
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_41"]
-script = ExtResource("3_placed")
-instance_id = 41
-item_id = &"milkshake_v2"
-category_id = &"milkshake"
-position = Vector2(196.1, 118.0)
-rotation_deg = -18.8
-scale = Vector2(1.009, 1.009)
-layer_index = 0
-z_order = 19
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_42"]
-script = ExtResource("3_placed")
-instance_id = 42
-item_id = &"milkshake_v3"
-category_id = &"milkshake"
-position = Vector2(114.6, 358.7)
-rotation_deg = 9.4
-scale = Vector2(1.013, 1.013)
-layer_index = 0
-z_order = 20
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_1"]
-script = ExtResource("3_placed")
-instance_id = 1
-item_id = &"clapperboard_v3"
-category_id = &"clapperboard"
-position = Vector2(39.1, 120.1)
-rotation_deg = -12.7
-scale = Vector2(1.007, 1.007)
-layer_index = 1
-z_order = 1021
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_2"]
-script = ExtResource("3_placed")
-instance_id = 2
-item_id = &"clapperboard_v1"
-category_id = &"clapperboard"
-position = Vector2(340.2, 379.5)
-rotation_deg = -16.1
-scale = Vector2(0.986, 0.986)
-layer_index = 1
-z_order = 1083
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_3"]
-script = ExtResource("3_placed")
-instance_id = 3
-item_id = &"clapperboard_v2"
-category_id = &"clapperboard"
-position = Vector2(-116.3, 449.5)
-rotation_deg = 20.4
-scale = Vector2(1.023, 1.023)
-layer_index = 1
-z_order = 1023
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_4"]
-script = ExtResource("3_placed")
-instance_id = 4
-item_id = &"clapperboard_v2"
-category_id = &"clapperboard"
-position = Vector2(-396.1, 307.3)
-rotation_deg = 21.7
-scale = Vector2(1.017, 1.017)
-layer_index = 1
-z_order = 1113
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_5"]
-script = ExtResource("3_placed")
-instance_id = 5
-item_id = &"clapperboard_v3"
-category_id = &"clapperboard"
-position = Vector2(49.9, 304.3)
-rotation_deg = -6.8
-scale = Vector2(0.974, 0.974)
-layer_index = 1
-z_order = 1025
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_6"]
-script = ExtResource("3_placed")
-instance_id = 6
-item_id = &"fries_v1"
-category_id = &"fries"
-position = Vector2(-108.1, 343.5)
-rotation_deg = -17.9
-scale = Vector2(0.985, 0.985)
-layer_index = 1
-z_order = 1026
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_7"]
-script = ExtResource("3_placed")
-instance_id = 7
-item_id = &"fries_v2"
-category_id = &"fries"
-position = Vector2(-263.3, 434.8)
-rotation_deg = -7.2
-scale = Vector2(0.993, 0.993)
-layer_index = 1
-z_order = 1027
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_8"]
-script = ExtResource("3_placed")
-instance_id = 8
-item_id = &"fries_v1"
-category_id = &"fries"
-position = Vector2(-87.9, 157.7)
-rotation_deg = 11.4
-scale = Vector2(0.963, 0.963)
-layer_index = 1
-z_order = 1028
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_9"]
-script = ExtResource("3_placed")
-instance_id = 9
-item_id = &"fries_v1"
-category_id = &"fries"
-position = Vector2(84.9, 215.2)
-rotation_deg = 17.2
-scale = Vector2(0.98, 0.98)
-layer_index = 1
-z_order = 1029
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_10"]
-script = ExtResource("3_placed")
-instance_id = 10
-item_id = &"fries_v2"
-category_id = &"fries"
-position = Vector2(142.2, 96.3)
-rotation_deg = -15.5
-scale = Vector2(1.054, 1.054)
-layer_index = 1
-z_order = 1030
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_11"]
-script = ExtResource("3_placed")
-instance_id = 11
-item_id = &"burger_v1"
-category_id = &"burger"
-position = Vector2(-89.5, 42.1)
-rotation_deg = -2.9
-scale = Vector2(1.059, 1.059)
-layer_index = 1
-z_order = 1031
+[sub_resource type="Resource" id="Resource_72oak"]
+script = ExtResource("2_1pdmg")
+instance_id = 12
+item_id = &"toothbrush_v1"
+category_id = &"toothbrush"
+position = Vector2(16.243866, 470.79993)
+rotation_deg = -16.599901
+scale = Vector2(1.0249932, 1.0249932)
+z_order = 11
 target_wave_index = 2
 
-[sub_resource type="Resource" id="PlacedItemData_12"]
-script = ExtResource("3_placed")
-instance_id = 12
+[sub_resource type="Resource" id="Resource_6pxwi"]
+script = ExtResource("2_1pdmg")
+instance_id = 11
+item_id = &"toothbrush_v2"
+category_id = &"toothbrush"
+position = Vector2(-72.01755, 386.49725)
+rotation_deg = -6.152133
+scale = Vector2(0.9674723, 0.9674723)
+z_order = 12
+target_wave_index = 2
+
+[sub_resource type="Resource" id="Resource_58fwt"]
+script = ExtResource("2_1pdmg")
+instance_id = 20
 item_id = &"burger_v3"
 category_id = &"burger"
-position = Vector2(144.4, 385.3)
-rotation_deg = -20.3
-scale = Vector2(0.977, 0.977)
-layer_index = 1
-z_order = 1032
-target_wave_index = 2
+position = Vector2(29.536072, 1.4060059)
+rotation_deg = -3.0956821
+scale = Vector2(0.9793628, 0.9793628)
+z_order = 13
+target_wave_index = 3
 
-[sub_resource type="Resource" id="PlacedItemData_13"]
-script = ExtResource("3_placed")
-instance_id = 13
+[sub_resource type="Resource" id="Resource_kao30"]
+script = ExtResource("2_1pdmg")
+instance_id = 18
+item_id = &"burger_v2"
+category_id = &"burger"
+position = Vector2(309.6922, 329.34814)
+rotation_deg = -8.415109
+scale = Vector2(0.95134664, 0.95134664)
+z_order = 14
+target_wave_index = 3
+
+[sub_resource type="Resource" id="Resource_7b64s"]
+script = ExtResource("2_1pdmg")
+instance_id = 16
 item_id = &"burger_v1"
 category_id = &"burger"
-position = Vector2(-145.9, 523.5)
-rotation_deg = -21.5
-scale = Vector2(1.022, 1.022)
-layer_index = 1
-z_order = 1033
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_17"]
-script = ExtResource("3_placed")
-instance_id = 17
-item_id = &"coffee_cup_v2"
-category_id = &"coffee_cup"
-position = Vector2(15.3, 64.4)
-rotation_deg = -5.1
-scale = Vector2(0.946, 0.946)
-layer_index = 1
-z_order = 1034
+position = Vector2(-225.15565, 112.7854)
+rotation_deg = -3.4814568
+scale = Vector2(0.9960305, 0.9960305)
+z_order = 15
 target_wave_index = 3
 
-[sub_resource type="Resource" id="PlacedItemData_18"]
-script = ExtResource("3_placed")
-instance_id = 18
-item_id = &"coffee_cup_v3"
-category_id = &"coffee_cup"
-position = Vector2(16.6, 468.2)
-rotation_deg = -14.3
-scale = Vector2(1.003, 1.003)
-layer_index = 1
-z_order = 1035
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_19"]
-script = ExtResource("3_placed")
-instance_id = 19
-item_id = &"ceramic_mug_v2"
-category_id = &"ceramic_mug"
-position = Vector2(-141.6, 129.5)
-rotation_deg = 0.5
-scale = Vector2(0.953, 0.953)
-layer_index = 1
-z_order = 1036
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_20"]
-script = ExtResource("3_placed")
-instance_id = 20
-item_id = &"ceramic_mug_v2"
-category_id = &"ceramic_mug"
-position = Vector2(-186.3, 315.4)
-rotation_deg = -15.5
-scale = Vector2(0.965, 0.965)
-layer_index = 1
-z_order = 1037
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_21"]
-script = ExtResource("3_placed")
-instance_id = 21
-item_id = &"ceramic_mug_v2"
-category_id = &"ceramic_mug"
-position = Vector2(-25.4, 275.8)
-rotation_deg = -10.0
-scale = Vector2(1.052, 1.052)
-layer_index = 1
-z_order = 1038
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_24"]
-script = ExtResource("3_placed")
-instance_id = 24
+[sub_resource type="Resource" id="Resource_iktjc"]
+script = ExtResource("2_1pdmg")
+instance_id = 22
 item_id = &"bottled_drink_v3"
 category_id = &"bottled_drink"
-position = Vector2(188.1, 245.8)
-rotation_deg = -8.8
-scale = Vector2(1.005, 1.005)
-layer_index = 1
-z_order = 1039
-target_wave_index = 5
+position = Vector2(356.7119, 72.639435)
+rotation_deg = -14.0281315
+scale = Vector2(1.0579369, 1.0579369)
+z_order = 16
+target_wave_index = 4
 
-[sub_resource type="Resource" id="PlacedItemData_25"]
-script = ExtResource("3_placed")
-instance_id = 25
-item_id = &"bottled_drink_v2"
-category_id = &"bottled_drink"
-position = Vector2(165.8, 467.9)
-rotation_deg = 21.0
-scale = Vector2(0.996, 0.996)
-layer_index = 1
-z_order = 1040
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_26"]
-script = ExtResource("3_placed")
-instance_id = 26
-item_id = &"bottled_drink_v3"
-category_id = &"bottled_drink"
-position = Vector2(278.8, 425.6)
-rotation_deg = -7.1
-scale = Vector2(0.945, 0.945)
-layer_index = 1
-z_order = 1041
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_27"]
-script = ExtResource("3_placed")
+[sub_resource type="Resource" id="Resource_saxkh"]
+script = ExtResource("2_1pdmg")
 instance_id = 27
+item_id = &"fries_v3"
+category_id = &"fries"
+position = Vector2(-41.50531, 112.838165)
+rotation_deg = 1.7899799
+scale = Vector2(1.0541549, 1.0541549)
+z_order = 17
+target_wave_index = 5
+
+[sub_resource type="Resource" id="Resource_4knq8"]
+script = ExtResource("2_1pdmg")
+instance_id = 26
+item_id = &"fries_v2"
+category_id = &"fries"
+position = Vector2(-360.37714, 55.10321)
+rotation_deg = 0.051452637
+scale = Vector2(0.9506012, 0.9506012)
+z_order = 18
+target_wave_index = 5
+
+[sub_resource type="Resource" id="Resource_6cfgf"]
+script = ExtResource("2_1pdmg")
+instance_id = 35
+item_id = &"croissant_v2"
+category_id = &"croissant"
+position = Vector2(97.43262, 485.01306)
+rotation_deg = 5.959158
+scale = Vector2(0.9620159, 0.9620159)
+z_order = 19
+target_wave_index = 6
+
+[sub_resource type="Resource" id="Resource_5nd3l"]
+script = ExtResource("2_1pdmg")
+instance_id = 34
+item_id = &"croissant_v3"
+category_id = &"croissant"
+position = Vector2(210.33624, 150.02878)
+rotation_deg = -3.7294712
+scale = Vector2(0.95681435, 0.95681435)
+z_order = 20
+target_wave_index = 6
+
+[sub_resource type="Resource" id="Resource_i82q0"]
+script = ExtResource("2_1pdmg")
+instance_id = 39
 item_id = &"sandwich_v3"
 category_id = &"sandwich"
-position = Vector2(-54.9, 586.4)
-rotation_deg = 15.5
-scale = Vector2(0.983, 0.983)
-layer_index = 1
-z_order = 1042
-target_wave_index = 6
+position = Vector2(148.71674, -31.71022)
+rotation_deg = -15.419802
+scale = Vector2(0.99550754, 0.99550754)
+z_order = 21
+target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_28"]
-script = ExtResource("3_placed")
-instance_id = 28
-item_id = &"sandwich_v2"
-category_id = &"sandwich"
-position = Vector2(-342.6, 354.1)
-rotation_deg = -10.3
-scale = Vector2(0.972, 0.972)
-layer_index = 1
-z_order = 1043
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_30"]
-script = ExtResource("3_placed")
-instance_id = 30
-item_id = &"sandwich_v3"
-category_id = &"sandwich"
-position = Vector2(-271.8, 338.4)
-rotation_deg = -18.3
-scale = Vector2(1.015, 1.015)
-layer_index = 1
-z_order = 1044
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_31"]
-script = ExtResource("3_placed")
-instance_id = 31
+[sub_resource type="Resource" id="Resource_0hh1t"]
+script = ExtResource("2_1pdmg")
+instance_id = 38
 item_id = &"sandwich_v1"
 category_id = &"sandwich"
-position = Vector2(249.5, 175.1)
-rotation_deg = 12.9
-scale = Vector2(1.048, 1.048)
-layer_index = 1
-z_order = 1045
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_32"]
-script = ExtResource("3_placed")
-instance_id = 32
-item_id = &"backpack_v3"
-category_id = &"backpack"
-position = Vector2(-187.5, 225.2)
-rotation_deg = -5.0
-scale = Vector2(0.941, 0.941)
-layer_index = 1
-z_order = 1046
+position = Vector2(-345.8189, 167.06512)
+rotation_deg = 6.233259
+scale = Vector2(0.9875689, 0.9875689)
+z_order = 22
 target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_33"]
-script = ExtResource("3_placed")
-instance_id = 33
-item_id = &"backpack_v1"
-category_id = &"backpack"
-position = Vector2(354.2, 298.0)
-rotation_deg = 20.9
-scale = Vector2(1.048, 1.048)
-layer_index = 1
-z_order = 1047
+[sub_resource type="Resource" id="Resource_gh2k7"]
+script = ExtResource("2_1pdmg")
+instance_id = 37
+item_id = &"sandwich_v2"
+category_id = &"sandwich"
+position = Vector2(-76.00473, 528.00806)
+rotation_deg = 21.609676
+scale = Vector2(1.0483088, 1.0483088)
+z_order = 23
 target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_34"]
-script = ExtResource("3_placed")
-instance_id = 34
-item_id = &"backpack_v2"
-category_id = &"backpack"
-position = Vector2(-323.6, 260.1)
-rotation_deg = -15.1
-scale = Vector2(1.022, 1.022)
-layer_index = 1
-z_order = 1048
+[sub_resource type="Resource" id="Resource_j06dw"]
+script = ExtResource("2_1pdmg")
+instance_id = 36
+item_id = &"sandwich_v1"
+category_id = &"sandwich"
+position = Vector2(-41.553314, -136.14456)
+rotation_deg = 13.37323
+scale = Vector2(0.99510485, 0.99510485)
+z_order = 24
 target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_35"]
-script = ExtResource("3_placed")
-instance_id = 35
-item_id = &"backpack_v3"
-category_id = &"backpack"
-position = Vector2(452.5, 305.7)
-rotation_deg = -16.3
-scale = Vector2(0.997, 0.997)
-layer_index = 1
-z_order = 1049
-target_wave_index = 7
-
-[sub_resource type="Resource" id="PlacedItemData_38"]
-script = ExtResource("3_placed")
-instance_id = 38
-item_id = &"croissant_v3"
-category_id = &"croissant"
-position = Vector2(-100.6, 233.8)
-rotation_deg = 15.3
-scale = Vector2(0.995, 0.995)
-layer_index = 1
-z_order = 1050
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_39"]
-script = ExtResource("3_placed")
-instance_id = 39
-item_id = &"croissant_v3"
-category_id = &"croissant"
-position = Vector2(49.8, 587.4)
-rotation_deg = -14.3
-scale = Vector2(0.942, 0.942)
-layer_index = 1
-z_order = 1051
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_43"]
-script = ExtResource("3_placed")
-instance_id = 43
-item_id = &"milkshake_v2"
-category_id = &"milkshake"
-position = Vector2(329.0, 217.1)
-rotation_deg = 21.0
-scale = Vector2(0.996, 0.996)
-layer_index = 1
-z_order = 1052
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_44"]
-script = ExtResource("3_placed")
-instance_id = 44
+[sub_resource type="Resource" id="Resource_ooc81"]
+script = ExtResource("2_1pdmg")
+instance_id = 41
 item_id = &"milkshake_v3"
 category_id = &"milkshake"
-position = Vector2(124.6, 277.1)
-rotation_deg = 5.2
-scale = Vector2(0.99, 0.99)
+position = Vector2(-114.05005, 200.34811)
+rotation_deg = 18.708286
+scale = Vector2(0.9951721, 0.9951721)
+z_order = 25
+target_wave_index = 8
+
+[sub_resource type="Resource" id="Resource_fi8jw"]
+script = ExtResource("2_1pdmg")
+instance_id = 42
+item_id = &"milkshake_v2"
+category_id = &"milkshake"
+position = Vector2(59.733307, 374.41534)
+rotation_deg = -14.44375
+scale = Vector2(0.9478516, 0.9478516)
+z_order = 26
+target_wave_index = 8
+
+[sub_resource type="Resource" id="Resource_tm5a1"]
+script = ExtResource("2_1pdmg")
+instance_id = 44
+item_id = &"milkshake_v2"
+category_id = &"milkshake"
+position = Vector2(26.57016, 175.31274)
+rotation_deg = 6.8614807
+scale = Vector2(0.99365354, 0.99365354)
+z_order = 27
+target_wave_index = 8
+
+[sub_resource type="Resource" id="Resource_4qei6"]
+script = ExtResource("2_1pdmg")
+instance_id = 45
+item_id = &"milkshake_v2"
+category_id = &"milkshake"
+position = Vector2(383.68555, 201.31006)
+rotation_deg = -15.819484
+scale = Vector2(1.0165323, 1.0165323)
+z_order = 28
+target_wave_index = 8
+
+[sub_resource type="Resource" id="Resource_odgho"]
+script = ExtResource("2_1pdmg")
+instance_id = 46
+item_id = &"ceramic_mug_v2"
+category_id = &"ceramic_mug"
+position = Vector2(-86.92227, 32.142853)
+rotation_deg = -11.402265
+scale = Vector2(0.9718528, 0.9718528)
+z_order = 29
+target_wave_index = 9
+
+[sub_resource type="Resource" id="Resource_yuha0"]
+script = ExtResource("2_1pdmg")
+instance_id = 47
+item_id = &"ceramic_mug_v2"
+category_id = &"ceramic_mug"
+position = Vector2(-208.20674, 376.18195)
+rotation_deg = -14.978736
+scale = Vector2(1.0352875, 1.0352875)
+z_order = 30
+target_wave_index = 9
+
+[sub_resource type="Resource" id="Resource_3fq1r"]
+script = ExtResource("2_1pdmg")
+instance_id = 49
+item_id = &"ceramic_mug_v2"
+category_id = &"ceramic_mug"
+position = Vector2(137.81616, 90.97922)
+rotation_deg = 20.923466
+scale = Vector2(1.0431856, 1.0431856)
+z_order = 31
+target_wave_index = 9
+
+[sub_resource type="Resource" id="Resource_dtqdq"]
+script = ExtResource("2_1pdmg")
+instance_id = 1
+item_id = &"notebook_v1"
+category_id = &"notebook"
+position = Vector2(-232.23293, 68.34235)
+rotation_deg = 2.6958714
+scale = Vector2(1.0319841, 1.0319841)
+layer_index = 1
+z_order = 1032
+
+[sub_resource type="Resource" id="Resource_2p51l"]
+script = ExtResource("2_1pdmg")
+instance_id = 2
+item_id = &"notebook_v3"
+category_id = &"notebook"
+position = Vector2(259.7956, 47.934967)
+rotation_deg = 10.231289
+scale = Vector2(1.008422, 1.008422)
+layer_index = 1
+z_order = 1033
+
+[sub_resource type="Resource" id="Resource_0kdn6"]
+script = ExtResource("2_1pdmg")
+instance_id = 3
+item_id = &"notebook_v3"
+category_id = &"notebook"
+position = Vector2(326.48608, 149.84128)
+rotation_deg = -1.1072788
+scale = Vector2(0.9799496, 0.9799496)
+layer_index = 1
+z_order = 1034
+
+[sub_resource type="Resource" id="Resource_n7m1m"]
+script = ExtResource("2_1pdmg")
+instance_id = 4
+item_id = &"notebook_v2"
+category_id = &"notebook"
+position = Vector2(239.53027, 230.4559)
+rotation_deg = 1.8555508
+scale = Vector2(0.95941526, 0.95941526)
+layer_index = 1
+z_order = 1035
+
+[sub_resource type="Resource" id="Resource_3tef5"]
+script = ExtResource("2_1pdmg")
+instance_id = 5
+item_id = &"notebook_v3"
+category_id = &"notebook"
+position = Vector2(102.38428, 50.819153)
+rotation_deg = 12.278427
+scale = Vector2(1.0158863, 1.0158863)
+layer_index = 1
+z_order = 1036
+
+[sub_resource type="Resource" id="Resource_lytag"]
+script = ExtResource("2_1pdmg")
+instance_id = 6
+item_id = &"coffee_cup_v2"
+category_id = &"coffee_cup"
+position = Vector2(383.13806, 234.57593)
+rotation_deg = -5.553894
+scale = Vector2(1.0440898, 1.0440898)
+layer_index = 1
+z_order = 1037
+target_wave_index = 1
+
+[sub_resource type="Resource" id="Resource_42hqo"]
+script = ExtResource("2_1pdmg")
+instance_id = 7
+item_id = &"coffee_cup_v2"
+category_id = &"coffee_cup"
+position = Vector2(-384.59222, 141.2633)
+rotation_deg = 16.102661
+scale = Vector2(1.0233732, 1.0233732)
+layer_index = 1
+z_order = 1038
+target_wave_index = 1
+
+[sub_resource type="Resource" id="Resource_76tse"]
+script = ExtResource("2_1pdmg")
+instance_id = 8
+item_id = &"coffee_cup_v1"
+category_id = &"coffee_cup"
+position = Vector2(-44.93753, 436.0478)
+rotation_deg = 19.043736
+scale = Vector2(0.9763198, 0.9763198)
+layer_index = 1
+z_order = 1039
+target_wave_index = 1
+
+[sub_resource type="Resource" id="Resource_4a2or"]
+script = ExtResource("2_1pdmg")
+instance_id = 9
+item_id = &"coffee_cup_v1"
+category_id = &"coffee_cup"
+position = Vector2(185.76135, 6.281296)
+rotation_deg = 4.252304
+scale = Vector2(1.0477387, 1.0477387)
+layer_index = 1
+z_order = 1040
+target_wave_index = 1
+
+[sub_resource type="Resource" id="Resource_s3m5s"]
+script = ExtResource("2_1pdmg")
+instance_id = 10
+item_id = &"coffee_cup_v2"
+category_id = &"coffee_cup"
+position = Vector2(239.91846, 129.7135)
+rotation_deg = -5.7893677
+scale = Vector2(0.9546018, 0.9546018)
+layer_index = 1
+z_order = 1041
+target_wave_index = 1
+
+[sub_resource type="Resource" id="Resource_icjbo"]
+script = ExtResource("2_1pdmg")
+instance_id = 13
+item_id = &"toothbrush_v3"
+category_id = &"toothbrush"
+position = Vector2(91.76892, -40.17491)
+rotation_deg = -17.427513
+scale = Vector2(1.0137299, 1.0137299)
+layer_index = 1
+z_order = 1042
+target_wave_index = 2
+
+[sub_resource type="Resource" id="Resource_e14ms"]
+script = ExtResource("2_1pdmg")
+instance_id = 14
+item_id = &"toothbrush_v3"
+category_id = &"toothbrush"
+position = Vector2(-21.405823, 250.9548)
+rotation_deg = -20.680378
+scale = Vector2(0.9876246, 0.9876246)
+layer_index = 1
+z_order = 1043
+target_wave_index = 2
+
+[sub_resource type="Resource" id="Resource_jvlmt"]
+script = ExtResource("2_1pdmg")
+instance_id = 17
+item_id = &"burger_v1"
+category_id = &"burger"
+position = Vector2(186.00227, 395.4586)
+rotation_deg = 9.151609
+scale = Vector2(1.0129263, 1.0129263)
+layer_index = 1
+z_order = 1044
+target_wave_index = 3
+
+[sub_resource type="Resource" id="Resource_3gw1a"]
+script = ExtResource("2_1pdmg")
+instance_id = 19
+item_id = &"burger_v1"
+category_id = &"burger"
+position = Vector2(-80.36209, 111.18762)
+rotation_deg = 9.104477
+scale = Vector2(0.9458318, 0.9458318)
+layer_index = 1
+z_order = 1045
+target_wave_index = 3
+
+[sub_resource type="Resource" id="Resource_wwwym"]
+script = ExtResource("2_1pdmg")
+instance_id = 21
+item_id = &"bottled_drink_v2"
+category_id = &"bottled_drink"
+position = Vector2(-23.061737, 344.70856)
+rotation_deg = -19.425304
+scale = Vector2(0.9824565, 0.9824565)
+layer_index = 1
+z_order = 1046
+target_wave_index = 4
+
+[sub_resource type="Resource" id="Resource_b7f67"]
+script = ExtResource("2_1pdmg")
+instance_id = 25
+item_id = &"bottled_drink_v1"
+category_id = &"bottled_drink"
+position = Vector2(62.583588, 511.74493)
+rotation_deg = 5.391876
+scale = Vector2(1.052746, 1.052746)
+layer_index = 1
+z_order = 1047
+target_wave_index = 4
+
+[sub_resource type="Resource" id="Resource_og7fn"]
+script = ExtResource("2_1pdmg")
+instance_id = 24
+item_id = &"bottled_drink_v2"
+category_id = &"bottled_drink"
+position = Vector2(145.67255, 319.68848)
+rotation_deg = 14.098579
+scale = Vector2(0.970199, 0.970199)
+layer_index = 1
+z_order = 1048
+target_wave_index = 4
+
+[sub_resource type="Resource" id="Resource_d4i37"]
+script = ExtResource("2_1pdmg")
+instance_id = 23
+item_id = &"bottled_drink_v2"
+category_id = &"bottled_drink"
+position = Vector2(-257.98767, 172.48187)
+rotation_deg = -3.70302
+scale = Vector2(1.0544314, 1.0544314)
+layer_index = 1
+z_order = 1049
+target_wave_index = 4
+
+[sub_resource type="Resource" id="Resource_pxn6r"]
+script = ExtResource("2_1pdmg")
+instance_id = 30
+item_id = &"fries_v2"
+category_id = &"fries"
+position = Vector2(-314.04858, 90.8544)
+rotation_deg = -0.50107
+scale = Vector2(0.9813882, 0.9813882)
+layer_index = 1
+z_order = 1050
+target_wave_index = 5
+
+[sub_resource type="Resource" id="Resource_50un8"]
+script = ExtResource("2_1pdmg")
+instance_id = 29
+item_id = &"fries_v2"
+category_id = &"fries"
+position = Vector2(27.29953, 137.16226)
+rotation_deg = 20.082726
+scale = Vector2(1.0517534, 1.0517534)
+layer_index = 1
+z_order = 1051
+target_wave_index = 5
+
+[sub_resource type="Resource" id="Resource_itpw0"]
+script = ExtResource("2_1pdmg")
+instance_id = 28
+item_id = &"fries_v3"
+category_id = &"fries"
+position = Vector2(107.801636, 192.18991)
+rotation_deg = 18.047764
+scale = Vector2(0.9911923, 0.9911923)
+layer_index = 1
+z_order = 1052
+target_wave_index = 5
+
+[sub_resource type="Resource" id="Resource_ntwrh"]
+script = ExtResource("2_1pdmg")
+instance_id = 33
+item_id = &"croissant_v3"
+category_id = &"croissant"
+position = Vector2(-387.5364, 54.142)
+rotation_deg = 7.02297
+scale = Vector2(0.98846686, 0.98846686)
 layer_index = 1
 z_order = 1053
+target_wave_index = 6
+
+[sub_resource type="Resource" id="Resource_t51d0"]
+script = ExtResource("2_1pdmg")
+instance_id = 32
+item_id = &"croissant_v1"
+category_id = &"croissant"
+position = Vector2(-121.24872, 401.57764)
+rotation_deg = 14.3378525
+scale = Vector2(0.9583246, 0.9583246)
+layer_index = 1
+z_order = 1054
+target_wave_index = 6
+
+[sub_resource type="Resource" id="Resource_2u552"]
+script = ExtResource("2_1pdmg")
+instance_id = 31
+item_id = &"croissant_v1"
+category_id = &"croissant"
+position = Vector2(-152.85071, 467.675)
+rotation_deg = -7.730029
+scale = Vector2(1.0458629, 1.0458629)
+layer_index = 1
+z_order = 1055
+target_wave_index = 6
+
+[sub_resource type="Resource" id="Resource_7mlld"]
+script = ExtResource("2_1pdmg")
+instance_id = 40
+item_id = &"sandwich_v1"
+category_id = &"sandwich"
+position = Vector2(14.682465, -84.02429)
+rotation_deg = 7.400675
+scale = Vector2(0.98097485, 0.98097485)
+layer_index = 1
+z_order = 1056
+target_wave_index = 7
+
+[sub_resource type="Resource" id="Resource_ynv4f"]
+script = ExtResource("2_1pdmg")
+instance_id = 43
+item_id = &"milkshake_v3"
+category_id = &"milkshake"
+position = Vector2(-90.24225, -114.92787)
+rotation_deg = -2.1281338
+scale = Vector2(1.0237006, 1.0237006)
+layer_index = 1
+z_order = 1057
+target_wave_index = 8
+
+[sub_resource type="Resource" id="Resource_p5vls"]
+script = ExtResource("2_1pdmg")
+instance_id = 48
+item_id = &"ceramic_mug_v3"
+category_id = &"ceramic_mug"
+position = Vector2(259.88904, 377.75433)
+rotation_deg = -19.761547
+scale = Vector2(1.0593472, 1.0593472)
+layer_index = 1
+z_order = 1058
 target_wave_index = 9
 
 [resource]
-script = ExtResource("1_level")
+script = ExtResource("3_35dou")
 level_number = 24
 difficulty_tier = 4
 room_blueprint_id = &"mini_cafe"
 room_title = "Coffee Bar"
-generation_seed = 1415762476
-base_tray_slots = 5
-max_tray_slots = 7
-initial_open_baskets = 2
-max_baskets = 3
-tutorial_step_type = ""
-basket_queue = Array[ExtResource("2_order")]([SubResource("BasketOrderData_0"), SubResource("BasketOrderData_1"), SubResource("BasketOrderData_2"), SubResource("BasketOrderData_3"), SubResource("BasketOrderData_4"), SubResource("BasketOrderData_5"), SubResource("BasketOrderData_6"), SubResource("BasketOrderData_7"), SubResource("BasketOrderData_8"), SubResource("BasketOrderData_9")])
-placed_items = Array[ExtResource("3_placed")]([SubResource("PlacedItemData_14"), SubResource("PlacedItemData_15"), SubResource("PlacedItemData_16"), SubResource("PlacedItemData_22"), SubResource("PlacedItemData_23"), SubResource("PlacedItemData_29"), SubResource("PlacedItemData_36"), SubResource("PlacedItemData_37"), SubResource("PlacedItemData_40"), SubResource("PlacedItemData_41"), SubResource("PlacedItemData_42"), SubResource("PlacedItemData_1"), SubResource("PlacedItemData_2"), SubResource("PlacedItemData_3"), SubResource("PlacedItemData_4"), SubResource("PlacedItemData_5"), SubResource("PlacedItemData_6"), SubResource("PlacedItemData_7"), SubResource("PlacedItemData_8"), SubResource("PlacedItemData_9"), SubResource("PlacedItemData_10"), SubResource("PlacedItemData_11"), SubResource("PlacedItemData_12"), SubResource("PlacedItemData_13"), SubResource("PlacedItemData_17"), SubResource("PlacedItemData_18"), SubResource("PlacedItemData_19"), SubResource("PlacedItemData_20"), SubResource("PlacedItemData_21"), SubResource("PlacedItemData_24"), SubResource("PlacedItemData_25"), SubResource("PlacedItemData_26"), SubResource("PlacedItemData_27"), SubResource("PlacedItemData_28"), SubResource("PlacedItemData_30"), SubResource("PlacedItemData_31"), SubResource("PlacedItemData_32"), SubResource("PlacedItemData_33"), SubResource("PlacedItemData_34"), SubResource("PlacedItemData_35"), SubResource("PlacedItemData_38"), SubResource("PlacedItemData_39"), SubResource("PlacedItemData_43"), SubResource("PlacedItemData_44")])
+generation_seed = 1961209158
+basket_queue = Array[ExtResource("1_3h8gd")]([SubResource("Resource_yv71i"), SubResource("Resource_4ovjn"), SubResource("Resource_mcqk8"), SubResource("Resource_ljp8x"), SubResource("Resource_uyqev"), SubResource("Resource_5ys3j"), SubResource("Resource_62ogk"), SubResource("Resource_sq4xs"), SubResource("Resource_b1bnq"), SubResource("Resource_7umlo")])
+placed_items = Array[ExtResource("2_1pdmg")]([SubResource("Resource_7hoqc"), SubResource("Resource_72oak"), SubResource("Resource_6pxwi"), SubResource("Resource_58fwt"), SubResource("Resource_kao30"), SubResource("Resource_7b64s"), SubResource("Resource_iktjc"), SubResource("Resource_saxkh"), SubResource("Resource_4knq8"), SubResource("Resource_6cfgf"), SubResource("Resource_5nd3l"), SubResource("Resource_i82q0"), SubResource("Resource_0hh1t"), SubResource("Resource_gh2k7"), SubResource("Resource_j06dw"), SubResource("Resource_ooc81"), SubResource("Resource_fi8jw"), SubResource("Resource_tm5a1"), SubResource("Resource_4qei6"), SubResource("Resource_odgho"), SubResource("Resource_yuha0"), SubResource("Resource_3fq1r"), SubResource("Resource_dtqdq"), SubResource("Resource_2p51l"), SubResource("Resource_0kdn6"), SubResource("Resource_n7m1m"), SubResource("Resource_3tef5"), SubResource("Resource_lytag"), SubResource("Resource_42hqo"), SubResource("Resource_76tse"), SubResource("Resource_4a2or"), SubResource("Resource_s3m5s"), SubResource("Resource_icjbo"), SubResource("Resource_e14ms"), SubResource("Resource_jvlmt"), SubResource("Resource_3gw1a"), SubResource("Resource_wwwym"), SubResource("Resource_b7f67"), SubResource("Resource_og7fn"), SubResource("Resource_d4i37"), SubResource("Resource_pxn6r"), SubResource("Resource_50un8"), SubResource("Resource_itpw0"), SubResource("Resource_ntwrh"), SubResource("Resource_t51d0"), SubResource("Resource_2u552"), SubResource("Resource_7mlld"), SubResource("Resource_ynv4f"), SubResource("Resource_p5vls")])
 solver_verified = true
-solver_peak_tray = 1
-difficulty_index = 42.0
-burial_ratio = 0.3
+solver_peak_tray = 2
+difficulty_index = 49.0
+burial_ratio = 0.31
 max_layer_depth = 2

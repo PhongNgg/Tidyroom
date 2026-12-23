@@ -5,6 +5,21 @@ extends RefCounted
 ## và 10 Phòng mẫu (RoomBlueprint) với các vùng Polygon2D SpawnZones góc nhìn 45° oblique.
 ## Hỗ trợ tự động nạp ghi đè bằng file .tres/.webp thật trong res://data/ khi có asset cuối.
 
+const MAX_AUTO_VARIANTS := 8
+
+## Kích thước size_px riêng cho các biến thể v4/v5 khác biệt rõ với kích thước gốc của category.
+## Bắt buộc đồng bộ 1-1 với VARIANT_SIZE_OVERRIDES trong tools/bake_starter_levels.py.
+const VARIANT_SIZE_OVERRIDES := {
+	&"bottled_drink_v4": Vector2(64, 120),
+	&"bottled_drink_v5": Vector2(76, 102),
+	&"pizza_box_v4": Vector2(148, 124),
+	&"pizza_box_v5": Vector2(134, 112),
+	&"speaker_v4": Vector2(114, 76),
+	&"towel_v4": Vector2(112, 86),
+	&"wrench_v4": Vector2(124, 58),
+	&"screwdriver_v4": Vector2(96, 48),
+}
+
 var categories: Dictionary = {}          # StringName -> CategoryDef
 var items: Dictionary = {}               # StringName -> ItemDef
 var room_blueprints: Array[RoomBlueprint] = []
@@ -102,21 +117,41 @@ func _register_all_categories_and_items() -> void:
 		cdef.accent_color = colors[0]
 		categories[cdef.id] = cdef
 
-		# Sinh 3 biến thể trực quan cho mỗi Category (40 * 3 = 120 ItemDefs!)
-		for v in range(colors.size()):
+		# 1. Luôn đăng ký 3 biến thể cơ sở v1..v3 từ mảng colors
+		for v in range(1, colors.size() + 1):
 			var idef := ItemDef.new()
-			idef.id = StringName("%s_v%d" % [String(cdef.id), v + 1])
+			idef.id = StringName("%s_v%d" % [String(cdef.id), v])
 			idef.category_id = cdef.id
 			idef.display_label = cdef.display_name
 			idef.shape_kind = spec[4]
-			idef.size_px = spec[5]
+			idef.size_px = VARIANT_SIZE_OVERRIDES.get(idef.id, spec[5])
 			idef.is_large_blocker = spec[6]
-			idef.base_color = colors[v]
-			idef.detail_color = colors[v].lightened(0.42)
-			idef.accent_color = colors[v].darkened(0.45)
+			var base_col: Color = colors[(v - 1) % colors.size()]
+			idef.base_color = base_col
+			idef.detail_color = base_col.lightened(0.42)
+			idef.accent_color = base_col.darkened(0.45)
 			var item_tex_path := "res://assets/sprites/items/%s.webp" % String(idef.id)
 			if ResourceLoader.exists(item_tex_path):
 				idef.texture = ResourceLoader.load(item_tex_path) as Texture2D
+			items[idef.id] = idef
+
+		# 2. Tự động đăng ký thêm các biến thể mở rộng v4..MAX_AUTO_VARIANTS khi texture tồn tại thật
+		for v in range(colors.size() + 1, MAX_AUTO_VARIANTS + 1):
+			var item_tex_path := "res://assets/sprites/items/%s_v%d.webp" % [String(cdef.id), v]
+			if not ResourceLoader.exists(item_tex_path):
+				continue
+			var idef := ItemDef.new()
+			idef.id = StringName("%s_v%d" % [String(cdef.id), v])
+			idef.category_id = cdef.id
+			idef.display_label = cdef.display_name
+			idef.shape_kind = spec[4]
+			idef.size_px = VARIANT_SIZE_OVERRIDES.get(idef.id, spec[5])
+			idef.is_large_blocker = spec[6]
+			var base_col: Color = colors[(v - 1) % colors.size()]
+			idef.base_color = base_col
+			idef.detail_color = base_col.lightened(0.42)
+			idef.accent_color = base_col.darkened(0.45)
+			idef.texture = ResourceLoader.load(item_tex_path) as Texture2D
 			items[idef.id] = idef
 
 
@@ -149,21 +184,25 @@ func _register_all_room_blueprints() -> void:
 		if ResourceLoader.exists(room_tex_path):
 			bp.background_texture = ResourceLoader.load(room_tex_path) as Texture2D
 
-		# Hình thoi mặt sàn isometric 45° khớp chính xác 10 nền phòng thật (756x1344 -> 1400x2489 đặt tại (0, 20))
+		# Hình lục giác mặt trong căn phòng 45° oblique (phủ cả sàn + quầy/bàn/khu tường trong phòng, khóa chặt 2 cạnh đáy không tràn ra nền ngoài)
 		var main_floor: PackedVector2Array
 		if bp.id == &"cinema_lobby":
 			main_floor = PackedVector2Array([
-				Vector2(-20.0, -125.0),
-				Vector2(380.0, 170.0),
-				Vector2(-10.0, 490.0),
-				Vector2(-415.0, 185.0),
+				Vector2(-15.0, -260.0),
+				Vector2(400.0, -35.0),
+				Vector2(410.0, 220.0),
+				Vector2(-10.0, 515.0),
+				Vector2(-425.0, 225.0),
+				Vector2(-415.0, -30.0),
 			])
 		else:
 			main_floor = PackedVector2Array([
-				Vector2(0.0, -35.0),
-				Vector2(465.0, 310.0),
-				Vector2(0.0, 695.0),
-				Vector2(-465.0, 310.0),
+				Vector2(0.0, -240.0),
+				Vector2(430.0, -10.0),
+				Vector2(445.0, 325.0),
+				Vector2(0.0, 650.0),
+				Vector2(-445.0, 325.0),
+				Vector2(-430.0, -10.0),
 			])
 		bp.spawn_zones = [main_floor]
 		bp.spawn_zone_weights = PackedFloat32Array([1.0])

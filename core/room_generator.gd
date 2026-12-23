@@ -11,8 +11,8 @@ extends RefCounted
 
 const OVERLAP_MIN := 0.22
 const OVERLAP_MAX := 0.62
-const MAX_REPAIR_PASSES := 32
-const MAX_SEED_ATTEMPTS := 10
+const MAX_REPAIR_PASSES := 48
+const MAX_SEED_ATTEMPTS := 12
 
 
 static func generate_verified_level(
@@ -42,9 +42,10 @@ static func generate_verified_level(
 		if repaired_fb != null and repaired_fb.solver_verified:
 			return repaired_fb
 
-	# Fallback nấc 2 tuyệt đối: 1 lớp phẳng (chắc chắn 100% solver_verified == true)
+	# Fallback nấc 2 tuyệt đối: 1 lớp phẳng sắp xếp z_order ưu tiên wave sớm nằm trên (100% solver_verified == true)
 	safe_profile["max_layers"] = 1
 	safe_profile["choke_nodes"] = 0
+	safe_profile["wave_priority_z"] = true
 	var flat_fb := _generate_single_attempt(safe_profile, _hash_seed(base_seed, 99991), categories, items, room_blueprints)
 	return _verify_and_repair(flat_fb, safe_profile, items, categories)
 
@@ -94,13 +95,18 @@ static func _generate_single_attempt(
 
 	level.basket_queue = orders
 
-	# Gom biến thể ItemDef theo Category
+	# Gom biến thể ItemDef theo Category và sắp xếp deterministic theo id trước khi xáo trộn
 	var variants_by_cat: Dictionary = {}
 	for iid in items.keys():
 		var idef: ItemDef = items[iid]
 		if not variants_by_cat.has(idef.category_id):
 			variants_by_cat[idef.category_id] = [] as Array[ItemDef]
 		(variants_by_cat[idef.category_id] as Array[ItemDef]).append(idef)
+	for cid in variants_by_cat.keys():
+		var vlist: Array = variants_by_cat[cid]
+		vlist.sort_custom(func(a: ItemDef, b: ItemDef) -> bool:
+			return String(a.id) < String(b.id)
+		)
 
 	# --- BƯỚC 3: PHÂN BỔ WAVE -> LAYER (REVERSE-PLAYLINER) ---
 	var max_layers := maxi(1, int(profile["max_layers"]))
@@ -115,12 +121,16 @@ static func _generate_single_attempt(
 	for ord_d in orders:
 		total_planned_items += ord_d.required_count
 	var density_scale := 1.0
-	if total_planned_items > 135:
-		density_scale = 0.74
+	if total_planned_items > 150:
+		density_scale = 0.60
+	elif total_planned_items > 135:
+		density_scale = 0.66
 	elif total_planned_items > 115:
-		density_scale = 0.78
+		density_scale = 0.70
 	elif total_planned_items > 90:
-		density_scale = 0.86
+		density_scale = 0.78
+	elif total_planned_items > 70:
+		density_scale = 0.88
 
 	for ord_data in orders:
 		var variants: Array = variants_by_cat.get(ord_data.category_id, [])
@@ -130,8 +140,18 @@ static func _generate_single_attempt(
 		var is_warmup := (w <= 1)
 		var is_choke := ord_data.is_choke_order
 
+		var bag: Array = []
+		var last_picked_id: StringName = &""
 		for k in range(ord_data.required_count):
-			var chosen_def: ItemDef = variants[rng.randi_range(0, variants.size() - 1)]
+			if bag.is_empty():
+				bag = variants.duplicate()
+				_shuffle_array_with_rng(bag, rng)
+				if bag.size() >= 2 and (bag[0] as ItemDef).id == last_picked_id:
+					var tmp = bag[0]
+					bag[0] = bag[bag.size() - 1]
+					bag[bag.size() - 1] = tmp
+			var chosen_def: ItemDef = bag.pop_front()
+			last_picked_id = chosen_def.id
 			var pi := PlacedItemData.new()
 			pi.instance_id = next_instance_id
 			next_instance_id += 1
@@ -178,9 +198,12 @@ static func _generate_single_attempt(
 		placed_by_layer[l] = [] as Array[PlacedItemData]
 
 	# Sắp xếp từ tầng đáy lên tầng đỉnh; ưu tiên đặt các Choke Target trước
+	var wave_priority_z := bool(profile.get("wave_priority_z", false))
 	raw_items.sort_custom(func(a: PlacedItemData, b: PlacedItemData) -> bool:
 		if a.layer_index != b.layer_index:
 			return a.layer_index < b.layer_index
+		if wave_priority_z:
+			return a.target_wave_index > b.target_wave_index
 		return a.target_wave_index < b.target_wave_index
 	)
 
@@ -217,6 +240,14 @@ static func _generate_single_attempt(
 	return level
 
 
+static func _shuffle_array_with_rng(arr: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(arr.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+
+
 static func _find_best_position(
 	blueprint: RoomBlueprint,
 	item_size: Vector2,
@@ -238,7 +269,7 @@ static func _find_best_position(
 			var angle := rng.randf_range(0.0, TAU)
 			var dist := rng.randf_range(radius * 0.35, radius * 0.85)
 			var cand := anchor_target.position + Vector2(cos(angle), sin(angle)) * dist
-			if not blueprint.is_point_inside_spawn_zones(cand):
+			if not blueprint.is_item_inside_spawn_zones(cand, item_size, rot_deg):
 				continue
 			var cand_poly := OcclusionGraph.compute_item_polygon(cand, item_size, rot_deg)
 			var ratio := OcclusionGraph.compute_overlap_area(target_poly, cand_poly) / target_area
@@ -246,12 +277,12 @@ static func _find_best_position(
 				return cand
 
 	# 2. Rải tự nhiên kiểu Poisson-Disk trong cùng tầng + kiểm soát không giấu kín 100% vật tầng dưới
-	var best_pos := blueprint.sample_point_in_zones(rng)
+	var best_pos := blueprint.sample_point_in_zones(rng, item_size, rot_deg)
 	var best_penalty := 999999.0
 	var min_same_dist := maxf(item_size.x, item_size.y) * 0.72
 
 	for _attempt in range(28):
-		var cand := blueprint.sample_point_in_zones(rng)
+		var cand := blueprint.sample_point_in_zones(rng, item_size, rot_deg)
 		var penalty := 0.0
 
 		# Phạt nếu quá sát vật cùng tầng

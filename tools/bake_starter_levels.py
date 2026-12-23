@@ -92,6 +92,50 @@ CATEGORIES = [
 
 CAT_MAP = {c[0]: c for c in CATEGORIES}
 
+# Đồng bộ 1-1 với VARIANT_SIZE_OVERRIDES trong core/content_catalog.gd
+VARIANT_SIZE_OVERRIDES: Dict[str, Tuple[float, float]] = {
+    "bottled_drink_v4": (64.0, 120.0),
+    "bottled_drink_v5": (76.0, 102.0),
+    "pizza_box_v4": (148.0, 124.0),
+    "pizza_box_v5": (134.0, 112.0),
+    "speaker_v4": (114.0, 76.0),
+    "towel_v4": (112.0, 86.0),
+    "wrench_v4": (124.0, 58.0),
+    "screwdriver_v4": (96.0, 48.0),
+}
+
+ITEMS_SPRITES_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "assets",
+    "sprites",
+    "items",
+)
+
+
+def _scan_available_variants() -> Dict[str, List[int]]:
+    avail: Dict[str, List[int]] = {c[0]: [1, 2, 3] for c in CATEGORIES}
+    if not os.path.isdir(ITEMS_SPRITES_DIR):
+        return avail
+    for fname in os.listdir(ITEMS_SPRITES_DIR):
+        if not fname.endswith(".webp"):
+            continue
+        stem = fname[:-5]
+        idx = stem.rfind("_v")
+        if idx <= 0:
+            continue
+        cid = stem[:idx]
+        v_str = stem[idx + 2:]
+        if cid in avail and v_str.isdigit():
+            v_num = int(v_str)
+            if v_num >= 4 and v_num not in avail[cid]:
+                avail[cid].append(v_num)
+    for cid in avail:
+        avail[cid].sort()
+    return avail
+
+
+AVAILABLE_VARIANTS: Dict[str, List[int]] = _scan_available_variants()
+
 ROOMS = [
     ("study_desk", "Study Desk", ["notebook", "textbook", "pencil", "scissors", "coffee_cup", "eyeglasses", "laptop", "backpack"]),
     ("cozy_kitchen", "Cozy Kitchen", ["ceramic_mug", "bottled_drink", "sauce_bottle", "croissant", "sandwich", "pizza_box", "coffee_cup", "burger"]),
@@ -106,17 +150,21 @@ ROOMS = [
 ]
 
 MAIN_FLOOR_POLY = [
-    (0.0, -35.0),
-    (465.0, 310.0),
-    (0.0, 695.0),
-    (-465.0, 310.0),
+    (0.0, -240.0),
+    (430.0, -10.0),
+    (445.0, 325.0),
+    (0.0, 650.0),
+    (-445.0, 325.0),
+    (-430.0, -10.0),
 ]
 
 CINEMA_FLOOR_POLY = [
-    (-20.0, -125.0),
-    (380.0, 170.0),
-    (-10.0, 490.0),
-    (-415.0, 185.0),
+    (-15.0, -260.0),
+    (400.0, -35.0),
+    (410.0, 220.0),
+    (-10.0, 515.0),
+    (-425.0, 225.0),
+    (-415.0, -30.0),
 ]
 
 ACTIVE_FLOOR_POLY = MAIN_FLOOR_POLY
@@ -139,16 +187,35 @@ def is_in_spawn_zones(x: float, y: float) -> bool:
     return point_in_poly(x, y, ACTIVE_FLOOR_POLY)
 
 
-def sample_in_zones(rng: random.Random) -> Tuple[float, float]:
+def is_item_in_spawn_zones(cx: float, cy: float, w: float, h: float, rot_deg: float, margin_ratio: float = 0.44) -> bool:
+    if not point_in_poly(cx, cy, ACTIVE_FLOOR_POLY):
+        return False
+    hw, hh = w * margin_ratio, h * margin_ratio
+    rad = math.radians(rot_deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
+        wx = cx + dx * ca - dy * sa
+        wy = cy + dx * sa + dy * ca
+        if not point_in_poly(wx, wy, ACTIVE_FLOOR_POLY):
+            return False
+    return True
+
+
+def sample_in_zones(rng: random.Random, w: float = 0.0, h: float = 0.0, rot_deg: float = 0.0) -> Tuple[float, float]:
     poly = ACTIVE_FLOOR_POLY
     min_x = min(p[0] for p in poly)
     max_x = max(p[0] for p in poly)
     min_y = min(p[1] for p in poly)
     max_y = max(p[1] for p in poly)
-    for _ in range(32):
+    check_fp = (w > 0.0 and h > 0.0)
+    attempts = 48 if check_fp else 32
+    for _ in range(attempts):
         cx = rng.uniform(min_x, max_x)
         cy = rng.uniform(min_y, max_y)
-        if point_in_poly(cx, cy, poly):
+        if check_fp:
+            if is_item_in_spawn_zones(cx, cy, w, h, rot_deg):
+                return (cx, cy)
+        elif point_in_poly(cx, cy, poly):
             return (cx, cy)
     return ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5)
 
@@ -543,14 +610,24 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     buried_targets: Dict[int, List[Placed]] = {}
     iid = 1
     total_planned = sum(o.required_count for o in orders)
-    density_scale = 0.74 if total_planned > 135 else (0.78 if total_planned > 115 else (0.86 if total_planned > 90 else 1.0))
+    density_scale = 0.60 if total_planned > 150 else (0.66 if total_planned > 135 else (0.70 if total_planned > 115 else (0.78 if total_planned > 90 else (0.88 if total_planned > 70 else 1.0))))
 
     for o in orders:
         w = o.wave_index
-        cat_w, cat_h = CAT_MAP[o.category_id][3]
         is_canopy = CAT_MAP[o.category_id][4]
+        avail_variants = AVAILABLE_VARIANTS.get(o.category_id, [1, 2, 3])
+        bag: List[int] = []
+        last_picked_v: Optional[int] = None
         for k in range(o.required_count):
-            v = rng.randint(1, 3)
+            if not bag:
+                bag = list(avail_variants)
+                rng.shuffle(bag)
+                if len(bag) >= 2 and bag[0] == last_picked_v:
+                    bag[0], bag[-1] = bag[-1], bag[0]
+            v = bag.pop(0)
+            last_picked_v = v
+            item_id = f"{o.category_id}_v{v}"
+            cat_w, cat_h = VARIANT_SIZE_OVERRIDES.get(item_id, CAT_MAP[o.category_id][3])
             rot = round(rng.uniform(-22.0, 22.0), 1)
             sc = round(rng.uniform(0.94, 1.06) * density_scale, 3)
             is_choke_buried = False
@@ -573,7 +650,7 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
 
             p = Placed(
                 instance_id=iid,
-                item_id=f"{o.category_id}_v{v}",
+                item_id=item_id,
                 category_id=o.category_id,
                 x=0.0,
                 y=0.0,
@@ -610,7 +687,7 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     # Auto-repair loop (nhắm trúng culprits kẹt hoặc peak_culprits gây tràn khay)
     max_z = max(p.z_order for p in raw_items)
     max_allowed_peak = min(4, prof["max_peak"])
-    for _repair in range(32):
+    for _repair in range(48):
         solvable, peak_tray, culprits, peak_culprits = solve_level(orders, raw_items, 5)
         if solvable and peak_tray <= max_allowed_peak:
             bb, _ = build_occlusion(raw_items)
@@ -690,18 +767,18 @@ def _place_item(p: Placed, same_l: List[Placed], low_l: List[Placed], anchor: Op
             dist = rng.uniform(rad * 0.35, rad * 0.85)
             cx = anchor.x + math.cos(ang) * dist
             cy = anchor.y + math.sin(ang) * dist
-            if not is_in_spawn_zones(cx, cy):
+            if not is_item_in_spawn_zones(cx, cy, pw, ph, p.rotation_deg):
                 continue
             cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg)
             ratio = overlap_area(tpoly, cpoly) / tarea
             if OVERLAP_MIN <= ratio <= OVERLAP_MAX:
                 return (cx, cy)
 
-    best_pos = sample_in_zones(rng)
+    best_pos = sample_in_zones(rng, pw, ph, p.rotation_deg)
     best_pen = 1e9
     min_dist = max(pw, ph) * 0.72
     for _ in range(24):
-        cx, cy = sample_in_zones(rng)
+        cx, cy = sample_in_zones(rng, pw, ph, p.rotation_deg)
         pen = 0.0
         for o in same_l:
             d = math.hypot(cx - o.x, cy - o.y)

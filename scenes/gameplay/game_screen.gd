@@ -586,13 +586,9 @@ func _on_room_item_picked(instance_id: int) -> void:
 			_show_combo_banner(_combo_count)
 		EventBus.item_sent_to_basket.emit(instance_id, match_slot, pi.category_id)
 
-		var target_world := _room_world.screen_to_world(_basket_slots_ui[match_slot].get_drop_target_screen_pos())
+		var target_screen := _basket_slots_ui[match_slot].get_drop_target_screen_pos()
 		_room_world.remove_room_item_ref(instance_id)
-		_flying_count += 1
-		r_item.play_fly_to_world_target(target_world, func() -> void:
-			if gen != _session_generation:
-				return
-			_flying_count = maxi(0, _flying_count - 1)
+		_spawn_room_item_fly_to_hud(r_item, target_screen, func() -> void:
 			_basket_slots_ui[match_slot].play_collect_bounce()
 			_refresh_baskets_ui()
 			_check_basket_completion(match_slot)
@@ -618,13 +614,9 @@ func _on_room_item_picked(instance_id: int) -> void:
 	AudioManager.trigger_haptic(12)
 	EventBus.item_sent_to_tray.emit(instance_id, tray_slot_idx, pi.item_id, pi.category_id)
 
-	var tray_world := _room_world.screen_to_world(_tray_bar_ui.get_slot_screen_pos(tray_slot_idx))
+	var tray_screen := _tray_bar_ui.get_slot_screen_pos(tray_slot_idx)
 	_room_world.remove_room_item_ref(instance_id)
-	_flying_count += 1
-	r_item.play_fly_to_world_target(tray_world, func() -> void:
-		if gen != _session_generation:
-			return
-		_flying_count = maxi(0, _flying_count - 1)
+	_spawn_room_item_fly_to_hud(r_item, tray_screen, func() -> void:
 		_refresh_tray_ui()
 		if _tray.is_one_slot_left():
 			_show_one_slot_warning()
@@ -714,6 +706,72 @@ func _run_auto_transfer() -> void:
 	if any_transferred:
 		if _level_data.level_number == 3:
 			_tutorial_ui.show_tip("Awesome! Tray items jump into matching baskets automatically!", 3.2)
+
+
+func _spawn_room_item_fly_to_hud(r_item: RoomItem, target_screen: Vector2, on_arrived: Callable, delay_sec: float = 0.0) -> void:
+	## Chuyển vật phẩm từ RoomWorld lên _fx_layer (trên cùng _hud_layer, trước cả Khay và 3 Hộp đồ)
+	## và bay theo quỹ đạo Quadratic Bézier vồng phía trước rồi rơi gọn vào miệng hộp/ô khay.
+	var gen := _session_generation
+	_flying_count += 1
+
+	var start_screen := _room_world.world_to_screen(r_item.global_position)
+	var cam_zoom := _room_world.camera.zoom.x if _room_world != null and _room_world.camera != null else 1.0
+	var idef := r_item.item_def
+	var screen_sz := (idef.get_effective_size() * r_item.scale * cam_zoom) if idef != null else Vector2(96.0, 96.0)
+	var start_rot := r_item.rotation_degrees
+
+	r_item.is_collected = true
+	r_item.set_hint_active(false)
+	r_item.queue_free()
+
+	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture = idef.texture if idef != null else null
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size = screen_sz
+	icon.pivot_offset = screen_sz * 0.5
+	icon.position = start_screen - screen_sz * 0.5
+	icon.rotation_degrees = start_rot
+	icon.scale = Vector2.ONE
+	_fx_layer.add_child(icon)
+
+	var dx := target_screen.x - start_screen.x
+	var mid := Vector2(
+		(start_screen.x + target_screen.x) * 0.5 + clampf(-dx * 0.14, -65.0, 65.0),
+		minf(start_screen.y, target_screen.y) - 110.0
+	)
+	var kick_rot := start_rot + 12.0
+
+	var tw := icon.create_tween()
+	if delay_sec > 0.0:
+		tw.tween_interval(delay_sec)
+	# Pha bật (0.05s): Squash (1.14, 0.86) + nghiêng +12°
+	tw.tween_property(icon, "scale", Vector2(1.14, 0.86), 0.05)
+	tw.parallel().tween_property(icon, "rotation_degrees", kick_rot, 0.05)
+	# Pha bay (0.34s, Quadratic Bézier): phóng nổi phía trước (1.0 -> 1.24) rồi thu gọn vào miệng hộp (1.24 -> 0.44)
+	tw.tween_method(
+		func(t: float) -> void:
+			var a := start_screen.lerp(mid, t)
+			var b := mid.lerp(target_screen, t)
+			var pos := a.lerp(b, t)
+			icon.position = pos - screen_sz * 0.5
+			var s := lerpf(1.0, 1.24, t * 2.0) if t < 0.5 else lerpf(1.24, 0.44, (t - 0.5) * 2.0)
+			icon.scale = Vector2(s, s)
+			icon.rotation_degrees = lerpf(kick_rot, 0.0, t),
+		0.0,
+		1.0,
+		0.34
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(icon):
+			icon.queue_free()
+		if gen != _session_generation:
+			return
+		_flying_count = maxi(0, _flying_count - 1)
+		if on_arrived.is_valid():
+			on_arrived.call()
+	)
 
 
 func _spawn_hud_fly_sprite(item_id: StringName, from_screen: Vector2, to_screen: Vector2, delay_sec: float, on_arrived: Callable) -> void:
@@ -821,7 +879,6 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 	_refresh_tray_ui()
 
 	# 2. Hút phần còn lại trực tiếp từ phòng (kể cả vật đang bị chôn sâu!)
-	var target_world := _room_world.screen_to_world(target_screen)
 	var room_matches: Array[int] = []
 	for iid in _item_data_by_id.keys():
 		if room_matches.size() >= needed:
@@ -839,22 +896,21 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 			_evaluate_post_move_state()
 		return
 
+	var room_pull_idx := 0
 	for iid in room_matches:
 		_baskets.collect_into_slot(slot_index)
 		_remove_item_from_graph_and_update_visuals(iid)
 		var r_item := _room_world.get_room_item(iid)
 		if r_item != null:
 			_room_world.remove_room_item_ref(iid)
-			_flying_count += 1
-			r_item.play_fly_to_world_target(target_world, func() -> void:
-				if gen != _session_generation:
-					return
-				_flying_count = maxi(0, _flying_count - 1)
+			_spawn_room_item_fly_to_hud(r_item, target_screen, func() -> void:
+				_basket_slots_ui[slot_index].play_collect_bounce()
 				_refresh_baskets_ui()
 				if _flying_count == 0:
 					_check_basket_completion(slot_index)
 					_evaluate_post_move_state()
-			)
+			, float(room_pull_idx) * 0.04)
+			room_pull_idx += 1
 	if _flying_count == 0:
 		_refresh_baskets_ui()
 		_check_basket_completion(slot_index)
@@ -1025,7 +1081,7 @@ func _trigger_victory() -> void:
 	AudioManager.play_sfx(&"win")
 
 	# Zoom-out mượt về toàn cảnh căn phòng sạch sẽ chuẩn Tidy Room!
-	_room_world.camera.reset_view(true, 0.36)
+	_room_world.camera.reset_view(true, 0.36, true)
 
 	var victory_meta := GameState.mark_level_cleared(
 		_level_data.level_number,
