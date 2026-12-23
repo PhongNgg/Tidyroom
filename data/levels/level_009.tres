@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LevelData" load_steps=180 format=3]
+[gd_resource type="Resource" script_class="LevelData" load_steps=232 format=3]
 
 [ext_resource type="Script" path="res://data/schemas/level_data.gd" id="1_level"]
 [ext_resource type="Script" path="res://data/schemas/basket_order_data.gd" id="2_order"]
@@ -6,40 +6,40 @@
 
 [sub_resource type="Resource" id="BasketOrderData_0"]
 script = ExtResource("2_order")
-category_id = &"scissors"
-display_name = "Scissors"
+category_id = &"milkshake"
+display_name = "Milkshake"
 required_count = 6
 wave_index = 0
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_1"]
 script = ExtResource("2_order")
-category_id = &"headphones"
-display_name = "Headphones"
+category_id = &"paint_jar"
+display_name = "Paint Jar"
 required_count = 8
 wave_index = 1
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_2"]
 script = ExtResource("2_order")
-category_id = &"eyeglasses"
-display_name = "Eyeglasses"
-required_count = 7
+category_id = &"headphones"
+display_name = "Headphones"
+required_count = 6
 wave_index = 2
 is_choke_order = true
 
 [sub_resource type="Resource" id="BasketOrderData_3"]
 script = ExtResource("2_order")
-category_id = &"paint_brush"
-display_name = "Paint Brush"
-required_count = 6
+category_id = &"textbook"
+display_name = "Textbook"
+required_count = 7
 wave_index = 3
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_4"]
 script = ExtResource("2_order")
-category_id = &"toy_block"
-display_name = "Toy Block"
+category_id = &"laptop"
+display_name = "Laptop"
 required_count = 8
 wave_index = 4
 is_choke_order = false
@@ -54,1979 +54,2579 @@ is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_6"]
 script = ExtResource("2_order")
-category_id = &"towel"
-display_name = "Rolled Towel"
+category_id = &"toy_block"
+display_name = "Toy Block"
 required_count = 7
 wave_index = 6
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_7"]
 script = ExtResource("2_order")
-category_id = &"paint_jar"
-display_name = "Paint Jar"
+category_id = &"scissors"
+display_name = "Scissors"
 required_count = 8
 wave_index = 7
-is_choke_order = true
+is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_8"]
 script = ExtResource("2_order")
-category_id = &"sauce_bottle"
-display_name = "Sauce Bottle"
-required_count = 6
+category_id = &"eyeglasses"
+display_name = "Eyeglasses"
+required_count = 7
 wave_index = 8
-is_choke_order = false
+is_choke_order = true
 
 [sub_resource type="Resource" id="BasketOrderData_9"]
 script = ExtResource("2_order")
-category_id = &"bowling_ball"
-display_name = "Bowling Ball"
+category_id = &"towel"
+display_name = "Rolled Towel"
 required_count = 7
 wave_index = 9
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_10"]
 script = ExtResource("2_order")
-category_id = &"spray_can"
-display_name = "Spray Can"
+category_id = &"dino_toy"
+display_name = "Dino Toy"
 required_count = 8
 wave_index = 10
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_11"]
 script = ExtResource("2_order")
-category_id = &"plush_toy"
-display_name = "Plush Toy"
-required_count = 7
+category_id = &"bowling_ball"
+display_name = "Bowling Ball"
+required_count = 8
 wave_index = 11
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_12"]
 script = ExtResource("2_order")
-category_id = &"pencil"
-display_name = "Pencil"
-required_count = 7
+category_id = &"sauce_bottle"
+display_name = "Sauce Bottle"
+required_count = 6
 wave_index = 12
-is_choke_order = true
+is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_13"]
 script = ExtResource("2_order")
-category_id = &"laptop"
-display_name = "Laptop"
-required_count = 8
+category_id = &"plush_toy"
+display_name = "Plush Toy"
+required_count = 6
 wave_index = 13
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_14"]
 script = ExtResource("2_order")
-category_id = &"dino_toy"
-display_name = "Dino Toy"
+category_id = &"pencil"
+display_name = "Pencil"
 required_count = 8
 wave_index = 14
-is_choke_order = false
+is_choke_order = true
 
 [sub_resource type="Resource" id="BasketOrderData_15"]
 script = ExtResource("2_order")
-category_id = &"comic_book"
-display_name = "Comic Book"
-required_count = 6
+category_id = &"burger"
+display_name = "Burger"
+required_count = 7
 wave_index = 15
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_16"]
 script = ExtResource("2_order")
-category_id = &"backpack"
-display_name = "Backpack"
-required_count = 6
+category_id = &"fries"
+display_name = "French Fries"
+required_count = 7
 wave_index = 16
-is_choke_order = true
+is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_17"]
 script = ExtResource("2_order")
-category_id = &"speaker"
-display_name = "Speaker"
-required_count = 8
+category_id = &"comic_book"
+display_name = "Comic Book"
+required_count = 6
 wave_index = 17
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_18"]
 script = ExtResource("2_order")
-category_id = &"screwdriver"
-display_name = "Screwdriver"
+category_id = &"backpack"
+display_name = "Backpack"
 required_count = 7
 wave_index = 18
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_19"]
 script = ExtResource("2_order")
-category_id = &"pillow"
-display_name = "Pillow"
-required_count = 7
+category_id = &"spray_can"
+display_name = "Spray Can"
+required_count = 6
 wave_index = 19
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_20"]
 script = ExtResource("2_order")
-category_id = &"onion_rings"
-display_name = "Onion Rings"
-required_count = 6
+category_id = &"speaker"
+display_name = "Speaker"
+required_count = 8
 wave_index = 20
 is_choke_order = false
 
 [sub_resource type="Resource" id="BasketOrderData_21"]
 script = ExtResource("2_order")
+category_id = &"screwdriver"
+display_name = "Screwdriver"
+required_count = 8
+wave_index = 21
+is_choke_order = true
+
+[sub_resource type="Resource" id="BasketOrderData_22"]
+script = ExtResource("2_order")
+category_id = &"paint_brush"
+display_name = "Paint Brush"
+required_count = 8
+wave_index = 22
+is_choke_order = false
+
+[sub_resource type="Resource" id="BasketOrderData_23"]
+script = ExtResource("2_order")
+category_id = &"toothbrush"
+display_name = "Toothbrush"
+required_count = 8
+wave_index = 23
+is_choke_order = false
+
+[sub_resource type="Resource" id="BasketOrderData_24"]
+script = ExtResource("2_order")
+category_id = &"pillow"
+display_name = "Pillow"
+required_count = 8
+wave_index = 24
+is_choke_order = false
+
+[sub_resource type="Resource" id="BasketOrderData_25"]
+script = ExtResource("2_order")
+category_id = &"onion_rings"
+display_name = "Onion Rings"
+required_count = 7
+wave_index = 25
+is_choke_order = false
+
+[sub_resource type="Resource" id="BasketOrderData_26"]
+script = ExtResource("2_order")
 category_id = &"tshirt"
 display_name = "T-Shirt"
 required_count = 7
-wave_index = 21
+wave_index = 26
 is_choke_order = false
 
-[sub_resource type="Resource" id="PlacedItemData_92"]
-script = ExtResource("3_placed")
-instance_id = 92
-item_id = &"laptop_v5"
-category_id = &"laptop"
-position = Vector2(0.2, 359.0)
-rotation_deg = 12.2
-scale = Vector2(0.943, 0.943)
-layer_index = 4
-z_order = 4090
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_94"]
-script = ExtResource("3_placed")
-instance_id = 94
-item_id = &"laptop_v3"
-category_id = &"laptop"
-position = Vector2(353.1, 225.2)
-rotation_deg = 7.7
-scale = Vector2(0.887, 0.887)
-layer_index = 4
-z_order = 4105
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_96"]
-script = ExtResource("3_placed")
-instance_id = 96
-item_id = &"laptop_v4"
-category_id = &"laptop"
-position = Vector2(24.0, 666.4)
-rotation_deg = -8.9
-scale = Vector2(0.863, 0.863)
-layer_index = 0
-z_order = 30
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_97"]
-script = ExtResource("3_placed")
-instance_id = 97
-item_id = &"laptop_v3"
-category_id = &"laptop"
-position = Vector2(-340.3, 446.5)
-rotation_deg = -2.9
-scale = Vector2(0.926, 0.926)
-layer_index = 0
-z_order = 24
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_114"]
-script = ExtResource("3_placed")
-instance_id = 114
-item_id = &"backpack_v2"
-category_id = &"backpack"
-position = Vector2(106.1, 581.2)
-rotation_deg = -2.6
-scale = Vector2(0.872, 0.872)
-layer_index = 4
-z_order = 4120
-target_wave_index = 16
-
-[sub_resource type="Resource" id="PlacedItemData_119"]
-script = ExtResource("3_placed")
-instance_id = 119
-item_id = &"backpack_v2"
-category_id = &"backpack"
-position = Vector2(217.8, 205.7)
-rotation_deg = -3.4
-scale = Vector2(0.925, 0.925)
-layer_index = 4
-z_order = 4135
-target_wave_index = 16
-
-[sub_resource type="Resource" id="PlacedItemData_135"]
-script = ExtResource("3_placed")
-instance_id = 135
-item_id = &"pillow_v4"
-category_id = &"pillow"
-position = Vector2(-27.8, 485.1)
-rotation_deg = 17.7
-scale = Vector2(0.884, 0.884)
-layer_index = 0
-z_order = 27
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_136"]
-script = ExtResource("3_placed")
-instance_id = 136
-item_id = &"pillow_v2"
-category_id = &"pillow"
-position = Vector2(-35.1, 43.4)
-rotation_deg = 1.1
-scale = Vector2(0.858, 0.858)
-layer_index = 0
-z_order = 10
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_137"]
-script = ExtResource("3_placed")
-instance_id = 137
-item_id = &"pillow_v5"
-category_id = &"pillow"
-position = Vector2(389.4, 374.6)
-rotation_deg = -10.2
-scale = Vector2(0.925, 0.925)
-layer_index = 0
-z_order = 22
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_139"]
-script = ExtResource("3_placed")
-instance_id = 139
-item_id = &"pillow_v1"
-category_id = &"pillow"
-position = Vector2(-121.4, 668.9)
-rotation_deg = -10.7
-scale = Vector2(0.888, 0.888)
-layer_index = 0
-z_order = 31
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_140"]
-script = ExtResource("3_placed")
-instance_id = 140
-item_id = &"pillow_v2"
-category_id = &"pillow"
-position = Vector2(-210.7, 439.1)
-rotation_deg = 13.3
-scale = Vector2(0.901, 0.901)
-layer_index = 0
-z_order = 23
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_141"]
-script = ExtResource("3_placed")
-instance_id = 141
-item_id = &"pillow_v1"
-category_id = &"pillow"
-position = Vector2(-374.0, 233.3)
-rotation_deg = 2.2
-scale = Vector2(0.866, 0.866)
-layer_index = 0
-z_order = 16
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_148"]
-script = ExtResource("3_placed")
-instance_id = 148
-item_id = &"tshirt_v1"
-category_id = &"tshirt"
-position = Vector2(-153.0, 62.4)
-rotation_deg = -3.0
-scale = Vector2(0.934, 0.934)
-layer_index = 0
-z_order = 11
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_149"]
-script = ExtResource("3_placed")
-instance_id = 149
-item_id = &"tshirt_v4"
-category_id = &"tshirt"
-position = Vector2(202.3, 352.7)
-rotation_deg = -19.2
-scale = Vector2(0.87, 0.87)
-layer_index = 0
-z_order = 19
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_150"]
-script = ExtResource("3_placed")
-instance_id = 150
-item_id = &"tshirt_v5"
-category_id = &"tshirt"
-position = Vector2(303.7, 457.5)
-rotation_deg = 20.1
-scale = Vector2(0.916, 0.916)
-layer_index = 0
-z_order = 26
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_152"]
-script = ExtResource("3_placed")
-instance_id = 152
-item_id = &"tshirt_v2"
-category_id = &"tshirt"
-position = Vector2(-423.1, 370.4)
-rotation_deg = 8.9
-scale = Vector2(0.902, 0.902)
-layer_index = 0
-z_order = 21
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_153"]
-script = ExtResource("3_placed")
-instance_id = 153
-item_id = &"tshirt_v4"
-category_id = &"tshirt"
-position = Vector2(-268.4, 194.3)
-rotation_deg = -1.3
-scale = Vector2(0.906, 0.906)
-layer_index = 0
-z_order = 13
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_154"]
-script = ExtResource("3_placed")
-instance_id = 154
-item_id = &"tshirt_v1"
-category_id = &"tshirt"
-position = Vector2(-56.7, 255.4)
-rotation_deg = -11.5
-scale = Vector2(0.931, 0.931)
-layer_index = 0
-z_order = 17
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_21"]
-script = ExtResource("3_placed")
-instance_id = 21
-item_id = &"eyeglasses_v2"
-category_id = &"eyeglasses"
-position = Vector2(381.4, 123.6)
-rotation_deg = -1.8
-scale = Vector2(0.926, 0.926)
-layer_index = 0
-z_order = 12
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_56"]
-script = ExtResource("3_placed")
-instance_id = 56
-item_id = &"paint_jar_v3"
-category_id = &"paint_jar"
-position = Vector2(50.0, 290.9)
-rotation_deg = -3.8
-scale = Vector2(0.881, 0.881)
-layer_index = 4
-z_order = 4060
-target_wave_index = 7
-
-[sub_resource type="Resource" id="PlacedItemData_91"]
-script = ExtResource("3_placed")
-instance_id = 91
-item_id = &"pencil_v1"
-category_id = &"pencil"
-position = Vector2(-469.8, 455.6)
-rotation_deg = 23.2
-scale = Vector2(0.856, 0.856)
-layer_index = 4
-z_order = 4075
-target_wave_index = 12
-
-[sub_resource type="Resource" id="PlacedItemData_145"]
-script = ExtResource("3_placed")
-instance_id = 145
-item_id = &"onion_rings_v5"
-category_id = &"onion_rings"
-position = Vector2(-117.4, 520.3)
-rotation_deg = 5.7
-scale = Vector2(0.942, 0.942)
-layer_index = 0
-z_order = 28
-target_wave_index = 20
-
-[sub_resource type="Resource" id="PlacedItemData_93"]
-script = ExtResource("3_placed")
-instance_id = 93
-item_id = &"laptop_v1"
-category_id = &"laptop"
-position = Vector2(-458.2, 422.8)
-rotation_deg = -22.0
-scale = Vector2(0.918, 0.918)
-layer_index = 1
-z_order = 1023
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_115"]
-script = ExtResource("3_placed")
-instance_id = 115
-item_id = &"backpack_v4"
-category_id = &"backpack"
-position = Vector2(404.1, 234.8)
-rotation_deg = 7.1
-scale = Vector2(0.884, 0.884)
-layer_index = 1
-z_order = 1014
-target_wave_index = 16
-
-[sub_resource type="Resource" id="PlacedItemData_117"]
-script = ExtResource("3_placed")
-instance_id = 117
-item_id = &"backpack_v3"
-category_id = &"backpack"
-position = Vector2(-243.8, 134.5)
-rotation_deg = 7.4
-scale = Vector2(0.87, 0.87)
-layer_index = 1
-z_order = 1011
-target_wave_index = 16
-
-[sub_resource type="Resource" id="PlacedItemData_118"]
-script = ExtResource("3_placed")
-instance_id = 118
-item_id = &"backpack_v1"
-category_id = &"backpack"
-position = Vector2(-95.0, 16.7)
-rotation_deg = -4.5
-scale = Vector2(0.886, 0.886)
-layer_index = 1
-z_order = 1010
-target_wave_index = 16
-
-[sub_resource type="Resource" id="PlacedItemData_138"]
-script = ExtResource("3_placed")
-instance_id = 138
-item_id = &"pillow_v3"
-category_id = &"pillow"
-position = Vector2(-117.1, 272.7)
-rotation_deg = 22.2
-scale = Vector2(0.881, 0.881)
-layer_index = 1
-z_order = 1018
-target_wave_index = 19
-
-[sub_resource type="Resource" id="PlacedItemData_151"]
-script = ExtResource("3_placed")
-instance_id = 151
-item_id = &"tshirt_v3"
-category_id = &"tshirt"
-position = Vector2(49.4, 349.1)
-rotation_deg = -20.9
-scale = Vector2(0.887, 0.887)
-layer_index = 1
-z_order = 1020
-target_wave_index = 21
-
-[sub_resource type="Resource" id="PlacedItemData_20"]
-script = ExtResource("3_placed")
-instance_id = 20
-item_id = &"eyeglasses_v1"
-category_id = &"eyeglasses"
-position = Vector2(-387.3, 367.0)
-rotation_deg = 14.8
-scale = Vector2(0.855, 0.855)
-layer_index = 1
-z_order = 1021
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_55"]
-script = ExtResource("3_placed")
-instance_id = 55
-item_id = &"paint_jar_v4"
-category_id = &"paint_jar"
-position = Vector2(230.4, 339.8)
-rotation_deg = -3.9
-scale = Vector2(0.869, 0.869)
-layer_index = 1
-z_order = 1019
-target_wave_index = 7
-
-[sub_resource type="Resource" id="PlacedItemData_79"]
-script = ExtResource("3_placed")
-instance_id = 79
-item_id = &"plush_toy_v4"
-category_id = &"plush_toy"
-position = Vector2(-55.8, 505.2)
-rotation_deg = -4.5
-scale = Vector2(0.94, 0.94)
-layer_index = 1
-z_order = 1027
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_89"]
-script = ExtResource("3_placed")
-instance_id = 89
-item_id = &"pencil_v4"
-category_id = &"pencil"
-position = Vector2(-155.9, 679.6)
-rotation_deg = -12.0
-scale = Vector2(0.922, 0.922)
-layer_index = 1
-z_order = 1031
-target_wave_index = 12
-
-[sub_resource type="Resource" id="PlacedItemData_90"]
-script = ExtResource("3_placed")
-instance_id = 90
-item_id = &"pencil_v2"
-category_id = &"pencil"
-position = Vector2(-401.5, 213.5)
-rotation_deg = 2.8
-scale = Vector2(0.896, 0.896)
-layer_index = 1
-z_order = 1012
-target_wave_index = 12
-
-[sub_resource type="Resource" id="PlacedItemData_101"]
-script = ExtResource("3_placed")
-instance_id = 101
-item_id = &"dino_toy_v1"
-category_id = &"dino_toy"
-position = Vector2(149.1, 580.4)
-rotation_deg = -2.3
-scale = Vector2(0.876, 0.876)
-layer_index = 1
-z_order = 1029
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_102"]
-script = ExtResource("3_placed")
-instance_id = 102
-item_id = &"dino_toy_v2"
-category_id = &"dino_toy"
-position = Vector2(-346.4, 477.9)
-rotation_deg = 0.3
-scale = Vector2(0.945, 0.945)
-layer_index = 1
-z_order = 1025
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_104"]
-script = ExtResource("3_placed")
-instance_id = 104
-item_id = &"dino_toy_v3"
-category_id = &"dino_toy"
-position = Vector2(-131.2, 478.5)
-rotation_deg = -7.7
-scale = Vector2(0.941, 0.941)
-layer_index = 1
-z_order = 1026
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_105"]
-script = ExtResource("3_placed")
-instance_id = 105
-item_id = &"dino_toy_v2"
-category_id = &"dino_toy"
-position = Vector2(95.0, 260.8)
-rotation_deg = -6.6
-scale = Vector2(0.938, 0.938)
-layer_index = 1
-z_order = 1017
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_112"]
-script = ExtResource("3_placed")
-instance_id = 112
-item_id = &"comic_book_v3"
-category_id = &"comic_book"
-position = Vector2(389.8, 416.5)
-rotation_deg = 0.8
-scale = Vector2(0.908, 0.908)
-layer_index = 1
-z_order = 1022
-target_wave_index = 15
-
-[sub_resource type="Resource" id="PlacedItemData_120"]
-script = ExtResource("3_placed")
-instance_id = 120
-item_id = &"speaker_v3"
-category_id = &"speaker"
-position = Vector2(244.5, 255.2)
-rotation_deg = 5.7
-scale = Vector2(0.9, 0.9)
-layer_index = 1
-z_order = 1016
-target_wave_index = 17
+[sub_resource type="Resource" id="BasketOrderData_27"]
+script = ExtResource("2_order")
+category_id = &"notebook"
+display_name = "Notebook"
+required_count = 7
+wave_index = 27
+is_choke_order = false
 
 [sub_resource type="Resource" id="PlacedItemData_127"]
 script = ExtResource("3_placed")
 instance_id = 127
-item_id = &"speaker_v2"
-category_id = &"speaker"
-position = Vector2(241.1, 606.7)
-rotation_deg = 4.0
-scale = Vector2(0.891, 0.891)
-layer_index = 1
-z_order = 1030
-target_wave_index = 17
+item_id = &"backpack_v3"
+category_id = &"backpack"
+position = Vector2(349.5, 436.4)
+rotation_deg = 5.2
+scale = Vector2(0.809, 0.809)
+layer_index = 4
+z_order = 4292
+target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_128"]
 script = ExtResource("3_placed")
 instance_id = 128
-item_id = &"screwdriver_v3"
-category_id = &"screwdriver"
-position = Vector2(-324.8, 250.5)
-rotation_deg = 14.3
-scale = Vector2(0.911, 0.911)
-layer_index = 1
-z_order = 1015
+item_id = &"backpack_v4"
+category_id = &"backpack"
+position = Vector2(12.8, 698.5)
+rotation_deg = -3.4
+scale = Vector2(0.843, 0.843)
+layer_index = 0
+z_order = 32
+target_wave_index = 18
+
+[sub_resource type="Resource" id="PlacedItemData_129"]
+script = ExtResource("3_placed")
+instance_id = 129
+item_id = &"backpack_v2"
+category_id = &"backpack"
+position = Vector2(-387.0, 410.1)
+rotation_deg = -3.7
+scale = Vector2(0.842, 0.842)
+layer_index = 4
+z_order = 4307
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_131"]
 script = ExtResource("3_placed")
 instance_id = 131
-item_id = &"screwdriver_v5"
-category_id = &"screwdriver"
-position = Vector2(-214.4, 468.5)
-rotation_deg = 11.8
-scale = Vector2(0.929, 0.929)
-layer_index = 1
-z_order = 1024
+item_id = &"backpack_v1"
+category_id = &"backpack"
+position = Vector2(-3.3, 361.1)
+rotation_deg = -7.5
+scale = Vector2(0.86, 0.86)
+layer_index = 0
+z_order = 24
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_133"]
 script = ExtResource("3_placed")
 instance_id = 133
-item_id = &"screwdriver_v4"
-category_id = &"screwdriver"
-position = Vector2(315.1, 233.7)
-rotation_deg = 1.2
-scale = Vector2(0.936, 0.936)
-layer_index = 1
-z_order = 1013
+item_id = &"backpack_v1"
+category_id = &"backpack"
+position = Vector2(339.0, 214.2)
+rotation_deg = -3.4
+scale = Vector2(0.863, 0.863)
+layer_index = 0
+z_order = 18
 target_wave_index = 18
 
-[sub_resource type="Resource" id="PlacedItemData_142"]
+[sub_resource type="Resource" id="PlacedItemData_172"]
 script = ExtResource("3_placed")
-instance_id = 142
-item_id = &"onion_rings_v1"
-category_id = &"onion_rings"
-position = Vector2(75.4, 552.4)
-rotation_deg = 22.4
-scale = Vector2(0.912, 0.912)
-layer_index = 1
-z_order = 1028
-target_wave_index = 20
+instance_id = 172
+item_id = &"pillow_v3"
+category_id = &"pillow"
+position = Vector2(481.2, 177.0)
+rotation_deg = 16.6
+scale = Vector2(0.814, 0.814)
+layer_index = 0
+z_order = 17
+target_wave_index = 24
 
-[sub_resource type="Resource" id="PlacedItemData_95"]
+[sub_resource type="Resource" id="PlacedItemData_175"]
 script = ExtResource("3_placed")
-instance_id = 95
-item_id = &"laptop_v2"
-category_id = &"laptop"
-position = Vector2(-354.0, 234.4)
-rotation_deg = 10.1
-scale = Vector2(0.922, 0.922)
-layer_index = 2
-z_order = 2022
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_98"]
-script = ExtResource("3_placed")
-instance_id = 98
-item_id = &"laptop_v4"
-category_id = &"laptop"
-position = Vector2(74.4, 211.9)
-rotation_deg = -14.4
-scale = Vector2(0.881, 0.881)
-layer_index = 2
-z_order = 2019
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_99"]
-script = ExtResource("3_placed")
-instance_id = 99
-item_id = &"laptop_v1"
-category_id = &"laptop"
-position = Vector2(238.5, 555.2)
-rotation_deg = 20.2
-scale = Vector2(0.871, 0.871)
-layer_index = 2
-z_order = 2043
-target_wave_index = 13
-
-[sub_resource type="Resource" id="PlacedItemData_116"]
-script = ExtResource("3_placed")
-instance_id = 116
-item_id = &"backpack_v5"
-category_id = &"backpack"
-position = Vector2(-104.1, 82.0)
-rotation_deg = 5.7
-scale = Vector2(0.855, 0.855)
-layer_index = 2
-z_order = 2013
-target_wave_index = 16
-
-[sub_resource type="Resource" id="PlacedItemData_28"]
-script = ExtResource("3_placed")
-instance_id = 28
-item_id = &"toy_block_v1"
-category_id = &"toy_block"
-position = Vector2(-256.7, 488.6)
-rotation_deg = 1.0
-scale = Vector2(0.859, 0.859)
-layer_index = 2
-z_order = 2041
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_30"]
-script = ExtResource("3_placed")
-instance_id = 30
-item_id = &"toy_block_v5"
-category_id = &"toy_block"
-position = Vector2(237.8, 224.7)
-rotation_deg = 5.5
-scale = Vector2(0.871, 0.871)
-layer_index = 2
-z_order = 2020
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_36"]
-script = ExtResource("3_placed")
-instance_id = 36
-item_id = &"rubber_duck_v4"
-category_id = &"rubber_duck"
-position = Vector2(300.5, 411.6)
-rotation_deg = 4.8
-scale = Vector2(0.906, 0.906)
-layer_index = 4
-z_order = 4150
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_37"]
-script = ExtResource("3_placed")
-instance_id = 37
-item_id = &"rubber_duck_v2"
-category_id = &"rubber_duck"
-position = Vector2(151.2, 415.7)
-rotation_deg = -0.3
-scale = Vector2(0.885, 0.885)
-layer_index = 2
-z_order = 2038
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_39"]
-script = ExtResource("3_placed")
-instance_id = 39
-item_id = &"rubber_duck_v3"
-category_id = &"rubber_duck"
-position = Vector2(300.9, 486.9)
-rotation_deg = 7.9
-scale = Vector2(0.915, 0.915)
-layer_index = 2
-z_order = 2040
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_40"]
-script = ExtResource("3_placed")
-instance_id = 40
-item_id = &"rubber_duck_v1"
-category_id = &"rubber_duck"
-position = Vector2(-202.9, 122.6)
-rotation_deg = 0.4
-scale = Vector2(0.942, 0.942)
-layer_index = 2
-z_order = 2015
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_44"]
-script = ExtResource("3_placed")
-instance_id = 44
-item_id = &"towel_v4"
-category_id = &"towel"
-position = Vector2(432.7, 181.2)
-rotation_deg = -21.9
+instance_id = 175
+item_id = &"pillow_v2"
+category_id = &"pillow"
+position = Vector2(-262.9, 426.8)
+rotation_deg = -20.2
 scale = Vector2(0.86, 0.86)
-layer_index = 2
-z_order = 2018
-target_wave_index = 6
+layer_index = 0
+z_order = 26
+target_wave_index = 24
 
-[sub_resource type="Resource" id="PlacedItemData_51"]
+[sub_resource type="Resource" id="PlacedItemData_176"]
 script = ExtResource("3_placed")
-instance_id = 51
-item_id = &"paint_jar_v3"
-category_id = &"paint_jar"
-position = Vector2(169.9, 606.1)
-rotation_deg = -4.7
-scale = Vector2(0.903, 0.903)
-layer_index = 2
-z_order = 2045
-target_wave_index = 7
+instance_id = 176
+item_id = &"pillow_v5"
+category_id = &"pillow"
+position = Vector2(-367.9, 259.0)
+rotation_deg = 13.2
+scale = Vector2(0.827, 0.827)
+layer_index = 0
+z_order = 21
+target_wave_index = 24
 
-[sub_resource type="Resource" id="PlacedItemData_57"]
+[sub_resource type="Resource" id="PlacedItemData_177"]
 script = ExtResource("3_placed")
-instance_id = 57
-item_id = &"sauce_bottle_v3"
-category_id = &"sauce_bottle"
-position = Vector2(227.8, 302.1)
-rotation_deg = -0.7
-scale = Vector2(0.875, 0.875)
-layer_index = 2
-z_order = 2029
-target_wave_index = 8
+instance_id = 177
+item_id = &"pillow_v2"
+category_id = &"pillow"
+position = Vector2(-90.3, 428.3)
+rotation_deg = 16.3
+scale = Vector2(0.847, 0.847)
+layer_index = 0
+z_order = 27
+target_wave_index = 24
 
-[sub_resource type="Resource" id="PlacedItemData_58"]
+[sub_resource type="Resource" id="PlacedItemData_179"]
 script = ExtResource("3_placed")
-instance_id = 58
-item_id = &"sauce_bottle_v1"
-category_id = &"sauce_bottle"
-position = Vector2(68.1, 301.3)
-rotation_deg = 2.0
-scale = Vector2(0.857, 0.857)
+instance_id = 179
+item_id = &"pillow_v1"
+category_id = &"pillow"
+position = Vector2(209.7, 223.7)
+rotation_deg = -19.3
+scale = Vector2(0.877, 0.877)
+layer_index = 0
+z_order = 19
+target_wave_index = 24
+
+[sub_resource type="Resource" id="PlacedItemData_187"]
+script = ExtResource("3_placed")
+instance_id = 187
+item_id = &"tshirt_v3"
+category_id = &"tshirt"
+position = Vector2(142.4, 309.0)
+rotation_deg = 12.6
+scale = Vector2(0.833, 0.833)
+layer_index = 0
+z_order = 22
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_189"]
+script = ExtResource("3_placed")
+instance_id = 189
+item_id = &"tshirt_v2"
+category_id = &"tshirt"
+position = Vector2(343.2, 318.6)
+rotation_deg = 5.8
+scale = Vector2(0.864, 0.864)
+layer_index = 0
+z_order = 23
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_190"]
+script = ExtResource("3_placed")
+instance_id = 190
+item_id = &"tshirt_v4"
+category_id = &"tshirt"
+position = Vector2(454.3, 448.9)
+rotation_deg = -0.4
+scale = Vector2(0.803, 0.803)
+layer_index = 0
+z_order = 30
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_192"]
+script = ExtResource("3_placed")
+instance_id = 192
+item_id = &"tshirt_v2"
+category_id = &"tshirt"
+position = Vector2(-255.5, 247.0)
+rotation_deg = -18.0
+scale = Vector2(0.816, 0.816)
+layer_index = 0
+z_order = 20
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_193"]
+script = ExtResource("3_placed")
+instance_id = 193
+item_id = &"tshirt_v1"
+category_id = &"tshirt"
+position = Vector2(-342.2, 138.6)
+rotation_deg = 3.3
+scale = Vector2(0.821, 0.821)
+layer_index = 0
+z_order = 16
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_20"]
+script = ExtResource("3_placed")
+instance_id = 20
+item_id = &"headphones_v5"
+category_id = &"headphones"
+position = Vector2(-589.3, -30.3)
+rotation_deg = -7.8
+scale = Vector2(0.863, 0.863)
 layer_index = 4
-z_order = 4180
-target_wave_index = 8
+z_order = 4082
+target_wave_index = 2
 
-[sub_resource type="Resource" id="PlacedItemData_59"]
+[sub_resource type="Resource" id="PlacedItemData_63"]
 script = ExtResource("3_placed")
-instance_id = 59
-item_id = &"sauce_bottle_v2"
-category_id = &"sauce_bottle"
-position = Vector2(-158.6, 252.5)
-rotation_deg = -0.6
-scale = Vector2(0.928, 0.928)
-layer_index = 2
-z_order = 2024
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_62"]
-script = ExtResource("3_placed")
-instance_id = 62
-item_id = &"sauce_bottle_v3"
-category_id = &"sauce_bottle"
-position = Vector2(-68.2, 9.8)
-rotation_deg = 7.2
-scale = Vector2(0.893, 0.893)
-layer_index = 2
-z_order = 2010
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_66"]
-script = ExtResource("3_placed")
-instance_id = 66
-item_id = &"bowling_ball_v5"
-category_id = &"bowling_ball"
-position = Vector2(-278.4, 330.4)
-rotation_deg = 3.8
-scale = Vector2(0.868, 0.868)
-layer_index = 2
-z_order = 2032
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_67"]
-script = ExtResource("3_placed")
-instance_id = 67
-item_id = &"bowling_ball_v3"
-category_id = &"bowling_ball"
-position = Vector2(-162.1, 516.0)
-rotation_deg = 6.6
-scale = Vector2(0.899, 0.899)
-layer_index = 2
-z_order = 2042
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_71"]
-script = ExtResource("3_placed")
-instance_id = 71
-item_id = &"spray_can_v5"
-category_id = &"spray_can"
-position = Vector2(15.7, 637.0)
-rotation_deg = -0.9
-scale = Vector2(0.901, 0.901)
-layer_index = 2
-z_order = 2046
-target_wave_index = 10
-
-[sub_resource type="Resource" id="PlacedItemData_73"]
-script = ExtResource("3_placed")
-instance_id = 73
-item_id = &"spray_can_v1"
-category_id = &"spray_can"
-position = Vector2(-296.8, 127.8)
-rotation_deg = 4.0
-scale = Vector2(0.857, 0.857)
-layer_index = 2
-z_order = 2017
-target_wave_index = 10
-
-[sub_resource type="Resource" id="PlacedItemData_75"]
-script = ExtResource("3_placed")
-instance_id = 75
-item_id = &"spray_can_v5"
-category_id = &"spray_can"
-position = Vector2(26.5, 46.3)
-rotation_deg = 0.4
-scale = Vector2(0.917, 0.917)
-layer_index = 2
-z_order = 2012
-target_wave_index = 10
-
-[sub_resource type="Resource" id="PlacedItemData_78"]
-script = ExtResource("3_placed")
-instance_id = 78
-item_id = &"plush_toy_v1"
-category_id = &"plush_toy"
-position = Vector2(-96.9, 324.2)
-rotation_deg = -0.5
-scale = Vector2(0.888, 0.888)
-layer_index = 2
-z_order = 2031
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_85"]
-script = ExtResource("3_placed")
-instance_id = 85
-item_id = &"pencil_v1"
-category_id = &"pencil"
-position = Vector2(425.6, 260.9)
-rotation_deg = -8.6
-scale = Vector2(0.905, 0.905)
+instance_id = 63
+item_id = &"eyeglasses_v3"
+category_id = &"eyeglasses"
+position = Vector2(-29.3, 64.3)
+rotation_deg = -6.0
+scale = Vector2(0.806, 0.806)
 layer_index = 4
-z_order = 4195
-target_wave_index = 12
-
-[sub_resource type="Resource" id="PlacedItemData_87"]
-script = ExtResource("3_placed")
-instance_id = 87
-item_id = &"pencil_v3"
-category_id = &"pencil"
-position = Vector2(-433.5, 226.1)
-rotation_deg = -10.1
-scale = Vector2(0.898, 0.898)
-layer_index = 2
-z_order = 2021
-target_wave_index = 12
+z_order = 4172
+target_wave_index = 8
 
 [sub_resource type="Resource" id="PlacedItemData_106"]
 script = ExtResource("3_placed")
 instance_id = 106
-item_id = &"dino_toy_v4"
-category_id = &"dino_toy"
-position = Vector2(433.3, 404.4)
-rotation_deg = -4.3
-scale = Vector2(0.884, 0.884)
-layer_index = 2
-z_order = 2036
+item_id = &"pencil_v5"
+category_id = &"pencil"
+position = Vector2(-2.6, -125.4)
+rotation_deg = 18.5
+scale = Vector2(0.87, 0.87)
+layer_index = 4
+z_order = 4232
 target_wave_index = 14
 
-[sub_resource type="Resource" id="PlacedItemData_109"]
+[sub_resource type="Resource" id="PlacedItemData_155"]
 script = ExtResource("3_placed")
-instance_id = 109
-item_id = &"comic_book_v4"
-category_id = &"comic_book"
-position = Vector2(-493.3, 290.9)
+instance_id = 155
+item_id = &"screwdriver_v5"
+category_id = &"screwdriver"
+position = Vector2(335.4, 89.2)
+rotation_deg = -16.9
+scale = Vector2(0.881, 0.881)
+layer_index = 0
+z_order = 15
+target_wave_index = 21
+
+[sub_resource type="Resource" id="PlacedItemData_180"]
+script = ExtResource("3_placed")
+instance_id = 180
+item_id = &"onion_rings_v3"
+category_id = &"onion_rings"
+position = Vector2(478.1, -98.0)
+rotation_deg = 12.7
+scale = Vector2(0.802, 0.802)
+layer_index = 0
+z_order = 11
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_182"]
+script = ExtResource("3_placed")
+instance_id = 182
+item_id = &"onion_rings_v2"
+category_id = &"onion_rings"
+position = Vector2(104.2, 689.7)
+rotation_deg = 7.5
+scale = Vector2(0.857, 0.857)
+layer_index = 0
+z_order = 31
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_183"]
+script = ExtResource("3_placed")
+instance_id = 183
+item_id = &"onion_rings_v1"
+category_id = &"onion_rings"
+position = Vector2(-476.4, 439.4)
+rotation_deg = -19.7
+scale = Vector2(0.877, 0.877)
+layer_index = 0
+z_order = 29
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_186"]
+script = ExtResource("3_placed")
+instance_id = 186
+item_id = &"onion_rings_v2"
+category_id = &"onion_rings"
+position = Vector2(597.5, -25.0)
+rotation_deg = 14.5
+scale = Vector2(0.799, 0.799)
+layer_index = 0
+z_order = 13
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_132"]
+script = ExtResource("3_placed")
+instance_id = 132
+item_id = &"backpack_v4"
+category_id = &"backpack"
+position = Vector2(-58.9, 438.3)
+rotation_deg = 0.4
+scale = Vector2(0.801, 0.801)
+layer_index = 1
+z_order = 1040
+target_wave_index = 18
+
+[sub_resource type="Resource" id="PlacedItemData_173"]
+script = ExtResource("3_placed")
+instance_id = 173
+item_id = &"pillow_v4"
+category_id = &"pillow"
+position = Vector2(348.4, 250.3)
+rotation_deg = -9.3
+scale = Vector2(0.853, 0.853)
+layer_index = 1
+z_order = 1028
+target_wave_index = 24
+
+[sub_resource type="Resource" id="PlacedItemData_174"]
+script = ExtResource("3_placed")
+instance_id = 174
+item_id = &"pillow_v1"
+category_id = &"pillow"
+position = Vector2(-358.0, 392.5)
+rotation_deg = 0.6
+scale = Vector2(0.857, 0.857)
+layer_index = 1
+z_order = 1037
+target_wave_index = 24
+
+[sub_resource type="Resource" id="PlacedItemData_178"]
+script = ExtResource("3_placed")
+instance_id = 178
+item_id = &"pillow_v4"
+category_id = &"pillow"
+position = Vector2(417.3, 471.0)
+rotation_deg = -19.4
+scale = Vector2(0.826, 0.826)
+layer_index = 1
+z_order = 1042
+target_wave_index = 24
+
+[sub_resource type="Resource" id="PlacedItemData_188"]
+script = ExtResource("3_placed")
+instance_id = 188
+item_id = &"tshirt_v1"
+category_id = &"tshirt"
+position = Vector2(-213.2, 254.8)
+rotation_deg = 16.0
+scale = Vector2(0.841, 0.841)
+layer_index = 1
+z_order = 1029
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_191"]
+script = ExtResource("3_placed")
+instance_id = 191
+item_id = &"tshirt_v5"
+category_id = &"tshirt"
+position = Vector2(302.0, 136.1)
+rotation_deg = -24.0
+scale = Vector2(0.853, 0.853)
+layer_index = 1
+z_order = 1020
+target_wave_index = 26
+
+[sub_resource type="Resource" id="PlacedItemData_19"]
+script = ExtResource("3_placed")
+instance_id = 19
+item_id = &"headphones_v2"
+category_id = &"headphones"
+position = Vector2(631.7, 1.5)
+rotation_deg = -1.5
+scale = Vector2(0.857, 0.857)
+layer_index = 4
+z_order = 4097
+target_wave_index = 2
+
+[sub_resource type="Resource" id="PlacedItemData_62"]
+script = ExtResource("3_placed")
+instance_id = 62
+item_id = &"eyeglasses_v4"
+category_id = &"eyeglasses"
+position = Vector2(34.4, -152.3)
+rotation_deg = -16.8
+scale = Vector2(0.802, 0.802)
+layer_index = 4
+z_order = 4262
+target_wave_index = 8
+
+[sub_resource type="Resource" id="PlacedItemData_105"]
+script = ExtResource("3_placed")
+instance_id = 105
+item_id = &"pencil_v4"
+category_id = &"pencil"
+position = Vector2(-400.6, 237.6)
 rotation_deg = 16.3
-scale = Vector2(0.872, 0.872)
-layer_index = 2
-z_order = 2026
+scale = Vector2(0.814, 0.814)
+layer_index = 1
+z_order = 1026
+target_wave_index = 14
+
+[sub_resource type="Resource" id="PlacedItemData_111"]
+script = ExtResource("3_placed")
+instance_id = 111
+item_id = &"burger_v5"
+category_id = &"burger"
+position = Vector2(5.6, -107.8)
+rotation_deg = -6.1
+scale = Vector2(0.803, 0.803)
+layer_index = 1
+z_order = 1013
 target_wave_index = 15
 
-[sub_resource type="Resource" id="PlacedItemData_110"]
+[sub_resource type="Resource" id="PlacedItemData_114"]
 script = ExtResource("3_placed")
-instance_id = 110
-item_id = &"comic_book_v5"
+instance_id = 114
+item_id = &"fries_v1"
+category_id = &"fries"
+position = Vector2(83.4, 655.5)
+rotation_deg = -4.5
+scale = Vector2(0.827, 0.827)
+layer_index = 1
+z_order = 1045
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_123"]
+script = ExtResource("3_placed")
+instance_id = 123
+item_id = &"comic_book_v3"
 category_id = &"comic_book"
-position = Vector2(-295.6, 561.3)
-rotation_deg = 17.0
-scale = Vector2(0.906, 0.906)
-layer_index = 2
-z_order = 2044
-target_wave_index = 15
-
-[sub_resource type="Resource" id="PlacedItemData_113"]
-script = ExtResource("3_placed")
-instance_id = 113
-item_id = &"comic_book_v5"
-category_id = &"comic_book"
-position = Vector2(286.9, 125.0)
-rotation_deg = -11.3
-scale = Vector2(0.932, 0.932)
-layer_index = 2
-z_order = 2016
-target_wave_index = 15
-
-[sub_resource type="Resource" id="PlacedItemData_121"]
-script = ExtResource("3_placed")
-instance_id = 121
-item_id = &"speaker_v5"
-category_id = &"speaker"
-position = Vector2(-120.9, 22.4)
-rotation_deg = 7.4
-scale = Vector2(0.945, 0.945)
-layer_index = 2
-z_order = 2011
-target_wave_index = 17
-
-[sub_resource type="Resource" id="PlacedItemData_124"]
-script = ExtResource("3_placed")
-instance_id = 124
-item_id = &"speaker_v1"
-category_id = &"speaker"
-position = Vector2(60.2, 115.5)
-rotation_deg = 5.1
-scale = Vector2(0.875, 0.875)
-layer_index = 2
-z_order = 2014
+position = Vector2(-500.5, 400.1)
+rotation_deg = -8.5
+scale = Vector2(0.863, 0.863)
+layer_index = 1
+z_order = 1038
 target_wave_index = 17
 
 [sub_resource type="Resource" id="PlacedItemData_125"]
 script = ExtResource("3_placed")
 instance_id = 125
-item_id = &"speaker_v3"
-category_id = &"speaker"
-position = Vector2(497.1, 240.6)
-rotation_deg = -5.0
-scale = Vector2(0.928, 0.928)
-layer_index = 2
-z_order = 2023
+item_id = &"comic_book_v2"
+category_id = &"comic_book"
+position = Vector2(185.4, 296.7)
+rotation_deg = -15.0
+scale = Vector2(0.814, 0.814)
+layer_index = 1
+z_order = 1030
 target_wave_index = 17
 
-[sub_resource type="Resource" id="PlacedItemData_126"]
+[sub_resource type="Resource" id="PlacedItemData_137"]
 script = ExtResource("3_placed")
-instance_id = 126
-item_id = &"speaker_v5"
-category_id = &"speaker"
-position = Vector2(-497.2, 402.8)
-rotation_deg = 1.7
-scale = Vector2(0.881, 0.881)
-layer_index = 2
-z_order = 2035
-target_wave_index = 17
-
-[sub_resource type="Resource" id="PlacedItemData_129"]
-script = ExtResource("3_placed")
-instance_id = 129
-item_id = &"screwdriver_v4"
-category_id = &"screwdriver"
-position = Vector2(-204.4, 420.8)
-rotation_deg = 5.5
-scale = Vector2(0.94, 0.94)
-layer_index = 2
-z_order = 2039
-target_wave_index = 18
-
-[sub_resource type="Resource" id="PlacedItemData_143"]
-script = ExtResource("3_placed")
-instance_id = 143
-item_id = &"onion_rings_v4"
-category_id = &"onion_rings"
-position = Vector2(292.0, 345.1)
-rotation_deg = -9.0
-scale = Vector2(0.869, 0.869)
-layer_index = 2
-z_order = 2033
-target_wave_index = 20
+instance_id = 137
+item_id = &"spray_can_v3"
+category_id = &"spray_can"
+position = Vector2(-330.6, 166.3)
+rotation_deg = -4.2
+scale = Vector2(0.848, 0.848)
+layer_index = 1
+z_order = 1022
+target_wave_index = 19
 
 [sub_resource type="Resource" id="PlacedItemData_144"]
 script = ExtResource("3_placed")
 instance_id = 144
-item_id = &"onion_rings_v3"
-category_id = &"onion_rings"
-position = Vector2(-36.7, 294.0)
-rotation_deg = 19.3
-scale = Vector2(0.872, 0.872)
-layer_index = 2
-z_order = 2027
+item_id = &"speaker_v5"
+category_id = &"speaker"
+position = Vector2(-563.7, -38.1)
+rotation_deg = 2.2
+scale = Vector2(0.83, 0.83)
+layer_index = 1
+z_order = 1016
 target_wave_index = 20
 
-[sub_resource type="Resource" id="PlacedItemData_146"]
+[sub_resource type="Resource" id="PlacedItemData_148"]
 script = ExtResource("3_placed")
-instance_id = 146
-item_id = &"onion_rings_v2"
-category_id = &"onion_rings"
-position = Vector2(-368.9, 312.0)
-rotation_deg = 5.3
-scale = Vector2(0.944, 0.944)
-layer_index = 2
-z_order = 2030
-target_wave_index = 20
+instance_id = 148
+item_id = &"screwdriver_v4"
+category_id = &"screwdriver"
+position = Vector2(381.7, 310.2)
+rotation_deg = -1.3
+scale = Vector2(0.845, 0.845)
+layer_index = 1
+z_order = 1031
+target_wave_index = 21
 
-[sub_resource type="Resource" id="PlacedItemData_147"]
+[sub_resource type="Resource" id="PlacedItemData_149"]
 script = ExtResource("3_placed")
-instance_id = 147
-item_id = &"onion_rings_v4"
-category_id = &"onion_rings"
-position = Vector2(-155.8, 363.6)
-rotation_deg = -22.3
-scale = Vector2(0.924, 0.924)
-layer_index = 2
-z_order = 2034
-target_wave_index = 20
+instance_id = 149
+item_id = &"screwdriver_v1"
+category_id = &"screwdriver"
+position = Vector2(-478.9, -92.1)
+rotation_deg = -11.5
+scale = Vector2(0.869, 0.869)
+layer_index = 1
+z_order = 1014
+target_wave_index = 21
 
-[sub_resource type="Resource" id="PlacedItemData_23"]
+[sub_resource type="Resource" id="PlacedItemData_154"]
 script = ExtResource("3_placed")
-instance_id = 23
-item_id = &"paint_brush_v1"
-category_id = &"paint_brush"
-position = Vector2(-370.1, 374.7)
-rotation_deg = 21.3
-scale = Vector2(0.901, 0.901)
-layer_index = 3
-z_order = 3030
-target_wave_index = 3
+instance_id = 154
+item_id = &"screwdriver_v2"
+category_id = &"screwdriver"
+position = Vector2(491.6, -73.6)
+rotation_deg = 0.4
+scale = Vector2(0.85, 0.85)
+layer_index = 1
+z_order = 1015
+target_wave_index = 21
 
-[sub_resource type="Resource" id="PlacedItemData_25"]
+[sub_resource type="Resource" id="PlacedItemData_156"]
 script = ExtResource("3_placed")
-instance_id = 25
+instance_id = 156
 item_id = &"paint_brush_v5"
 category_id = &"paint_brush"
-position = Vector2(-143.9, 200.6)
-rotation_deg = -4.0
-scale = Vector2(0.942, 0.942)
-layer_index = 3
-z_order = 3020
-target_wave_index = 3
+position = Vector2(250.9, 390.1)
+rotation_deg = -3.1
+scale = Vector2(0.844, 0.844)
+layer_index = 1
+z_order = 1036
+target_wave_index = 22
 
-[sub_resource type="Resource" id="PlacedItemData_29"]
+[sub_resource type="Resource" id="PlacedItemData_157"]
 script = ExtResource("3_placed")
-instance_id = 29
-item_id = &"toy_block_v4"
-category_id = &"toy_block"
-position = Vector2(-90.2, 348.9)
-rotation_deg = 0.3
-scale = Vector2(0.93, 0.93)
-layer_index = 4
-z_order = 4165
-target_wave_index = 4
+instance_id = 157
+item_id = &"paint_brush_v3"
+category_id = &"paint_brush"
+position = Vector2(247.5, 618.7)
+rotation_deg = 22.8
+scale = Vector2(0.818, 0.818)
+layer_index = 1
+z_order = 1044
+target_wave_index = 22
 
-[sub_resource type="Resource" id="PlacedItemData_32"]
+[sub_resource type="Resource" id="PlacedItemData_158"]
 script = ExtResource("3_placed")
-instance_id = 32
-item_id = &"toy_block_v2"
-category_id = &"toy_block"
-position = Vector2(289.5, 564.1)
+instance_id = 158
+item_id = &"paint_brush_v2"
+category_id = &"paint_brush"
+position = Vector2(259.9, 203.9)
+rotation_deg = 11.2
+scale = Vector2(0.851, 0.851)
+layer_index = 1
+z_order = 1024
+target_wave_index = 22
+
+[sub_resource type="Resource" id="PlacedItemData_160"]
+script = ExtResource("3_placed")
+instance_id = 160
+item_id = &"paint_brush_v1"
+category_id = &"paint_brush"
+position = Vector2(335.8, 406.1)
+rotation_deg = -2.1
+scale = Vector2(0.829, 0.829)
+layer_index = 1
+z_order = 1039
+target_wave_index = 22
+
+[sub_resource type="Resource" id="PlacedItemData_163"]
+script = ExtResource("3_placed")
+instance_id = 163
+item_id = &"paint_brush_v1"
+category_id = &"paint_brush"
+position = Vector2(-61.3, 32.2)
+rotation_deg = 17.0
+scale = Vector2(0.878, 0.878)
+layer_index = 1
+z_order = 1019
+target_wave_index = 22
+
+[sub_resource type="Resource" id="PlacedItemData_164"]
+script = ExtResource("3_placed")
+instance_id = 164
+item_id = &"toothbrush_v2"
+category_id = &"toothbrush"
+position = Vector2(-304.6, 447.5)
+rotation_deg = 12.0
+scale = Vector2(0.874, 0.874)
+layer_index = 1
+z_order = 1041
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_166"]
+script = ExtResource("3_placed")
+instance_id = 166
+item_id = &"toothbrush_v3"
+category_id = &"toothbrush"
+position = Vector2(179.6, 232.1)
+rotation_deg = 9.7
+scale = Vector2(0.834, 0.834)
+layer_index = 1
+z_order = 1025
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_167"]
+script = ExtResource("3_placed")
+instance_id = 167
+item_id = &"toothbrush_v5"
+category_id = &"toothbrush"
+position = Vector2(112.6, -114.5)
+rotation_deg = 0.1
+scale = Vector2(0.861, 0.861)
+layer_index = 1
+z_order = 1012
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_168"]
+script = ExtResource("3_placed")
+instance_id = 168
+item_id = &"toothbrush_v1"
+category_id = &"toothbrush"
+position = Vector2(23.0, 348.2)
+rotation_deg = -12.8
+scale = Vector2(0.877, 0.877)
+layer_index = 1
+z_order = 1033
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_169"]
+script = ExtResource("3_placed")
+instance_id = 169
+item_id = &"toothbrush_v5"
+category_id = &"toothbrush"
+position = Vector2(-66.3, 349.6)
+rotation_deg = 17.9
+scale = Vector2(0.83, 0.83)
+layer_index = 1
+z_order = 1034
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_170"]
+script = ExtResource("3_placed")
+instance_id = 170
+item_id = &"toothbrush_v4"
+category_id = &"toothbrush"
+position = Vector2(17.1, -8.7)
+rotation_deg = 20.6
+scale = Vector2(0.848, 0.848)
+layer_index = 1
+z_order = 1017
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_184"]
+script = ExtResource("3_placed")
+instance_id = 184
+item_id = &"onion_rings_v5"
+category_id = &"onion_rings"
+position = Vector2(-17.7, -193.8)
+rotation_deg = 22.0
+scale = Vector2(0.857, 0.857)
+layer_index = 1
+z_order = 1010
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_185"]
+script = ExtResource("3_placed")
+instance_id = 185
+item_id = &"onion_rings_v4"
+category_id = &"onion_rings"
+position = Vector2(128.1, 334.5)
+rotation_deg = 3.3
+scale = Vector2(0.862, 0.862)
+layer_index = 1
+z_order = 1032
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_194"]
+script = ExtResource("3_placed")
+instance_id = 194
+item_id = &"notebook_v3"
+category_id = &"notebook"
+position = Vector2(-30.8, 243.6)
 rotation_deg = 6.6
-scale = Vector2(0.939, 0.939)
-layer_index = 3
-z_order = 3040
+scale = Vector2(0.809, 0.809)
+layer_index = 1
+z_order = 1027
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_195"]
+script = ExtResource("3_placed")
+instance_id = 195
+item_id = &"notebook_v2"
+category_id = &"notebook"
+position = Vector2(445.6, 188.9)
+rotation_deg = 2.4
+scale = Vector2(0.798, 0.798)
+layer_index = 1
+z_order = 1023
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_196"]
+script = ExtResource("3_placed")
+instance_id = 196
+item_id = &"notebook_v1"
+category_id = &"notebook"
+position = Vector2(-390.2, 142.8)
+rotation_deg = 13.0
+scale = Vector2(0.817, 0.817)
+layer_index = 1
+z_order = 1021
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_198"]
+script = ExtResource("3_placed")
+instance_id = 198
+item_id = &"notebook_v5"
+category_id = &"notebook"
+position = Vector2(-443.8, 471.7)
+rotation_deg = 9.2
+scale = Vector2(0.829, 0.829)
+layer_index = 1
+z_order = 1043
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_200"]
+script = ExtResource("3_placed")
+instance_id = 200
+item_id = &"notebook_v4"
+category_id = &"notebook"
+position = Vector2(-245.4, 364.8)
+rotation_deg = 11.2
+scale = Vector2(0.843, 0.843)
+layer_index = 1
+z_order = 1035
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_30"]
+script = ExtResource("3_placed")
+instance_id = 30
+item_id = &"laptop_v1"
+category_id = &"laptop"
+position = Vector2(-395.1, 479.8)
+rotation_deg = 13.7
+scale = Vector2(0.814, 0.814)
+layer_index = 2
+z_order = 2042
 target_wave_index = 4
 
-[sub_resource type="Resource" id="PlacedItemData_33"]
+[sub_resource type="Resource" id="PlacedItemData_130"]
 script = ExtResource("3_placed")
-instance_id = 33
-item_id = &"toy_block_v4"
-category_id = &"toy_block"
-position = Vector2(303.3, 105.9)
-rotation_deg = -7.9
-scale = Vector2(0.872, 0.872)
-layer_index = 3
-z_order = 3012
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_34"]
-script = ExtResource("3_placed")
-instance_id = 34
-item_id = &"toy_block_v1"
-category_id = &"toy_block"
-position = Vector2(27.6, 88.0)
-rotation_deg = -3.3
-scale = Vector2(0.909, 0.909)
-layer_index = 3
-z_order = 3011
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_35"]
-script = ExtResource("3_placed")
-instance_id = 35
-item_id = &"toy_block_v2"
-category_id = &"toy_block"
-position = Vector2(460.8, 430.0)
-rotation_deg = 5.0
-scale = Vector2(0.929, 0.929)
-layer_index = 3
-z_order = 3033
-target_wave_index = 4
+instance_id = 130
+item_id = &"backpack_v5"
+category_id = &"backpack"
+position = Vector2(-35.3, 491.3)
+rotation_deg = -4.9
+scale = Vector2(0.874, 0.874)
+layer_index = 2
+z_order = 2043
+target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_38"]
 script = ExtResource("3_placed")
 instance_id = 38
 item_id = &"rubber_duck_v5"
 category_id = &"rubber_duck"
-position = Vector2(-112.0, 129.7)
-rotation_deg = -5.4
-scale = Vector2(0.907, 0.907)
-layer_index = 3
-z_order = 3014
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_41"]
-script = ExtResource("3_placed")
-instance_id = 41
-item_id = &"rubber_duck_v2"
-category_id = &"rubber_duck"
-position = Vector2(11.8, 751.5)
-rotation_deg = -3.8
-scale = Vector2(0.909, 0.909)
-layer_index = 3
-z_order = 3046
-target_wave_index = 5
-
-[sub_resource type="Resource" id="PlacedItemData_42"]
-script = ExtResource("3_placed")
-instance_id = 42
-item_id = &"towel_v3"
-category_id = &"towel"
-position = Vector2(-188.8, 547.1)
-rotation_deg = 7.0
-scale = Vector2(0.92, 0.92)
-layer_index = 3
-z_order = 3039
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_43"]
-script = ExtResource("3_placed")
-instance_id = 43
-item_id = &"towel_v5"
-category_id = &"towel"
-position = Vector2(-297.4, 529.0)
-rotation_deg = 6.7
-scale = Vector2(0.936, 0.936)
-layer_index = 3
-z_order = 3038
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_48"]
-script = ExtResource("3_placed")
-instance_id = 48
-item_id = &"towel_v1"
-category_id = &"towel"
-position = Vector2(152.6, 451.0)
-rotation_deg = -21.8
-scale = Vector2(0.877, 0.877)
-layer_index = 3
-z_order = 3034
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_50"]
-script = ExtResource("3_placed")
-instance_id = 50
-item_id = &"paint_jar_v1"
-category_id = &"paint_jar"
-position = Vector2(184.0, 645.5)
-rotation_deg = -2.4
-scale = Vector2(0.931, 0.931)
-layer_index = 3
-z_order = 3044
-target_wave_index = 7
-
-[sub_resource type="Resource" id="PlacedItemData_52"]
-script = ExtResource("3_placed")
-instance_id = 52
-item_id = &"paint_jar_v2"
-category_id = &"paint_jar"
-position = Vector2(154.9, 131.1)
+position = Vector2(690.0, 34.3)
 rotation_deg = 1.6
-scale = Vector2(0.874, 0.874)
-layer_index = 3
-z_order = 3015
-target_wave_index = 7
-
-[sub_resource type="Resource" id="PlacedItemData_60"]
-script = ExtResource("3_placed")
-instance_id = 60
-item_id = &"sauce_bottle_v4"
-category_id = &"sauce_bottle"
-position = Vector2(-480.0, 324.0)
-rotation_deg = 2.4
-scale = Vector2(0.921, 0.921)
-layer_index = 3
-z_order = 3024
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_61"]
-script = ExtResource("3_placed")
-instance_id = 61
-item_id = &"sauce_bottle_v5"
-category_id = &"sauce_bottle"
-position = Vector2(-263.6, 362.7)
-rotation_deg = 3.9
-scale = Vector2(0.944, 0.944)
-layer_index = 3
-z_order = 3029
-target_wave_index = 8
-
-[sub_resource type="Resource" id="PlacedItemData_69"]
-script = ExtResource("3_placed")
-instance_id = 69
-item_id = &"bowling_ball_v4"
-category_id = &"bowling_ball"
-position = Vector2(-10.6, -17.1)
-rotation_deg = 1.7
-scale = Vector2(0.885, 0.885)
-layer_index = 3
-z_order = 3010
-target_wave_index = 9
-
-[sub_resource type="Resource" id="PlacedItemData_72"]
-script = ExtResource("3_placed")
-instance_id = 72
-item_id = &"spray_can_v2"
-category_id = &"spray_can"
-position = Vector2(6.6, 589.5)
-rotation_deg = -2.8
-scale = Vector2(0.872, 0.872)
-layer_index = 3
-z_order = 3042
-target_wave_index = 10
-
-[sub_resource type="Resource" id="PlacedItemData_74"]
-script = ExtResource("3_placed")
-instance_id = 74
-item_id = &"spray_can_v4"
-category_id = &"spray_can"
-position = Vector2(213.1, 500.7)
-rotation_deg = 4.5
-scale = Vector2(0.892, 0.892)
-layer_index = 3
-z_order = 3035
-target_wave_index = 10
-
-[sub_resource type="Resource" id="PlacedItemData_77"]
-script = ExtResource("3_placed")
-instance_id = 77
-item_id = &"spray_can_v3"
-category_id = &"spray_can"
-position = Vector2(-20.2, 158.6)
-rotation_deg = -5.9
-scale = Vector2(0.908, 0.908)
-layer_index = 3
-z_order = 3017
-target_wave_index = 10
-
-[sub_resource type="Resource" id="PlacedItemData_80"]
-script = ExtResource("3_placed")
-instance_id = 80
-item_id = &"plush_toy_v5"
-category_id = &"plush_toy"
-position = Vector2(490.7, 195.1)
-rotation_deg = 0.9
-scale = Vector2(0.881, 0.881)
-layer_index = 3
-z_order = 3019
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_81"]
-script = ExtResource("3_placed")
-instance_id = 81
-item_id = &"plush_toy_v3"
-category_id = &"plush_toy"
-position = Vector2(-128.7, 416.3)
-rotation_deg = -0.9
-scale = Vector2(0.876, 0.876)
-layer_index = 3
-z_order = 3032
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_82"]
-script = ExtResource("3_placed")
-instance_id = 82
-item_id = &"plush_toy_v2"
-category_id = &"plush_toy"
-position = Vector2(37.0, 201.1)
-rotation_deg = -3.7
-scale = Vector2(0.903, 0.903)
-layer_index = 3
-z_order = 3021
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_83"]
-script = ExtResource("3_placed")
-instance_id = 83
-item_id = &"plush_toy_v4"
-category_id = &"plush_toy"
-position = Vector2(309.3, 374.7)
-rotation_deg = -0.8
-scale = Vector2(0.923, 0.923)
-layer_index = 3
-z_order = 3031
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_84"]
-script = ExtResource("3_placed")
-instance_id = 84
-item_id = &"plush_toy_v5"
-category_id = &"plush_toy"
-position = Vector2(56.6, 515.6)
-rotation_deg = 3.4
-scale = Vector2(0.889, 0.889)
-layer_index = 3
-z_order = 3037
-target_wave_index = 11
-
-[sub_resource type="Resource" id="PlacedItemData_86"]
-script = ExtResource("3_placed")
-instance_id = 86
-item_id = &"pencil_v2"
-category_id = &"pencil"
-position = Vector2(-72.5, 742.6)
-rotation_deg = 9.8
-scale = Vector2(0.925, 0.925)
-layer_index = 3
-z_order = 3045
-target_wave_index = 12
-
-[sub_resource type="Resource" id="PlacedItemData_88"]
-script = ExtResource("3_placed")
-instance_id = 88
-item_id = &"pencil_v5"
-category_id = &"pencil"
-position = Vector2(-300.4, 149.7)
-rotation_deg = -9.1
-scale = Vector2(0.87, 0.87)
-layer_index = 3
-z_order = 3016
-target_wave_index = 12
-
-[sub_resource type="Resource" id="PlacedItemData_100"]
-script = ExtResource("3_placed")
-instance_id = 100
-item_id = &"dino_toy_v4"
-category_id = &"dino_toy"
-position = Vector2(223.8, 125.7)
-rotation_deg = -3.0
-scale = Vector2(0.936, 0.936)
-layer_index = 3
-z_order = 3013
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_103"]
-script = ExtResource("3_placed")
-instance_id = 103
-item_id = &"dino_toy_v5"
-category_id = &"dino_toy"
-position = Vector2(388.7, 506.5)
-rotation_deg = -7.4
-scale = Vector2(0.931, 0.931)
-layer_index = 3
-z_order = 3036
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_107"]
-script = ExtResource("3_placed")
-instance_id = 107
-item_id = &"dino_toy_v5"
-category_id = &"dino_toy"
-position = Vector2(127.4, 342.8)
-rotation_deg = 0.0
-scale = Vector2(0.885, 0.885)
-layer_index = 3
-z_order = 3026
-target_wave_index = 14
-
-[sub_resource type="Resource" id="PlacedItemData_108"]
-script = ExtResource("3_placed")
-instance_id = 108
-item_id = &"comic_book_v1"
-category_id = &"comic_book"
-position = Vector2(-175.4, 329.6)
-rotation_deg = 14.0
-scale = Vector2(0.859, 0.859)
-layer_index = 3
-z_order = 3025
-target_wave_index = 15
-
-[sub_resource type="Resource" id="PlacedItemData_111"]
-script = ExtResource("3_placed")
-instance_id = 111
-item_id = &"comic_book_v2"
-category_id = &"comic_book"
-position = Vector2(-172.6, 599.3)
-rotation_deg = 14.2
-scale = Vector2(0.881, 0.881)
-layer_index = 3
-z_order = 3043
-target_wave_index = 15
-
-[sub_resource type="Resource" id="PlacedItemData_122"]
-script = ExtResource("3_placed")
-instance_id = 122
-item_id = &"speaker_v4"
-category_id = &"speaker"
-position = Vector2(-498.9, 179.3)
-rotation_deg = 1.2
-scale = Vector2(0.867, 0.867)
-layer_index = 3
-z_order = 3018
-target_wave_index = 17
-
-[sub_resource type="Resource" id="PlacedItemData_123"]
-script = ExtResource("3_placed")
-instance_id = 123
-item_id = &"speaker_v2"
-category_id = &"speaker"
-position = Vector2(451.1, 298.7)
-rotation_deg = 5.9
-scale = Vector2(0.937, 0.937)
-layer_index = 3
-z_order = 3023
-target_wave_index = 17
-
-[sub_resource type="Resource" id="PlacedItemData_130"]
-script = ExtResource("3_placed")
-instance_id = 130
-item_id = &"screwdriver_v1"
-category_id = &"screwdriver"
-position = Vector2(74.3, 350.0)
-rotation_deg = -20.9
-scale = Vector2(0.893, 0.893)
-layer_index = 3
-z_order = 3028
-target_wave_index = 18
-
-[sub_resource type="Resource" id="PlacedItemData_132"]
-script = ExtResource("3_placed")
-instance_id = 132
-item_id = &"screwdriver_v2"
-category_id = &"screwdriver"
-position = Vector2(-498.4, 259.0)
-rotation_deg = -3.8
-scale = Vector2(0.859, 0.859)
-layer_index = 3
-z_order = 3022
-target_wave_index = 18
-
-[sub_resource type="Resource" id="PlacedItemData_134"]
-script = ExtResource("3_placed")
-instance_id = 134
-item_id = &"screwdriver_v5"
-category_id = &"screwdriver"
-position = Vector2(-267.8, 583.4)
-rotation_deg = -14.8
-scale = Vector2(0.936, 0.936)
-layer_index = 3
-z_order = 3041
-target_wave_index = 18
-
-[sub_resource type="Resource" id="PlacedItemData_1"]
-script = ExtResource("3_placed")
-instance_id = 1
-item_id = &"scissors_v1"
-category_id = &"scissors"
-position = Vector2(110.0, 358.0)
-rotation_deg = -13.0
-scale = Vector2(0.905, 0.905)
+scale = Vector2(0.83, 0.83)
 layer_index = 4
-z_order = 4027
-target_wave_index = 0
+z_order = 4112
+target_wave_index = 5
 
-[sub_resource type="Resource" id="PlacedItemData_2"]
+[sub_resource type="Resource" id="PlacedItemData_44"]
 script = ExtResource("3_placed")
-instance_id = 2
-item_id = &"scissors_v3"
-category_id = &"scissors"
-position = Vector2(-270.4, 158.4)
-rotation_deg = 22.8
-scale = Vector2(0.881, 0.881)
-layer_index = 4
-z_order = 4017
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_3"]
-script = ExtResource("3_placed")
-instance_id = 3
-item_id = &"scissors_v5"
-category_id = &"scissors"
-position = Vector2(117.0, 129.6)
-rotation_deg = -20.1
-scale = Vector2(0.884, 0.884)
-layer_index = 4
-z_order = 4015
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_4"]
-script = ExtResource("3_placed")
-instance_id = 4
-item_id = &"scissors_v4"
-category_id = &"scissors"
-position = Vector2(-53.7, 754.4)
-rotation_deg = 12.4
-scale = Vector2(0.906, 0.906)
-layer_index = 4
-z_order = 4045
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_5"]
-script = ExtResource("3_placed")
-instance_id = 5
-item_id = &"scissors_v2"
-category_id = &"scissors"
-position = Vector2(16.4, -32.8)
-rotation_deg = -13.1
-scale = Vector2(0.891, 0.891)
-layer_index = 4
-z_order = 4010
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_6"]
-script = ExtResource("3_placed")
-instance_id = 6
-item_id = &"scissors_v1"
-category_id = &"scissors"
-position = Vector2(-121.6, 169.6)
-rotation_deg = -20.9
-scale = Vector2(0.89, 0.89)
-layer_index = 4
-z_order = 4019
-target_wave_index = 0
-
-[sub_resource type="Resource" id="PlacedItemData_7"]
-script = ExtResource("3_placed")
-instance_id = 7
-item_id = &"headphones_v3"
-category_id = &"headphones"
-position = Vector2(-4.2, 550.8)
-rotation_deg = 7.4
-scale = Vector2(0.874, 0.874)
-layer_index = 4
-z_order = 4037
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_8"]
-script = ExtResource("3_placed")
-instance_id = 8
-item_id = &"headphones_v1"
-category_id = &"headphones"
-position = Vector2(497.2, 423.7)
-rotation_deg = 8.6
-scale = Vector2(0.913, 0.913)
-layer_index = 4
-z_order = 4030
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_9"]
-script = ExtResource("3_placed")
-instance_id = 9
-item_id = &"headphones_v4"
-category_id = &"headphones"
-position = Vector2(-99.1, 401.2)
-rotation_deg = -1.9
-scale = Vector2(0.9, 0.9)
-layer_index = 4
-z_order = 4029
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_10"]
-script = ExtResource("3_placed")
-instance_id = 10
-item_id = &"headphones_v5"
-category_id = &"headphones"
-position = Vector2(142.6, 486.8)
-rotation_deg = 19.2
-scale = Vector2(0.882, 0.882)
-layer_index = 4
-z_order = 4034
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_11"]
-script = ExtResource("3_placed")
-instance_id = 11
-item_id = &"headphones_v2"
-category_id = &"headphones"
-position = Vector2(-488.4, 207.4)
-rotation_deg = 14.7
-scale = Vector2(0.918, 0.918)
-layer_index = 4
-z_order = 4022
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_12"]
-script = ExtResource("3_placed")
-instance_id = 12
-item_id = &"headphones_v1"
-category_id = &"headphones"
-position = Vector2(-384.2, 141.3)
-rotation_deg = 13.5
-scale = Vector2(0.886, 0.886)
-layer_index = 4
-z_order = 4016
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_13"]
-script = ExtResource("3_placed")
-instance_id = 13
-item_id = &"headphones_v2"
-category_id = &"headphones"
-position = Vector2(-10.2, 109.2)
-rotation_deg = 11.0
-scale = Vector2(0.871, 0.871)
-layer_index = 4
-z_order = 4014
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_14"]
-script = ExtResource("3_placed")
-instance_id = 14
-item_id = &"headphones_v3"
-category_id = &"headphones"
-position = Vector2(37.2, 482.2)
-rotation_deg = -14.0
-scale = Vector2(0.862, 0.862)
-layer_index = 4
-z_order = 4033
-target_wave_index = 1
-
-[sub_resource type="Resource" id="PlacedItemData_15"]
-script = ExtResource("3_placed")
-instance_id = 15
-item_id = &"eyeglasses_v4"
-category_id = &"eyeglasses"
-position = Vector2(-64.2, 694.0)
-rotation_deg = -18.2
-scale = Vector2(0.881, 0.881)
-layer_index = 4
-z_order = 4043
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_16"]
-script = ExtResource("3_placed")
-instance_id = 16
-item_id = &"eyeglasses_v1"
-category_id = &"eyeglasses"
-position = Vector2(-127.0, 600.4)
-rotation_deg = -3.0
-scale = Vector2(0.931, 0.931)
-layer_index = 4
-z_order = 4040
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_17"]
-script = ExtResource("3_placed")
-instance_id = 17
-item_id = &"eyeglasses_v2"
-category_id = &"eyeglasses"
-position = Vector2(454.8, 161.6)
-rotation_deg = -23.9
-scale = Vector2(0.869, 0.869)
-layer_index = 4
-z_order = 4018
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_18"]
-script = ExtResource("3_placed")
-instance_id = 18
-item_id = &"eyeglasses_v5"
-category_id = &"eyeglasses"
-position = Vector2(178.2, 21.2)
-rotation_deg = 18.4
-scale = Vector2(0.923, 0.923)
-layer_index = 4
-z_order = 4011
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_19"]
-script = ExtResource("3_placed")
-instance_id = 19
-item_id = &"eyeglasses_v3"
-category_id = &"eyeglasses"
-position = Vector2(-224.6, 554.4)
-rotation_deg = 6.8
-scale = Vector2(0.866, 0.866)
-layer_index = 4
-z_order = 4038
-target_wave_index = 2
-
-[sub_resource type="Resource" id="PlacedItemData_22"]
-script = ExtResource("3_placed")
-instance_id = 22
-item_id = &"paint_brush_v2"
-category_id = &"paint_brush"
-position = Vector2(231.2, 77.2)
-rotation_deg = 23.4
-scale = Vector2(0.905, 0.905)
-layer_index = 4
-z_order = 4013
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_24"]
-script = ExtResource("3_placed")
-instance_id = 24
-item_id = &"paint_brush_v4"
-category_id = &"paint_brush"
-position = Vector2(43.1, 724.9)
-rotation_deg = 20.3
-scale = Vector2(0.908, 0.908)
-layer_index = 4
-z_order = 4044
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_26"]
-script = ExtResource("3_placed")
-instance_id = 26
-item_id = &"paint_brush_v3"
-category_id = &"paint_brush"
-position = Vector2(307.4, 528.4)
-rotation_deg = 16.9
-scale = Vector2(0.888, 0.888)
-layer_index = 4
-z_order = 4036
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_27"]
-script = ExtResource("3_placed")
-instance_id = 27
-item_id = &"paint_brush_v5"
-category_id = &"paint_brush"
-position = Vector2(-337.8, 377.2)
-rotation_deg = -7.7
-scale = Vector2(0.942, 0.942)
-layer_index = 4
-z_order = 4028
-target_wave_index = 3
-
-[sub_resource type="Resource" id="PlacedItemData_31"]
-script = ExtResource("3_placed")
-instance_id = 31
+instance_id = 44
 item_id = &"toy_block_v3"
 category_id = &"toy_block"
-position = Vector2(-390.1, 508.7)
-rotation_deg = 4.0
-scale = Vector2(0.88, 0.88)
-layer_index = 4
-z_order = 4035
-target_wave_index = 4
-
-[sub_resource type="Resource" id="PlacedItemData_45"]
-script = ExtResource("3_placed")
-instance_id = 45
-item_id = &"towel_v1"
-category_id = &"towel"
-position = Vector2(83.3, 76.4)
-rotation_deg = 1.1
-scale = Vector2(0.926, 0.926)
-layer_index = 4
-z_order = 4012
+position = Vector2(-29.8, -159.8)
+rotation_deg = 5.6
+scale = Vector2(0.802, 0.802)
+layer_index = 2
+z_order = 2011
 target_wave_index = 6
 
-[sub_resource type="Resource" id="PlacedItemData_46"]
+[sub_resource type="Resource" id="PlacedItemData_51"]
 script = ExtResource("3_placed")
-instance_id = 46
-item_id = &"towel_v2"
-category_id = &"towel"
-position = Vector2(239.4, 474.9)
-rotation_deg = -20.1
-scale = Vector2(0.935, 0.935)
+instance_id = 51
+item_id = &"scissors_v4"
+category_id = &"scissors"
+position = Vector2(293.0, 107.3)
+rotation_deg = -22.3
+scale = Vector2(0.857, 0.857)
 layer_index = 4
-z_order = 4032
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_47"]
-script = ExtResource("3_placed")
-instance_id = 47
-item_id = &"towel_v5"
-category_id = &"towel"
-position = Vector2(-60.5, 178.2)
-rotation_deg = 15.4
-scale = Vector2(0.938, 0.938)
-layer_index = 4
-z_order = 4020
-target_wave_index = 6
-
-[sub_resource type="Resource" id="PlacedItemData_49"]
-script = ExtResource("3_placed")
-instance_id = 49
-item_id = &"paint_jar_v5"
-category_id = &"paint_jar"
-position = Vector2(-6.2, 688.4)
-rotation_deg = -7.4
-scale = Vector2(0.878, 0.878)
-layer_index = 4
-z_order = 4042
-target_wave_index = 7
-
-[sub_resource type="Resource" id="PlacedItemData_53"]
-script = ExtResource("3_placed")
-instance_id = 53
-item_id = &"paint_jar_v4"
-category_id = &"paint_jar"
-position = Vector2(460.6, 335.9)
-rotation_deg = 3.2
-scale = Vector2(0.909, 0.909)
-layer_index = 4
-z_order = 4025
+z_order = 4142
 target_wave_index = 7
 
 [sub_resource type="Resource" id="PlacedItemData_54"]
 script = ExtResource("3_placed")
 instance_id = 54
-item_id = &"paint_jar_v2"
-category_id = &"paint_jar"
-position = Vector2(167.2, 663.9)
-rotation_deg = -1.7
-scale = Vector2(0.885, 0.885)
-layer_index = 4
-z_order = 4041
+item_id = &"scissors_v2"
+category_id = &"scissors"
+position = Vector2(-418.5, 180.1)
+rotation_deg = -2.1
+scale = Vector2(0.817, 0.817)
+layer_index = 2
+z_order = 2033
 target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_63"]
+[sub_resource type="Resource" id="PlacedItemData_55"]
 script = ExtResource("3_placed")
-instance_id = 63
-item_id = &"bowling_ball_v4"
-category_id = &"bowling_ball"
-position = Vector2(327.7, 271.5)
-rotation_deg = -5.6
-scale = Vector2(0.943, 0.943)
-layer_index = 4
-z_order = 4023
-target_wave_index = 9
+instance_id = 55
+item_id = &"scissors_v1"
+category_id = &"scissors"
+position = Vector2(-209.8, 364.4)
+rotation_deg = 5.9
+scale = Vector2(0.8, 0.8)
+layer_index = 2
+z_order = 2039
+target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_64"]
+[sub_resource type="Resource" id="PlacedItemData_56"]
 script = ExtResource("3_placed")
-instance_id = 64
-item_id = &"bowling_ball_v2"
-category_id = &"bowling_ball"
-position = Vector2(29.6, 434.0)
-rotation_deg = -1.0
-scale = Vector2(0.899, 0.899)
-layer_index = 4
-z_order = 4031
-target_wave_index = 9
+instance_id = 56
+item_id = &"scissors_v5"
+category_id = &"scissors"
+position = Vector2(-537.4, -57.9)
+rotation_deg = -1.8
+scale = Vector2(0.866, 0.866)
+layer_index = 2
+z_order = 2018
+target_wave_index = 7
 
-[sub_resource type="Resource" id="PlacedItemData_65"]
+[sub_resource type="Resource" id="PlacedItemData_57"]
 script = ExtResource("3_placed")
-instance_id = 65
-item_id = &"bowling_ball_v1"
-category_id = &"bowling_ball"
-position = Vector2(-71.2, 579.1)
-rotation_deg = 6.3
-scale = Vector2(0.923, 0.923)
+instance_id = 57
+item_id = &"eyeglasses_v1"
+category_id = &"eyeglasses"
+position = Vector2(752.0, 76.8)
+rotation_deg = -10.9
+scale = Vector2(0.87, 0.87)
 layer_index = 4
-z_order = 4039
+z_order = 4187
+target_wave_index = 8
+
+[sub_resource type="Resource" id="PlacedItemData_58"]
+script = ExtResource("3_placed")
+instance_id = 58
+item_id = &"eyeglasses_v5"
+category_id = &"eyeglasses"
+position = Vector2(-55.3, 229.9)
+rotation_deg = 21.6
+scale = Vector2(0.834, 0.834)
+layer_index = 4
+z_order = 4277
+target_wave_index = 8
+
+[sub_resource type="Resource" id="PlacedItemData_67"]
+script = ExtResource("3_placed")
+instance_id = 67
+item_id = &"towel_v5"
+category_id = &"towel"
+position = Vector2(53.7, -176.5)
+rotation_deg = 12.1
+scale = Vector2(0.846, 0.846)
+layer_index = 2
+z_order = 2010
 target_wave_index = 9
 
 [sub_resource type="Resource" id="PlacedItemData_68"]
 script = ExtResource("3_placed")
 instance_id = 68
+item_id = &"towel_v2"
+category_id = &"towel"
+position = Vector2(-42.9, 93.6)
+rotation_deg = 1.3
+scale = Vector2(0.867, 0.867)
+layer_index = 2
+z_order = 2030
+target_wave_index = 9
+
+[sub_resource type="Resource" id="PlacedItemData_69"]
+script = ExtResource("3_placed")
+instance_id = 69
+item_id = &"towel_v5"
+category_id = &"towel"
+position = Vector2(89.5, 623.9)
+rotation_deg = 11.9
+scale = Vector2(0.799, 0.799)
+layer_index = 2
+z_order = 2046
+target_wave_index = 9
+
+[sub_resource type="Resource" id="PlacedItemData_71"]
+script = ExtResource("3_placed")
+instance_id = 71
+item_id = &"dino_toy_v5"
+category_id = &"dino_toy"
+position = Vector2(438.1, -107.9)
+rotation_deg = 0.4
+scale = Vector2(0.856, 0.856)
+layer_index = 2
+z_order = 2013
+target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_75"]
+script = ExtResource("3_placed")
+instance_id = 75
+item_id = &"dino_toy_v2"
+category_id = &"dino_toy"
+position = Vector2(-174.0, 288.1)
+rotation_deg = -0.9
+scale = Vector2(0.83, 0.83)
+layer_index = 2
+z_order = 2037
+target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_84"]
+script = ExtResource("3_placed")
+instance_id = 84
 item_id = &"bowling_ball_v1"
 category_id = &"bowling_ball"
-position = Vector2(-54.9, 331.9)
-rotation_deg = 1.6
-scale = Vector2(0.931, 0.931)
+position = Vector2(167.4, 68.3)
+rotation_deg = -4.4
+scale = Vector2(0.86, 0.86)
+layer_index = 2
+z_order = 2027
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_89"]
+script = ExtResource("3_placed")
+instance_id = 89
+item_id = &"sauce_bottle_v3"
+category_id = &"sauce_bottle"
+position = Vector2(208.2, 639.6)
+rotation_deg = 7.6
+scale = Vector2(0.879, 0.879)
+layer_index = 2
+z_order = 2047
+target_wave_index = 12
+
+[sub_resource type="Resource" id="PlacedItemData_93"]
+script = ExtResource("3_placed")
+instance_id = 93
+item_id = &"plush_toy_v3"
+category_id = &"plush_toy"
+position = Vector2(547.0, -50.7)
+rotation_deg = -1.0
+scale = Vector2(0.865, 0.865)
 layer_index = 4
-z_order = 4024
+z_order = 4247
+target_wave_index = 13
+
+[sub_resource type="Resource" id="PlacedItemData_98"]
+script = ExtResource("3_placed")
+instance_id = 98
+item_id = &"plush_toy_v2"
+category_id = &"plush_toy"
+position = Vector2(-430.0, -120.8)
+rotation_deg = 0.3
+scale = Vector2(0.882, 0.882)
+layer_index = 2
+z_order = 2012
+target_wave_index = 13
+
+[sub_resource type="Resource" id="PlacedItemData_99"]
+script = ExtResource("3_placed")
+instance_id = 99
+item_id = &"pencil_v2"
+category_id = &"pencil"
+position = Vector2(-663.3, 4.9)
+rotation_deg = 13.8
+scale = Vector2(0.827, 0.827)
+layer_index = 2
+z_order = 2022
+target_wave_index = 14
+
+[sub_resource type="Resource" id="PlacedItemData_108"]
+script = ExtResource("3_placed")
+instance_id = 108
+item_id = &"burger_v2"
+category_id = &"burger"
+position = Vector2(-432.1, 260.0)
+rotation_deg = 3.6
+scale = Vector2(0.849, 0.849)
+layer_index = 2
+z_order = 2036
+target_wave_index = 15
+
+[sub_resource type="Resource" id="PlacedItemData_110"]
+script = ExtResource("3_placed")
+instance_id = 110
+item_id = &"burger_v4"
+category_id = &"burger"
+position = Vector2(247.4, 420.3)
+rotation_deg = 4.8
+scale = Vector2(0.876, 0.876)
+layer_index = 2
+z_order = 2041
+target_wave_index = 15
+
+[sub_resource type="Resource" id="PlacedItemData_112"]
+script = ExtResource("3_placed")
+instance_id = 112
+item_id = &"burger_v3"
+category_id = &"burger"
+position = Vector2(-102.2, 21.1)
+rotation_deg = 5.4
+scale = Vector2(0.87, 0.87)
+layer_index = 2
+z_order = 2023
+target_wave_index = 15
+
+[sub_resource type="Resource" id="PlacedItemData_116"]
+script = ExtResource("3_placed")
+instance_id = 116
+item_id = &"fries_v5"
+category_id = &"fries"
+position = Vector2(429.6, 407.8)
+rotation_deg = -3.2
+scale = Vector2(0.827, 0.827)
+layer_index = 2
+z_order = 2040
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_117"]
+script = ExtResource("3_placed")
+instance_id = 117
+item_id = &"fries_v2"
+category_id = &"fries"
+position = Vector2(-726.1, 49.8)
+rotation_deg = -6.5
+scale = Vector2(0.861, 0.861)
+layer_index = 4
+z_order = 4322
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_124"]
+script = ExtResource("3_placed")
+instance_id = 124
+item_id = &"comic_book_v5"
+category_id = &"comic_book"
+position = Vector2(75.6, -104.9)
+rotation_deg = -1.6
+scale = Vector2(0.8, 0.8)
+layer_index = 4
+z_order = 4337
+target_wave_index = 17
+
+[sub_resource type="Resource" id="PlacedItemData_126"]
+script = ExtResource("3_placed")
+instance_id = 126
+item_id = &"comic_book_v1"
+category_id = &"comic_book"
+position = Vector2(405.3, 178.7)
+rotation_deg = -23.8
+scale = Vector2(0.857, 0.857)
+layer_index = 2
+z_order = 2032
+target_wave_index = 17
+
+[sub_resource type="Resource" id="PlacedItemData_139"]
+script = ExtResource("3_placed")
+instance_id = 139
+item_id = &"spray_can_v1"
+category_id = &"spray_can"
+position = Vector2(2.6, -29.0)
+rotation_deg = -0.2
+scale = Vector2(0.824, 0.824)
+layer_index = 2
+z_order = 2020
+target_wave_index = 19
+
+[sub_resource type="Resource" id="PlacedItemData_143"]
+script = ExtResource("3_placed")
+instance_id = 143
+item_id = &"speaker_v2"
+category_id = &"speaker"
+position = Vector2(-53.1, -106.7)
+rotation_deg = -4.4
+scale = Vector2(0.82, 0.82)
+layer_index = 2
+z_order = 2014
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_145"]
+script = ExtResource("3_placed")
+instance_id = 145
+item_id = &"speaker_v4"
+category_id = &"speaker"
+position = Vector2(26.6, -79.9)
+rotation_deg = 6.7
+scale = Vector2(0.855, 0.855)
+layer_index = 2
+z_order = 2016
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_147"]
+script = ExtResource("3_placed")
+instance_id = 147
+item_id = &"speaker_v1"
+category_id = &"speaker"
+position = Vector2(44.1, 526.4)
+rotation_deg = 3.0
+scale = Vector2(0.841, 0.841)
+layer_index = 2
+z_order = 2044
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_152"]
+script = ExtResource("3_placed")
+instance_id = 152
+item_id = &"screwdriver_v2"
+category_id = &"screwdriver"
+position = Vector2(50.7, 81.2)
+rotation_deg = -6.8
+scale = Vector2(0.869, 0.869)
+layer_index = 2
+z_order = 2029
+target_wave_index = 21
+
+[sub_resource type="Resource" id="PlacedItemData_153"]
+script = ExtResource("3_placed")
+instance_id = 153
+item_id = &"screwdriver_v1"
+category_id = &"screwdriver"
+position = Vector2(-777.2, 66.3)
+rotation_deg = 23.0
+scale = Vector2(0.877, 0.877)
+layer_index = 2
+z_order = 2026
+target_wave_index = 21
+
+[sub_resource type="Resource" id="PlacedItemData_159"]
+script = ExtResource("3_placed")
+instance_id = 159
+item_id = &"paint_brush_v4"
+category_id = &"paint_brush"
+position = Vector2(474.4, -79.8)
+rotation_deg = 15.9
+scale = Vector2(0.87, 0.87)
+layer_index = 2
+z_order = 2017
+target_wave_index = 22
+
+[sub_resource type="Resource" id="PlacedItemData_162"]
+script = ExtResource("3_placed")
+instance_id = 162
+item_id = &"paint_brush_v5"
+category_id = &"paint_brush"
+position = Vector2(24.8, 243.4)
+rotation_deg = 24.0
+scale = Vector2(0.826, 0.826)
+layer_index = 2
+z_order = 2035
+target_wave_index = 22
+
+[sub_resource type="Resource" id="PlacedItemData_181"]
+script = ExtResource("3_placed")
+instance_id = 181
+item_id = &"onion_rings_v4"
+category_id = &"onion_rings"
+position = Vector2(56.0, 320.6)
+rotation_deg = 6.2
+scale = Vector2(0.873, 0.873)
+layer_index = 2
+z_order = 2038
+target_wave_index = 25
+
+[sub_resource type="Resource" id="PlacedItemData_197"]
+script = ExtResource("3_placed")
+instance_id = 197
+item_id = &"notebook_v4"
+category_id = &"notebook"
+position = Vector2(183.4, 567.1)
+rotation_deg = -0.7
+scale = Vector2(0.874, 0.874)
+layer_index = 2
+z_order = 2045
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_199"]
+script = ExtResource("3_placed")
+instance_id = 199
+item_id = &"notebook_v2"
+category_id = &"notebook"
+position = Vector2(651.1, -0.5)
+rotation_deg = -18.4
+scale = Vector2(0.806, 0.806)
+layer_index = 2
+z_order = 2021
+target_wave_index = 27
+
+[sub_resource type="Resource" id="PlacedItemData_28"]
+script = ExtResource("3_placed")
+instance_id = 28
+item_id = &"laptop_v5"
+category_id = &"laptop"
+position = Vector2(455.9, 353.4)
+rotation_deg = -10.9
+scale = Vector2(0.85, 0.85)
+layer_index = 3
+z_order = 3038
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_29"]
+script = ExtResource("3_placed")
+instance_id = 29
+item_id = &"laptop_v3"
+category_id = &"laptop"
+position = Vector2(224.9, 79.0)
+rotation_deg = 20.9
+scale = Vector2(0.833, 0.833)
+layer_index = 3
+z_order = 3026
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_31"]
+script = ExtResource("3_placed")
+instance_id = 31
+item_id = &"laptop_v2"
+category_id = &"laptop"
+position = Vector2(74.9, 555.7)
+rotation_deg = -15.1
+scale = Vector2(0.87, 0.87)
+layer_index = 4
+z_order = 4127
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_32"]
+script = ExtResource("3_placed")
+instance_id = 32
+item_id = &"laptop_v4"
+category_id = &"laptop"
+position = Vector2(319.1, 478.8)
+rotation_deg = -22.6
+scale = Vector2(0.817, 0.817)
+layer_index = 4
+z_order = 4382
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_33"]
+script = ExtResource("3_placed")
+instance_id = 33
+item_id = &"laptop_v3"
+category_id = &"laptop"
+position = Vector2(100.2, 84.6)
+rotation_deg = 13.1
+scale = Vector2(0.858, 0.858)
+layer_index = 4
+z_order = 4397
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_34"]
+script = ExtResource("3_placed")
+instance_id = 34
+item_id = &"laptop_v2"
+category_id = &"laptop"
+position = Vector2(-218.1, 82.4)
+rotation_deg = 3.0
+scale = Vector2(0.805, 0.805)
+layer_index = 3
+z_order = 3027
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_35"]
+script = ExtResource("3_placed")
+instance_id = 35
+item_id = &"laptop_v1"
+category_id = &"laptop"
+position = Vector2(221.6, 573.2)
+rotation_deg = 22.1
+scale = Vector2(0.812, 0.812)
+layer_index = 3
+z_order = 3049
+target_wave_index = 4
+
+[sub_resource type="Resource" id="PlacedItemData_22"]
+script = ExtResource("3_placed")
+instance_id = 22
+item_id = &"textbook_v5"
+category_id = &"textbook"
+position = Vector2(667.3, 17.3)
+rotation_deg = -13.9
+scale = Vector2(0.857, 0.857)
+layer_index = 4
+z_order = 4202
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_24"]
+script = ExtResource("3_placed")
+instance_id = 24
+item_id = &"textbook_v1"
+category_id = &"textbook"
+position = Vector2(-559.5, -50.3)
+rotation_deg = -12.5
+scale = Vector2(0.867, 0.867)
+layer_index = 3
+z_order = 3015
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_36"]
+script = ExtResource("3_placed")
+instance_id = 36
+item_id = &"rubber_duck_v4"
+category_id = &"rubber_duck"
+position = Vector2(-60.6, -142.2)
+rotation_deg = 7.4
+scale = Vector2(0.807, 0.807)
+layer_index = 4
+z_order = 4217
+target_wave_index = 5
+
+[sub_resource type="Resource" id="PlacedItemData_37"]
+script = ExtResource("3_placed")
+instance_id = 37
+item_id = &"rubber_duck_v1"
+category_id = &"rubber_duck"
+position = Vector2(248.9, 454.9)
+rotation_deg = -6.2
+scale = Vector2(0.798, 0.798)
+layer_index = 3
+z_order = 3042
+target_wave_index = 5
+
+[sub_resource type="Resource" id="PlacedItemData_40"]
+script = ExtResource("3_placed")
+instance_id = 40
+item_id = &"rubber_duck_v3"
+category_id = &"rubber_duck"
+position = Vector2(-461.6, 181.9)
+rotation_deg = -5.5
+scale = Vector2(0.822, 0.822)
+layer_index = 3
+z_order = 3030
+target_wave_index = 5
+
+[sub_resource type="Resource" id="PlacedItemData_48"]
+script = ExtResource("3_placed")
+instance_id = 48
+item_id = &"toy_block_v3"
+category_id = &"toy_block"
+position = Vector2(787.3, 70.7)
+rotation_deg = 5.6
+scale = Vector2(0.84, 0.84)
+layer_index = 3
+z_order = 3025
+target_wave_index = 6
+
+[sub_resource type="Resource" id="PlacedItemData_65"]
+script = ExtResource("3_placed")
+instance_id = 65
+item_id = &"towel_v4"
+category_id = &"towel"
+position = Vector2(4.4, -204.6)
+rotation_deg = 5.0
+scale = Vector2(0.826, 0.826)
+layer_index = 3
+z_order = 3010
+target_wave_index = 9
+
+[sub_resource type="Resource" id="PlacedItemData_66"]
+script = ExtResource("3_placed")
+instance_id = 66
+item_id = &"towel_v3"
+category_id = &"towel"
+position = Vector2(408.8, -120.3)
+rotation_deg = 11.3
+scale = Vector2(0.833, 0.833)
+layer_index = 3
+z_order = 3013
 target_wave_index = 9
 
 [sub_resource type="Resource" id="PlacedItemData_70"]
 script = ExtResource("3_placed")
 instance_id = 70
-item_id = &"spray_can_v3"
+item_id = &"towel_v2"
+category_id = &"towel"
+position = Vector2(-39.9, 127.4)
+rotation_deg = 13.6
+scale = Vector2(0.832, 0.832)
+layer_index = 3
+z_order = 3029
+target_wave_index = 9
+
+[sub_resource type="Resource" id="PlacedItemData_73"]
+script = ExtResource("3_placed")
+instance_id = 73
+item_id = &"dino_toy_v3"
+category_id = &"dino_toy"
+position = Vector2(-124.9, 4.8)
+rotation_deg = -5.9
+scale = Vector2(0.847, 0.847)
+layer_index = 3
+z_order = 3019
+target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_74"]
+script = ExtResource("3_placed")
+instance_id = 74
+item_id = &"dino_toy_v1"
+category_id = &"dino_toy"
+position = Vector2(-487.7, 366.2)
+rotation_deg = -4.5
+scale = Vector2(0.882, 0.882)
+layer_index = 3
+z_order = 3039
+target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_81"]
+script = ExtResource("3_placed")
+instance_id = 81
+item_id = &"bowling_ball_v1"
+category_id = &"bowling_ball"
+position = Vector2(-25.1, 720.3)
+rotation_deg = -1.0
+scale = Vector2(0.869, 0.869)
+layer_index = 3
+z_order = 3054
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_82"]
+script = ExtResource("3_placed")
+instance_id = 82
+item_id = &"bowling_ball_v2"
+category_id = &"bowling_ball"
+position = Vector2(-139.1, 373.3)
+rotation_deg = -2.9
+scale = Vector2(0.845, 0.845)
+layer_index = 3
+z_order = 3040
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_85"]
+script = ExtResource("3_placed")
+instance_id = 85
+item_id = &"bowling_ball_v5"
+category_id = &"bowling_ball"
+position = Vector2(-142.0, 271.3)
+rotation_deg = -6.0
+scale = Vector2(0.822, 0.822)
+layer_index = 3
+z_order = 3034
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_86"]
+script = ExtResource("3_placed")
+instance_id = 86
+item_id = &"bowling_ball_v2"
+category_id = &"bowling_ball"
+position = Vector2(-454.7, 302.6)
+rotation_deg = 6.4
+scale = Vector2(0.86, 0.86)
+layer_index = 3
+z_order = 3037
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_101"]
+script = ExtResource("3_placed")
+instance_id = 101
+item_id = &"pencil_v3"
+category_id = &"pencil"
+position = Vector2(539.9, -43.7)
+rotation_deg = 20.3
+scale = Vector2(0.802, 0.802)
+layer_index = 3
+z_order = 3016
+target_wave_index = 14
+
+[sub_resource type="Resource" id="PlacedItemData_107"]
+script = ExtResource("3_placed")
+instance_id = 107
+item_id = &"burger_v3"
+category_id = &"burger"
+position = Vector2(-18.7, -42.7)
+rotation_deg = 0.5
+scale = Vector2(0.841, 0.841)
+layer_index = 3
+z_order = 3017
+target_wave_index = 15
+
+[sub_resource type="Resource" id="PlacedItemData_109"]
+script = ExtResource("3_placed")
+instance_id = 109
+item_id = &"burger_v1"
+category_id = &"burger"
+position = Vector2(144.1, 190.8)
+rotation_deg = 0.9
+scale = Vector2(0.82, 0.82)
+layer_index = 3
+z_order = 3031
+target_wave_index = 15
+
+[sub_resource type="Resource" id="PlacedItemData_113"]
+script = ExtResource("3_placed")
+instance_id = 113
+item_id = &"burger_v4"
+category_id = &"burger"
+position = Vector2(52.0, 413.1)
+rotation_deg = 5.7
+scale = Vector2(0.798, 0.798)
+layer_index = 3
+z_order = 3041
+target_wave_index = 15
+
+[sub_resource type="Resource" id="PlacedItemData_115"]
+script = ExtResource("3_placed")
+instance_id = 115
+item_id = &"fries_v4"
+category_id = &"fries"
+position = Vector2(8.7, 501.4)
+rotation_deg = -3.1
+scale = Vector2(0.844, 0.844)
+layer_index = 3
+z_order = 3047
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_118"]
+script = ExtResource("3_placed")
+instance_id = 118
+item_id = &"fries_v3"
+category_id = &"fries"
+position = Vector2(-703.5, 37.0)
+rotation_deg = 1.7
+scale = Vector2(0.87, 0.87)
+layer_index = 3
+z_order = 3022
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_119"]
+script = ExtResource("3_placed")
+instance_id = 119
+item_id = &"fries_v5"
+category_id = &"fries"
+position = Vector2(714.1, 45.9)
+rotation_deg = 1.2
+scale = Vector2(0.809, 0.809)
+layer_index = 3
+z_order = 3023
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_120"]
+script = ExtResource("3_placed")
+instance_id = 120
+item_id = &"fries_v4"
+category_id = &"fries"
+position = Vector2(-66.1, 586.8)
+rotation_deg = 5.9
+scale = Vector2(0.875, 0.875)
+layer_index = 3
+z_order = 3050
+target_wave_index = 16
+
+[sub_resource type="Resource" id="PlacedItemData_121"]
+script = ExtResource("3_placed")
+instance_id = 121
+item_id = &"comic_book_v1"
+category_id = &"comic_book"
+position = Vector2(-247.3, 193.3)
+rotation_deg = -18.7
+scale = Vector2(0.857, 0.857)
+layer_index = 3
+z_order = 3032
+target_wave_index = 17
+
+[sub_resource type="Resource" id="PlacedItemData_122"]
+script = ExtResource("3_placed")
+instance_id = 122
+item_id = &"comic_book_v4"
+category_id = &"comic_book"
+position = Vector2(-147.8, 473.4)
+rotation_deg = -3.9
+scale = Vector2(0.808, 0.808)
+layer_index = 3
+z_order = 3044
+target_wave_index = 17
+
+[sub_resource type="Resource" id="PlacedItemData_134"]
+script = ExtResource("3_placed")
+instance_id = 134
+item_id = &"spray_can_v1"
 category_id = &"spray_can"
-position = Vector2(124.5, 186.6)
-rotation_deg = 1.1
-scale = Vector2(0.938, 0.938)
+position = Vector2(402.2, 496.7)
+rotation_deg = -6.8
+scale = Vector2(0.866, 0.866)
+layer_index = 3
+z_order = 3046
+target_wave_index = 19
+
+[sub_resource type="Resource" id="PlacedItemData_135"]
+script = ExtResource("3_placed")
+instance_id = 135
+item_id = &"spray_can_v5"
+category_id = &"spray_can"
+position = Vector2(579.2, -23.8)
+rotation_deg = -3.1
+scale = Vector2(0.852, 0.852)
+layer_index = 3
+z_order = 3018
+target_wave_index = 19
+
+[sub_resource type="Resource" id="PlacedItemData_136"]
+script = ExtResource("3_placed")
+instance_id = 136
+item_id = &"spray_can_v4"
+category_id = &"spray_can"
+position = Vector2(-83.3, 664.7)
+rotation_deg = 0.2
+scale = Vector2(0.874, 0.874)
+layer_index = 3
+z_order = 3052
+target_wave_index = 19
+
+[sub_resource type="Resource" id="PlacedItemData_138"]
+script = ExtResource("3_placed")
+instance_id = 138
+item_id = &"spray_can_v2"
+category_id = &"spray_can"
+position = Vector2(-80.9, 220.1)
+rotation_deg = 3.2
+scale = Vector2(0.872, 0.872)
+layer_index = 3
+z_order = 3033
+target_wave_index = 19
+
+[sub_resource type="Resource" id="PlacedItemData_140"]
+script = ExtResource("3_placed")
+instance_id = 140
+item_id = &"speaker_v1"
+category_id = &"speaker"
+position = Vector2(-417.6, -122.2)
+rotation_deg = 7.5
+scale = Vector2(0.805, 0.805)
+layer_index = 3
+z_order = 3012
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_141"]
+script = ExtResource("3_placed")
+instance_id = 141
+item_id = &"speaker_v3"
+category_id = &"speaker"
+position = Vector2(-247.8, 463.4)
+rotation_deg = -2.6
+scale = Vector2(0.818, 0.818)
+layer_index = 3
+z_order = 3043
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_142"]
+script = ExtResource("3_placed")
+instance_id = 142
+item_id = &"speaker_v4"
+category_id = &"speaker"
+position = Vector2(501.0, 289.8)
+rotation_deg = -6.9
+scale = Vector2(0.872, 0.872)
+layer_index = 3
+z_order = 3036
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_146"]
+script = ExtResource("3_placed")
+instance_id = 146
+item_id = &"speaker_v3"
+category_id = &"speaker"
+position = Vector2(117.8, 5.0)
+rotation_deg = -7.0
+scale = Vector2(0.828, 0.828)
+layer_index = 3
+z_order = 3020
+target_wave_index = 20
+
+[sub_resource type="Resource" id="PlacedItemData_150"]
+script = ExtResource("3_placed")
+instance_id = 150
+item_id = &"screwdriver_v5"
+category_id = &"screwdriver"
+position = Vector2(174.3, 633.0)
+rotation_deg = -14.0
+scale = Vector2(0.82, 0.82)
+layer_index = 3
+z_order = 3051
+target_wave_index = 21
+
+[sub_resource type="Resource" id="PlacedItemData_151"]
+script = ExtResource("3_placed")
+instance_id = 151
+item_id = &"screwdriver_v3"
+category_id = &"screwdriver"
+position = Vector2(63.5, 282.3)
+rotation_deg = -17.9
+scale = Vector2(0.881, 0.881)
+layer_index = 3
+z_order = 3035
+target_wave_index = 21
+
+[sub_resource type="Resource" id="PlacedItemData_161"]
+script = ExtResource("3_placed")
+instance_id = 161
+item_id = &"paint_brush_v2"
+category_id = &"paint_brush"
+position = Vector2(770.9, 52.2)
+rotation_deg = 11.7
+scale = Vector2(0.858, 0.858)
+layer_index = 3
+z_order = 3024
+target_wave_index = 22
+
+[sub_resource type="Resource" id="PlacedItemData_165"]
+script = ExtResource("3_placed")
+instance_id = 165
+item_id = &"toothbrush_v4"
+category_id = &"toothbrush"
+position = Vector2(128.4, 696.3)
+rotation_deg = 12.5
+scale = Vector2(0.804, 0.804)
+layer_index = 3
+z_order = 3053
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_171"]
+script = ExtResource("3_placed")
+instance_id = 171
+item_id = &"toothbrush_v1"
+category_id = &"toothbrush"
+position = Vector2(90.8, -117.9)
+rotation_deg = 5.4
+scale = Vector2(0.821, 0.821)
+layer_index = 3
+z_order = 3014
+target_wave_index = 23
+
+[sub_resource type="Resource" id="PlacedItemData_1"]
+script = ExtResource("3_placed")
+instance_id = 1
+item_id = &"milkshake_v3"
+category_id = &"milkshake"
+position = Vector2(-112.8, -133.9)
+rotation_deg = 2.9
+scale = Vector2(0.835, 0.835)
 layer_index = 4
-z_order = 4021
+z_order = 4013
+target_wave_index = 0
+
+[sub_resource type="Resource" id="PlacedItemData_2"]
+script = ExtResource("3_placed")
+instance_id = 2
+item_id = &"milkshake_v1"
+category_id = &"milkshake"
+position = Vector2(542.2, -69.5)
+rotation_deg = 4.0
+scale = Vector2(0.838, 0.838)
+layer_index = 4
+z_order = 4022
+target_wave_index = 0
+
+[sub_resource type="Resource" id="PlacedItemData_3"]
+script = ExtResource("3_placed")
+instance_id = 3
+item_id = &"milkshake_v5"
+category_id = &"milkshake"
+position = Vector2(-80.7, -157.0)
+rotation_deg = -4.9
+scale = Vector2(0.879, 0.879)
+layer_index = 4
+z_order = 4011
+target_wave_index = 0
+
+[sub_resource type="Resource" id="PlacedItemData_4"]
+script = ExtResource("3_placed")
+instance_id = 4
+item_id = &"milkshake_v4"
+category_id = &"milkshake"
+position = Vector2(-488.3, 296.9)
+rotation_deg = -0.0
+scale = Vector2(0.844, 0.844)
+layer_index = 4
+z_order = 4046
+target_wave_index = 0
+
+[sub_resource type="Resource" id="PlacedItemData_5"]
+script = ExtResource("3_placed")
+instance_id = 5
+item_id = &"milkshake_v2"
+category_id = &"milkshake"
+position = Vector2(115.0, 220.4)
+rotation_deg = 5.6
+scale = Vector2(0.803, 0.803)
+layer_index = 4
+z_order = 4040
+target_wave_index = 0
+
+[sub_resource type="Resource" id="PlacedItemData_6"]
+script = ExtResource("3_placed")
+instance_id = 6
+item_id = &"milkshake_v5"
+category_id = &"milkshake"
+position = Vector2(51.6, 716.3)
+rotation_deg = -4.2
+scale = Vector2(0.833, 0.833)
+layer_index = 4
+z_order = 4066
+target_wave_index = 0
+
+[sub_resource type="Resource" id="PlacedItemData_7"]
+script = ExtResource("3_placed")
+instance_id = 7
+item_id = &"paint_jar_v5"
+category_id = &"paint_jar"
+position = Vector2(-73.1, 684.3)
+rotation_deg = 2.3
+scale = Vector2(0.837, 0.837)
+layer_index = 4
+z_order = 4064
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_8"]
+script = ExtResource("3_placed")
+instance_id = 8
+item_id = &"paint_jar_v4"
+category_id = &"paint_jar"
+position = Vector2(314.5, 522.9)
+rotation_deg = 0.0
+scale = Vector2(0.874, 0.874)
+layer_index = 4
+z_order = 4056
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_9"]
+script = ExtResource("3_placed")
+instance_id = 9
+item_id = &"paint_jar_v3"
+category_id = &"paint_jar"
+position = Vector2(59.5, -90.7)
+rotation_deg = -3.2
+scale = Vector2(0.866, 0.866)
+layer_index = 4
+z_order = 4352
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_10"]
+script = ExtResource("3_placed")
+instance_id = 10
+item_id = &"paint_jar_v2"
+category_id = &"paint_jar"
+position = Vector2(156.7, 155.4)
+rotation_deg = 3.2
+scale = Vector2(0.849, 0.849)
+layer_index = 4
+z_order = 4037
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_11"]
+script = ExtResource("3_placed")
+instance_id = 11
+item_id = &"paint_jar_v1"
+category_id = &"paint_jar"
+position = Vector2(-657.8, 21.8)
+rotation_deg = -0.1
+scale = Vector2(0.845, 0.845)
+layer_index = 4
+z_order = 4026
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_12"]
+script = ExtResource("3_placed")
+instance_id = 12
+item_id = &"paint_jar_v4"
+category_id = &"paint_jar"
+position = Vector2(-263.5, 174.1)
+rotation_deg = 3.7
+scale = Vector2(0.813, 0.813)
+layer_index = 4
+z_order = 4038
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_13"]
+script = ExtResource("3_placed")
+instance_id = 13
+item_id = &"paint_jar_v3"
+category_id = &"paint_jar"
+position = Vector2(-204.9, 52.2)
+rotation_deg = -4.7
+scale = Vector2(0.804, 0.804)
+layer_index = 4
+z_order = 4027
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_14"]
+script = ExtResource("3_placed")
+instance_id = 14
+item_id = &"paint_jar_v2"
+category_id = &"paint_jar"
+position = Vector2(409.5, -120.8)
+rotation_deg = -2.3
+scale = Vector2(0.82, 0.82)
+layer_index = 4
+z_order = 4014
+target_wave_index = 1
+
+[sub_resource type="Resource" id="PlacedItemData_15"]
+script = ExtResource("3_placed")
+instance_id = 15
+item_id = &"headphones_v3"
+category_id = &"headphones"
+position = Vector2(-55.9, 748.3)
+rotation_deg = -4.1
+scale = Vector2(0.835, 0.835)
+layer_index = 4
+z_order = 4067
+target_wave_index = 2
+
+[sub_resource type="Resource" id="PlacedItemData_16"]
+script = ExtResource("3_placed")
+instance_id = 16
+item_id = &"headphones_v5"
+category_id = &"headphones"
+position = Vector2(761.4, 74.3)
+rotation_deg = -23.9
+scale = Vector2(0.811, 0.811)
+layer_index = 4
+z_order = 4367
+target_wave_index = 2
+
+[sub_resource type="Resource" id="PlacedItemData_17"]
+script = ExtResource("3_placed")
+instance_id = 17
+item_id = &"headphones_v4"
+category_id = &"headphones"
+position = Vector2(492.5, 337.4)
+rotation_deg = 18.4
+scale = Vector2(0.861, 0.861)
+layer_index = 4
+z_order = 4049
+target_wave_index = 2
+
+[sub_resource type="Resource" id="PlacedItemData_18"]
+script = ExtResource("3_placed")
+instance_id = 18
+item_id = &"headphones_v1"
+category_id = &"headphones"
+position = Vector2(268.7, 574.1)
+rotation_deg = 6.8
+scale = Vector2(0.808, 0.808)
+layer_index = 4
+z_order = 4060
+target_wave_index = 2
+
+[sub_resource type="Resource" id="PlacedItemData_21"]
+script = ExtResource("3_placed")
+instance_id = 21
+item_id = &"textbook_v2"
+category_id = &"textbook"
+position = Vector2(25.6, -187.4)
+rotation_deg = 7.0
+scale = Vector2(0.807, 0.807)
+layer_index = 4
+z_order = 4010
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_23"]
+script = ExtResource("3_placed")
+instance_id = 23
+item_id = &"textbook_v4"
+category_id = &"textbook"
+position = Vector2(387.0, 137.4)
+rotation_deg = -8.8
+scale = Vector2(0.871, 0.871)
+layer_index = 4
+z_order = 4035
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_25"]
+script = ExtResource("3_placed")
+instance_id = 25
+item_id = &"textbook_v3"
+category_id = &"textbook"
+position = Vector2(-80.2, 127.5)
+rotation_deg = -2.9
+scale = Vector2(0.799, 0.799)
+layer_index = 4
+z_order = 4033
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_26"]
+script = ExtResource("3_placed")
+instance_id = 26
+item_id = &"textbook_v5"
+category_id = &"textbook"
+position = Vector2(-501.4, -91.9)
+rotation_deg = -12.1
+scale = Vector2(0.825, 0.825)
+layer_index = 4
+z_order = 4018
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_27"]
+script = ExtResource("3_placed")
+instance_id = 27
+item_id = &"textbook_v2"
+category_id = &"textbook"
+position = Vector2(-412.5, 296.1)
+rotation_deg = -21.1
+scale = Vector2(0.805, 0.805)
+layer_index = 4
+z_order = 4045
+target_wave_index = 3
+
+[sub_resource type="Resource" id="PlacedItemData_39"]
+script = ExtResource("3_placed")
+instance_id = 39
+item_id = &"rubber_duck_v2"
+category_id = &"rubber_duck"
+position = Vector2(-458.8, 154.0)
+rotation_deg = -6.9
+scale = Vector2(0.824, 0.824)
+layer_index = 4
+z_order = 4036
+target_wave_index = 5
+
+[sub_resource type="Resource" id="PlacedItemData_41"]
+script = ExtResource("3_placed")
+instance_id = 41
+item_id = &"rubber_duck_v5"
+category_id = &"rubber_duck"
+position = Vector2(164.2, 658.1)
+rotation_deg = -7.1
+scale = Vector2(0.879, 0.879)
+layer_index = 4
+z_order = 4063
+target_wave_index = 5
+
+[sub_resource type="Resource" id="PlacedItemData_42"]
+script = ExtResource("3_placed")
+instance_id = 42
+item_id = &"toy_block_v4"
+category_id = &"toy_block"
+position = Vector2(0.4, -76.5)
+rotation_deg = 7.5
+scale = Vector2(0.846, 0.846)
+layer_index = 4
+z_order = 4157
+target_wave_index = 6
+
+[sub_resource type="Resource" id="PlacedItemData_43"]
+script = ExtResource("3_placed")
+instance_id = 43
+item_id = &"toy_block_v5"
+category_id = &"toy_block"
+position = Vector2(87.7, 408.2)
+rotation_deg = -6.5
+scale = Vector2(0.821, 0.821)
+layer_index = 4
+z_order = 4052
+target_wave_index = 6
+
+[sub_resource type="Resource" id="PlacedItemData_45"]
+script = ExtResource("3_placed")
+instance_id = 45
+item_id = &"toy_block_v1"
+category_id = &"toy_block"
+position = Vector2(272.5, 270.1)
+rotation_deg = 6.5
+scale = Vector2(0.862, 0.862)
+layer_index = 4
+z_order = 4043
+target_wave_index = 6
+
+[sub_resource type="Resource" id="PlacedItemData_46"]
+script = ExtResource("3_placed")
+instance_id = 46
+item_id = &"toy_block_v2"
+category_id = &"toy_block"
+position = Vector2(-257.8, 67.0)
+rotation_deg = 7.4
+scale = Vector2(0.857, 0.857)
+layer_index = 4
+z_order = 4030
+target_wave_index = 6
+
+[sub_resource type="Resource" id="PlacedItemData_47"]
+script = ExtResource("3_placed")
+instance_id = 47
+item_id = &"toy_block_v4"
+category_id = &"toy_block"
+position = Vector2(-113.9, 277.3)
+rotation_deg = 5.4
+scale = Vector2(0.847, 0.847)
+layer_index = 4
+z_order = 4044
+target_wave_index = 6
+
+[sub_resource type="Resource" id="PlacedItemData_49"]
+script = ExtResource("3_placed")
+instance_id = 49
+item_id = &"scissors_v2"
+category_id = &"scissors"
+position = Vector2(-105.4, 601.3)
+rotation_deg = 7.3
+scale = Vector2(0.857, 0.857)
+layer_index = 4
+z_order = 4061
+target_wave_index = 7
+
+[sub_resource type="Resource" id="PlacedItemData_50"]
+script = ExtResource("3_placed")
+instance_id = 50
+item_id = &"scissors_v3"
+category_id = &"scissors"
+position = Vector2(-274.7, 554.2)
+rotation_deg = 1.8
+scale = Vector2(0.846, 0.846)
+layer_index = 4
+z_order = 4058
+target_wave_index = 7
+
+[sub_resource type="Resource" id="PlacedItemData_52"]
+script = ExtResource("3_placed")
+instance_id = 52
+item_id = &"scissors_v1"
+category_id = &"scissors"
+position = Vector2(-147.2, 497.7)
+rotation_deg = 11.9
+scale = Vector2(0.842, 0.842)
+layer_index = 4
+z_order = 4055
+target_wave_index = 7
+
+[sub_resource type="Resource" id="PlacedItemData_53"]
+script = ExtResource("3_placed")
+instance_id = 53
+item_id = &"scissors_v5"
+category_id = &"scissors"
+position = Vector2(92.8, 5.2)
+rotation_deg = -11.5
+scale = Vector2(0.822, 0.822)
+layer_index = 4
+z_order = 4024
+target_wave_index = 7
+
+[sub_resource type="Resource" id="PlacedItemData_59"]
+script = ExtResource("3_placed")
+instance_id = 59
+item_id = &"eyeglasses_v4"
+category_id = &"eyeglasses"
+position = Vector2(501.9, 265.7)
+rotation_deg = 24.0
+scale = Vector2(0.825, 0.825)
+layer_index = 4
+z_order = 4042
+target_wave_index = 8
+
+[sub_resource type="Resource" id="PlacedItemData_60"]
+script = ExtResource("3_placed")
+instance_id = 60
+item_id = &"eyeglasses_v3"
+category_id = &"eyeglasses"
+position = Vector2(-150.6, 688.6)
+rotation_deg = -10.3
+scale = Vector2(0.836, 0.836)
+layer_index = 4
+z_order = 4065
+target_wave_index = 8
+
+[sub_resource type="Resource" id="PlacedItemData_61"]
+script = ExtResource("3_placed")
+instance_id = 61
+item_id = &"eyeglasses_v2"
+category_id = &"eyeglasses"
+position = Vector2(389.1, 523.9)
+rotation_deg = 22.8
+scale = Vector2(0.85, 0.85)
+layer_index = 4
+z_order = 4057
+target_wave_index = 8
+
+[sub_resource type="Resource" id="PlacedItemData_64"]
+script = ExtResource("3_placed")
+instance_id = 64
+item_id = &"towel_v1"
+category_id = &"towel"
+position = Vector2(268.2, 319.2)
+rotation_deg = 4.8
+scale = Vector2(0.869, 0.869)
+layer_index = 4
+z_order = 4048
+target_wave_index = 9
+
+[sub_resource type="Resource" id="PlacedItemData_72"]
+script = ExtResource("3_placed")
+instance_id = 72
+item_id = &"dino_toy_v4"
+category_id = &"dino_toy"
+position = Vector2(124.9, 556.1)
+rotation_deg = 1.2
+scale = Vector2(0.822, 0.822)
+layer_index = 4
+z_order = 4059
 target_wave_index = 10
 
 [sub_resource type="Resource" id="PlacedItemData_76"]
 script = ExtResource("3_placed")
 instance_id = 76
-item_id = &"spray_can_v4"
-category_id = &"spray_can"
-position = Vector2(358.1, 341.0)
-rotation_deg = 1.2
-scale = Vector2(0.881, 0.881)
+item_id = &"dino_toy_v5"
+category_id = &"dino_toy"
+position = Vector2(83.3, -141.1)
+rotation_deg = 0.9
+scale = Vector2(0.822, 0.822)
 layer_index = 4
-z_order = 4026
+z_order = 4012
 target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_77"]
+script = ExtResource("3_placed")
+instance_id = 77
+item_id = &"dino_toy_v1"
+category_id = &"dino_toy"
+position = Vector2(571.7, -27.9)
+rotation_deg = -0.9
+scale = Vector2(0.818, 0.818)
+layer_index = 4
+z_order = 4023
+target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_78"]
+script = ExtResource("3_placed")
+instance_id = 78
+item_id = &"dino_toy_v3"
+category_id = &"dino_toy"
+position = Vector2(672.0, 8.5)
+rotation_deg = -3.7
+scale = Vector2(0.843, 0.843)
+layer_index = 4
+z_order = 4025
+target_wave_index = 10
+
+[sub_resource type="Resource" id="PlacedItemData_79"]
+script = ExtResource("3_placed")
+instance_id = 79
+item_id = &"bowling_ball_v4"
+category_id = &"bowling_ball"
+position = Vector2(-171.6, 397.5)
+rotation_deg = -0.8
+scale = Vector2(0.862, 0.862)
+layer_index = 4
+z_order = 4051
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_80"]
+script = ExtResource("3_placed")
+instance_id = 80
+item_id = &"bowling_ball_v5"
+category_id = &"bowling_ball"
+position = Vector2(-284.5, 310.6)
+rotation_deg = 3.4
+scale = Vector2(0.829, 0.829)
+layer_index = 4
+z_order = 4047
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_83"]
+script = ExtResource("3_placed")
+instance_id = 83
+item_id = &"bowling_ball_v3"
+category_id = &"bowling_ball"
+position = Vector2(-149.4, 66.0)
+rotation_deg = 3.3
+scale = Vector2(0.863, 0.863)
+layer_index = 4
+z_order = 4029
+target_wave_index = 11
+
+[sub_resource type="Resource" id="PlacedItemData_87"]
+script = ExtResource("3_placed")
+instance_id = 87
+item_id = &"sauce_bottle_v5"
+category_id = &"sauce_bottle"
+position = Vector2(-209.7, 606.5)
+rotation_deg = -7.7
+scale = Vector2(0.83, 0.83)
+layer_index = 4
+z_order = 4062
+target_wave_index = 12
+
+[sub_resource type="Resource" id="PlacedItemData_88"]
+script = ExtResource("3_placed")
+instance_id = 88
+item_id = &"sauce_bottle_v2"
+category_id = &"sauce_bottle"
+position = Vector2(-11.6, 488.1)
+rotation_deg = 6.6
+scale = Vector2(0.808, 0.808)
+layer_index = 4
+z_order = 4054
+target_wave_index = 12
+
+[sub_resource type="Resource" id="PlacedItemData_90"]
+script = ExtResource("3_placed")
+instance_id = 90
+item_id = &"sauce_bottle_v4"
+category_id = &"sauce_bottle"
+position = Vector2(16.0, -70.2)
+rotation_deg = -8.0
+scale = Vector2(0.836, 0.836)
+layer_index = 4
+z_order = 4021
+target_wave_index = 12
+
+[sub_resource type="Resource" id="PlacedItemData_91"]
+script = ExtResource("3_placed")
+instance_id = 91
+item_id = &"sauce_bottle_v1"
+category_id = &"sauce_bottle"
+position = Vector2(210.2, 425.0)
+rotation_deg = -1.8
+scale = Vector2(0.818, 0.818)
+layer_index = 4
+z_order = 4053
+target_wave_index = 12
+
+[sub_resource type="Resource" id="PlacedItemData_92"]
+script = ExtResource("3_placed")
+instance_id = 92
+item_id = &"sauce_bottle_v4"
+category_id = &"sauce_bottle"
+position = Vector2(-102.3, -113.6)
+rotation_deg = -0.4
+scale = Vector2(0.814, 0.814)
+layer_index = 4
+z_order = 4015
+target_wave_index = 12
+
+[sub_resource type="Resource" id="PlacedItemData_94"]
+script = ExtResource("3_placed")
+instance_id = 94
+item_id = &"plush_toy_v4"
+category_id = &"plush_toy"
+position = Vector2(-108.0, 226.1)
+rotation_deg = -4.8
+scale = Vector2(0.822, 0.822)
+layer_index = 4
+z_order = 4041
+target_wave_index = 13
+
+[sub_resource type="Resource" id="PlacedItemData_95"]
+script = ExtResource("3_placed")
+instance_id = 95
+item_id = &"plush_toy_v1"
+category_id = &"plush_toy"
+position = Vector2(-54.0, -104.2)
+rotation_deg = 6.7
+scale = Vector2(0.813, 0.813)
+layer_index = 4
+z_order = 4016
+target_wave_index = 13
+
+[sub_resource type="Resource" id="PlacedItemData_96"]
+script = ExtResource("3_placed")
+instance_id = 96
+item_id = &"plush_toy_v2"
+category_id = &"plush_toy"
+position = Vector2(462.1, -102.7)
+rotation_deg = -2.4
+scale = Vector2(0.826, 0.826)
+layer_index = 4
+z_order = 4017
+target_wave_index = 13
+
+[sub_resource type="Resource" id="PlacedItemData_97"]
+script = ExtResource("3_placed")
+instance_id = 97
+item_id = &"plush_toy_v5"
+category_id = &"plush_toy"
+position = Vector2(-765.1, 74.5)
+rotation_deg = -6.2
+scale = Vector2(0.843, 0.843)
+layer_index = 4
+z_order = 4032
+target_wave_index = 13
+
+[sub_resource type="Resource" id="PlacedItemData_100"]
+script = ExtResource("3_placed")
+instance_id = 100
+item_id = &"pencil_v4"
+category_id = &"pencil"
+position = Vector2(251.7, 131.7)
+rotation_deg = 0.3
+scale = Vector2(0.809, 0.809)
+layer_index = 4
+z_order = 4034
+target_wave_index = 14
+
+[sub_resource type="Resource" id="PlacedItemData_102"]
+script = ExtResource("3_placed")
+instance_id = 102
+item_id = &"pencil_v5"
+category_id = &"pencil"
+position = Vector2(369.3, 360.7)
+rotation_deg = -8.6
+scale = Vector2(0.819, 0.819)
+layer_index = 4
+z_order = 4050
+target_wave_index = 14
+
+[sub_resource type="Resource" id="PlacedItemData_103"]
+script = ExtResource("3_placed")
+instance_id = 103
+item_id = &"pencil_v1"
+category_id = &"pencil"
+position = Vector2(102.4, 56.6)
+rotation_deg = -8.1
+scale = Vector2(0.852, 0.852)
+layer_index = 4
+z_order = 4028
+target_wave_index = 14
+
+[sub_resource type="Resource" id="PlacedItemData_104"]
+script = ExtResource("3_placed")
+instance_id = 104
+item_id = &"pencil_v3"
+category_id = &"pencil"
+position = Vector2(-172.4, 179.3)
+rotation_deg = 14.0
+scale = Vector2(0.802, 0.802)
+layer_index = 4
+z_order = 4039
+target_wave_index = 14
 
 [resource]
 script = ExtResource("1_level")
@@ -2040,10 +2640,10 @@ max_tray_slots = 7
 initial_open_baskets = 2
 max_baskets = 3
 tutorial_step_type = ""
-basket_queue = Array[ExtResource("2_order")]([SubResource("BasketOrderData_0"), SubResource("BasketOrderData_1"), SubResource("BasketOrderData_2"), SubResource("BasketOrderData_3"), SubResource("BasketOrderData_4"), SubResource("BasketOrderData_5"), SubResource("BasketOrderData_6"), SubResource("BasketOrderData_7"), SubResource("BasketOrderData_8"), SubResource("BasketOrderData_9"), SubResource("BasketOrderData_10"), SubResource("BasketOrderData_11"), SubResource("BasketOrderData_12"), SubResource("BasketOrderData_13"), SubResource("BasketOrderData_14"), SubResource("BasketOrderData_15"), SubResource("BasketOrderData_16"), SubResource("BasketOrderData_17"), SubResource("BasketOrderData_18"), SubResource("BasketOrderData_19"), SubResource("BasketOrderData_20"), SubResource("BasketOrderData_21")])
-placed_items = Array[ExtResource("3_placed")]([SubResource("PlacedItemData_92"), SubResource("PlacedItemData_94"), SubResource("PlacedItemData_96"), SubResource("PlacedItemData_97"), SubResource("PlacedItemData_114"), SubResource("PlacedItemData_119"), SubResource("PlacedItemData_135"), SubResource("PlacedItemData_136"), SubResource("PlacedItemData_137"), SubResource("PlacedItemData_139"), SubResource("PlacedItemData_140"), SubResource("PlacedItemData_141"), SubResource("PlacedItemData_148"), SubResource("PlacedItemData_149"), SubResource("PlacedItemData_150"), SubResource("PlacedItemData_152"), SubResource("PlacedItemData_153"), SubResource("PlacedItemData_154"), SubResource("PlacedItemData_21"), SubResource("PlacedItemData_56"), SubResource("PlacedItemData_91"), SubResource("PlacedItemData_145"), SubResource("PlacedItemData_93"), SubResource("PlacedItemData_115"), SubResource("PlacedItemData_117"), SubResource("PlacedItemData_118"), SubResource("PlacedItemData_138"), SubResource("PlacedItemData_151"), SubResource("PlacedItemData_20"), SubResource("PlacedItemData_55"), SubResource("PlacedItemData_79"), SubResource("PlacedItemData_89"), SubResource("PlacedItemData_90"), SubResource("PlacedItemData_101"), SubResource("PlacedItemData_102"), SubResource("PlacedItemData_104"), SubResource("PlacedItemData_105"), SubResource("PlacedItemData_112"), SubResource("PlacedItemData_120"), SubResource("PlacedItemData_127"), SubResource("PlacedItemData_128"), SubResource("PlacedItemData_131"), SubResource("PlacedItemData_133"), SubResource("PlacedItemData_142"), SubResource("PlacedItemData_95"), SubResource("PlacedItemData_98"), SubResource("PlacedItemData_99"), SubResource("PlacedItemData_116"), SubResource("PlacedItemData_28"), SubResource("PlacedItemData_30"), SubResource("PlacedItemData_36"), SubResource("PlacedItemData_37"), SubResource("PlacedItemData_39"), SubResource("PlacedItemData_40"), SubResource("PlacedItemData_44"), SubResource("PlacedItemData_51"), SubResource("PlacedItemData_57"), SubResource("PlacedItemData_58"), SubResource("PlacedItemData_59"), SubResource("PlacedItemData_62"), SubResource("PlacedItemData_66"), SubResource("PlacedItemData_67"), SubResource("PlacedItemData_71"), SubResource("PlacedItemData_73"), SubResource("PlacedItemData_75"), SubResource("PlacedItemData_78"), SubResource("PlacedItemData_85"), SubResource("PlacedItemData_87"), SubResource("PlacedItemData_106"), SubResource("PlacedItemData_109"), SubResource("PlacedItemData_110"), SubResource("PlacedItemData_113"), SubResource("PlacedItemData_121"), SubResource("PlacedItemData_124"), SubResource("PlacedItemData_125"), SubResource("PlacedItemData_126"), SubResource("PlacedItemData_129"), SubResource("PlacedItemData_143"), SubResource("PlacedItemData_144"), SubResource("PlacedItemData_146"), SubResource("PlacedItemData_147"), SubResource("PlacedItemData_23"), SubResource("PlacedItemData_25"), SubResource("PlacedItemData_29"), SubResource("PlacedItemData_32"), SubResource("PlacedItemData_33"), SubResource("PlacedItemData_34"), SubResource("PlacedItemData_35"), SubResource("PlacedItemData_38"), SubResource("PlacedItemData_41"), SubResource("PlacedItemData_42"), SubResource("PlacedItemData_43"), SubResource("PlacedItemData_48"), SubResource("PlacedItemData_50"), SubResource("PlacedItemData_52"), SubResource("PlacedItemData_60"), SubResource("PlacedItemData_61"), SubResource("PlacedItemData_69"), SubResource("PlacedItemData_72"), SubResource("PlacedItemData_74"), SubResource("PlacedItemData_77"), SubResource("PlacedItemData_80"), SubResource("PlacedItemData_81"), SubResource("PlacedItemData_82"), SubResource("PlacedItemData_83"), SubResource("PlacedItemData_84"), SubResource("PlacedItemData_86"), SubResource("PlacedItemData_88"), SubResource("PlacedItemData_100"), SubResource("PlacedItemData_103"), SubResource("PlacedItemData_107"), SubResource("PlacedItemData_108"), SubResource("PlacedItemData_111"), SubResource("PlacedItemData_122"), SubResource("PlacedItemData_123"), SubResource("PlacedItemData_130"), SubResource("PlacedItemData_132"), SubResource("PlacedItemData_134"), SubResource("PlacedItemData_1"), SubResource("PlacedItemData_2"), SubResource("PlacedItemData_3"), SubResource("PlacedItemData_4"), SubResource("PlacedItemData_5"), SubResource("PlacedItemData_6"), SubResource("PlacedItemData_7"), SubResource("PlacedItemData_8"), SubResource("PlacedItemData_9"), SubResource("PlacedItemData_10"), SubResource("PlacedItemData_11"), SubResource("PlacedItemData_12"), SubResource("PlacedItemData_13"), SubResource("PlacedItemData_14"), SubResource("PlacedItemData_15"), SubResource("PlacedItemData_16"), SubResource("PlacedItemData_17"), SubResource("PlacedItemData_18"), SubResource("PlacedItemData_19"), SubResource("PlacedItemData_22"), SubResource("PlacedItemData_24"), SubResource("PlacedItemData_26"), SubResource("PlacedItemData_27"), SubResource("PlacedItemData_31"), SubResource("PlacedItemData_45"), SubResource("PlacedItemData_46"), SubResource("PlacedItemData_47"), SubResource("PlacedItemData_49"), SubResource("PlacedItemData_53"), SubResource("PlacedItemData_54"), SubResource("PlacedItemData_63"), SubResource("PlacedItemData_64"), SubResource("PlacedItemData_65"), SubResource("PlacedItemData_68"), SubResource("PlacedItemData_70"), SubResource("PlacedItemData_76")])
+basket_queue = Array[ExtResource("2_order")]([SubResource("BasketOrderData_0"), SubResource("BasketOrderData_1"), SubResource("BasketOrderData_2"), SubResource("BasketOrderData_3"), SubResource("BasketOrderData_4"), SubResource("BasketOrderData_5"), SubResource("BasketOrderData_6"), SubResource("BasketOrderData_7"), SubResource("BasketOrderData_8"), SubResource("BasketOrderData_9"), SubResource("BasketOrderData_10"), SubResource("BasketOrderData_11"), SubResource("BasketOrderData_12"), SubResource("BasketOrderData_13"), SubResource("BasketOrderData_14"), SubResource("BasketOrderData_15"), SubResource("BasketOrderData_16"), SubResource("BasketOrderData_17"), SubResource("BasketOrderData_18"), SubResource("BasketOrderData_19"), SubResource("BasketOrderData_20"), SubResource("BasketOrderData_21"), SubResource("BasketOrderData_22"), SubResource("BasketOrderData_23"), SubResource("BasketOrderData_24"), SubResource("BasketOrderData_25"), SubResource("BasketOrderData_26"), SubResource("BasketOrderData_27")])
+placed_items = Array[ExtResource("3_placed")]([SubResource("PlacedItemData_127"), SubResource("PlacedItemData_128"), SubResource("PlacedItemData_129"), SubResource("PlacedItemData_131"), SubResource("PlacedItemData_133"), SubResource("PlacedItemData_172"), SubResource("PlacedItemData_175"), SubResource("PlacedItemData_176"), SubResource("PlacedItemData_177"), SubResource("PlacedItemData_179"), SubResource("PlacedItemData_187"), SubResource("PlacedItemData_189"), SubResource("PlacedItemData_190"), SubResource("PlacedItemData_192"), SubResource("PlacedItemData_193"), SubResource("PlacedItemData_20"), SubResource("PlacedItemData_63"), SubResource("PlacedItemData_106"), SubResource("PlacedItemData_155"), SubResource("PlacedItemData_180"), SubResource("PlacedItemData_182"), SubResource("PlacedItemData_183"), SubResource("PlacedItemData_186"), SubResource("PlacedItemData_132"), SubResource("PlacedItemData_173"), SubResource("PlacedItemData_174"), SubResource("PlacedItemData_178"), SubResource("PlacedItemData_188"), SubResource("PlacedItemData_191"), SubResource("PlacedItemData_19"), SubResource("PlacedItemData_62"), SubResource("PlacedItemData_105"), SubResource("PlacedItemData_111"), SubResource("PlacedItemData_114"), SubResource("PlacedItemData_123"), SubResource("PlacedItemData_125"), SubResource("PlacedItemData_137"), SubResource("PlacedItemData_144"), SubResource("PlacedItemData_148"), SubResource("PlacedItemData_149"), SubResource("PlacedItemData_154"), SubResource("PlacedItemData_156"), SubResource("PlacedItemData_157"), SubResource("PlacedItemData_158"), SubResource("PlacedItemData_160"), SubResource("PlacedItemData_163"), SubResource("PlacedItemData_164"), SubResource("PlacedItemData_166"), SubResource("PlacedItemData_167"), SubResource("PlacedItemData_168"), SubResource("PlacedItemData_169"), SubResource("PlacedItemData_170"), SubResource("PlacedItemData_184"), SubResource("PlacedItemData_185"), SubResource("PlacedItemData_194"), SubResource("PlacedItemData_195"), SubResource("PlacedItemData_196"), SubResource("PlacedItemData_198"), SubResource("PlacedItemData_200"), SubResource("PlacedItemData_30"), SubResource("PlacedItemData_130"), SubResource("PlacedItemData_38"), SubResource("PlacedItemData_44"), SubResource("PlacedItemData_51"), SubResource("PlacedItemData_54"), SubResource("PlacedItemData_55"), SubResource("PlacedItemData_56"), SubResource("PlacedItemData_57"), SubResource("PlacedItemData_58"), SubResource("PlacedItemData_67"), SubResource("PlacedItemData_68"), SubResource("PlacedItemData_69"), SubResource("PlacedItemData_71"), SubResource("PlacedItemData_75"), SubResource("PlacedItemData_84"), SubResource("PlacedItemData_89"), SubResource("PlacedItemData_93"), SubResource("PlacedItemData_98"), SubResource("PlacedItemData_99"), SubResource("PlacedItemData_108"), SubResource("PlacedItemData_110"), SubResource("PlacedItemData_112"), SubResource("PlacedItemData_116"), SubResource("PlacedItemData_117"), SubResource("PlacedItemData_124"), SubResource("PlacedItemData_126"), SubResource("PlacedItemData_139"), SubResource("PlacedItemData_143"), SubResource("PlacedItemData_145"), SubResource("PlacedItemData_147"), SubResource("PlacedItemData_152"), SubResource("PlacedItemData_153"), SubResource("PlacedItemData_159"), SubResource("PlacedItemData_162"), SubResource("PlacedItemData_181"), SubResource("PlacedItemData_197"), SubResource("PlacedItemData_199"), SubResource("PlacedItemData_28"), SubResource("PlacedItemData_29"), SubResource("PlacedItemData_31"), SubResource("PlacedItemData_32"), SubResource("PlacedItemData_33"), SubResource("PlacedItemData_34"), SubResource("PlacedItemData_35"), SubResource("PlacedItemData_22"), SubResource("PlacedItemData_24"), SubResource("PlacedItemData_36"), SubResource("PlacedItemData_37"), SubResource("PlacedItemData_40"), SubResource("PlacedItemData_48"), SubResource("PlacedItemData_65"), SubResource("PlacedItemData_66"), SubResource("PlacedItemData_70"), SubResource("PlacedItemData_73"), SubResource("PlacedItemData_74"), SubResource("PlacedItemData_81"), SubResource("PlacedItemData_82"), SubResource("PlacedItemData_85"), SubResource("PlacedItemData_86"), SubResource("PlacedItemData_101"), SubResource("PlacedItemData_107"), SubResource("PlacedItemData_109"), SubResource("PlacedItemData_113"), SubResource("PlacedItemData_115"), SubResource("PlacedItemData_118"), SubResource("PlacedItemData_119"), SubResource("PlacedItemData_120"), SubResource("PlacedItemData_121"), SubResource("PlacedItemData_122"), SubResource("PlacedItemData_134"), SubResource("PlacedItemData_135"), SubResource("PlacedItemData_136"), SubResource("PlacedItemData_138"), SubResource("PlacedItemData_140"), SubResource("PlacedItemData_141"), SubResource("PlacedItemData_142"), SubResource("PlacedItemData_146"), SubResource("PlacedItemData_150"), SubResource("PlacedItemData_151"), SubResource("PlacedItemData_161"), SubResource("PlacedItemData_165"), SubResource("PlacedItemData_171"), SubResource("PlacedItemData_1"), SubResource("PlacedItemData_2"), SubResource("PlacedItemData_3"), SubResource("PlacedItemData_4"), SubResource("PlacedItemData_5"), SubResource("PlacedItemData_6"), SubResource("PlacedItemData_7"), SubResource("PlacedItemData_8"), SubResource("PlacedItemData_9"), SubResource("PlacedItemData_10"), SubResource("PlacedItemData_11"), SubResource("PlacedItemData_12"), SubResource("PlacedItemData_13"), SubResource("PlacedItemData_14"), SubResource("PlacedItemData_15"), SubResource("PlacedItemData_16"), SubResource("PlacedItemData_17"), SubResource("PlacedItemData_18"), SubResource("PlacedItemData_21"), SubResource("PlacedItemData_23"), SubResource("PlacedItemData_25"), SubResource("PlacedItemData_26"), SubResource("PlacedItemData_27"), SubResource("PlacedItemData_39"), SubResource("PlacedItemData_41"), SubResource("PlacedItemData_42"), SubResource("PlacedItemData_43"), SubResource("PlacedItemData_45"), SubResource("PlacedItemData_46"), SubResource("PlacedItemData_47"), SubResource("PlacedItemData_49"), SubResource("PlacedItemData_50"), SubResource("PlacedItemData_52"), SubResource("PlacedItemData_53"), SubResource("PlacedItemData_59"), SubResource("PlacedItemData_60"), SubResource("PlacedItemData_61"), SubResource("PlacedItemData_64"), SubResource("PlacedItemData_72"), SubResource("PlacedItemData_76"), SubResource("PlacedItemData_77"), SubResource("PlacedItemData_78"), SubResource("PlacedItemData_79"), SubResource("PlacedItemData_80"), SubResource("PlacedItemData_83"), SubResource("PlacedItemData_87"), SubResource("PlacedItemData_88"), SubResource("PlacedItemData_90"), SubResource("PlacedItemData_91"), SubResource("PlacedItemData_92"), SubResource("PlacedItemData_94"), SubResource("PlacedItemData_95"), SubResource("PlacedItemData_96"), SubResource("PlacedItemData_97"), SubResource("PlacedItemData_100"), SubResource("PlacedItemData_102"), SubResource("PlacedItemData_103"), SubResource("PlacedItemData_104")])
 solver_verified = true
-solver_peak_tray = 3
-difficulty_index = 73.3
-burial_ratio = 0.58
+solver_peak_tray = 4
+difficulty_index = 81.9
+burial_ratio = 0.6
 max_layer_depth = 5

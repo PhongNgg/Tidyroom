@@ -30,9 +30,14 @@ func is_point_inside_spawn_zones(point: Vector2) -> bool:
 	return false
 
 
-func is_item_inside_spawn_zones(center: Vector2, item_size: Vector2, rot_deg: float = 0.0, margin_ratio: float = 0.44) -> bool:
+func is_item_inside_zone(zone_idx: int, center: Vector2, item_size: Vector2, rot_deg: float = 0.0, margin_ratio: float = 0.42) -> bool:
+	if zone_idx < 0 or zone_idx >= spawn_zones.size():
+		return false
+	var poly: PackedVector2Array = spawn_zones[zone_idx]
+	if poly.size() < 3 or not Geometry2D.is_point_in_polygon(center, poly):
+		return false
 	if item_size.x <= 0.0 or item_size.y <= 0.0:
-		return is_point_inside_spawn_zones(center)
+		return true
 	var hw := item_size.x * margin_ratio
 	var hh := item_size.y * margin_ratio
 	var rad := deg_to_rad(rot_deg)
@@ -44,31 +49,47 @@ func is_item_inside_spawn_zones(center: Vector2, item_size: Vector2, rot_deg: fl
 		Vector2(hw, hh),
 		Vector2(-hw, hh),
 	]
+	for c in corners:
+		var wp := center + Vector2(c.x * ca - c.y * sa, c.x * sa + c.y * ca)
+		if not Geometry2D.is_point_in_polygon(wp, poly):
+			return false
+	return true
+
+
+func is_item_inside_spawn_zones(center: Vector2, item_size: Vector2, rot_deg: float = 0.0, margin_ratio: float = 0.42) -> bool:
+	if item_size.x <= 0.0 or item_size.y <= 0.0:
+		return is_point_inside_spawn_zones(center)
 	if spawn_zones.is_empty():
 		var safe := room_bounds.grow(-48.0)
-		if not safe.has_point(center):
-			return false
-		for c in corners:
-			var wp := center + Vector2(c.x * ca - c.y * sa, c.x * sa + c.y * ca)
-			if not safe.has_point(wp):
-				return false
-		return true
-	for poly: PackedVector2Array in spawn_zones:
-		if poly.size() < 3 or not Geometry2D.is_point_in_polygon(center, poly):
-			continue
-		var all_in := true
-		for c in corners:
-			var wp := center + Vector2(c.x * ca - c.y * sa, c.x * sa + c.y * ca)
-			if not Geometry2D.is_point_in_polygon(wp, poly):
-				all_in = false
-				break
-		if all_in:
+		return safe.has_point(center)
+	for zi in range(spawn_zones.size()):
+		var m := margin_ratio if zi == 0 else minf(margin_ratio, 0.22)
+		if is_item_inside_zone(zi, center, item_size, rot_deg, m):
 			return true
 	return false
 
 
+func sample_point_in_zone(zone_idx: int, rng: RandomNumberGenerator, item_size: Vector2 = Vector2.ZERO, rot_deg: float = 0.0, margin_ratio: float = -1.0) -> Vector2:
+	if zone_idx < 0 or zone_idx >= spawn_zones.size():
+		return sample_point_in_zones(rng, item_size, rot_deg)
+	var poly: PackedVector2Array = spawn_zones[zone_idx]
+	var aabb := _compute_polygon_aabb(poly)
+	var m := margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.22)
+	var check_fp := item_size.x > 0.0 and item_size.y > 0.0
+	for _attempt in range(44):
+		var candidate := Vector2(
+			rng.randf_range(aabb.position.x, aabb.end.x),
+			rng.randf_range(aabb.position.y, aabb.end.y)
+		)
+		if check_fp:
+			if is_item_inside_zone(zone_idx, candidate, item_size, rot_deg, m):
+				return candidate
+		elif Geometry2D.is_point_in_polygon(candidate, poly):
+			return candidate
+	return aabb.get_center()
+
+
 func sample_point_in_zones(rng: RandomNumberGenerator, item_size: Vector2 = Vector2.ZERO, rot_deg: float = 0.0) -> Vector2:
-	var check_footprint := item_size.x > 0.0 and item_size.y > 0.0
 	if spawn_zones.is_empty():
 		var safe := room_bounds.grow(-64.0)
 		return Vector2(
@@ -76,20 +97,7 @@ func sample_point_in_zones(rng: RandomNumberGenerator, item_size: Vector2 = Vect
 			rng.randf_range(safe.position.y, safe.end.y)
 		)
 	var zone_idx := _pick_weighted_zone(rng)
-	var poly: PackedVector2Array = spawn_zones[zone_idx]
-	var aabb := _compute_polygon_aabb(poly)
-	var attempts := 48 if check_footprint else 32
-	for _attempt in range(attempts):
-		var candidate := Vector2(
-			rng.randf_range(aabb.position.x, aabb.end.x),
-			rng.randf_range(aabb.position.y, aabb.end.y)
-		)
-		if check_footprint:
-			if is_item_inside_spawn_zones(candidate, item_size, rot_deg):
-				return candidate
-		elif Geometry2D.is_point_in_polygon(candidate, poly):
-			return candidate
-	return aabb.get_center()
+	return sample_point_in_zone(zone_idx, rng, item_size, rot_deg)
 
 
 func _pick_weighted_zone(rng: RandomNumberGenerator) -> int:
