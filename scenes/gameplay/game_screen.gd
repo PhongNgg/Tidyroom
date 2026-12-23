@@ -627,10 +627,8 @@ func _on_room_item_picked(instance_id: int) -> void:
 
 func _remove_item_from_graph_and_update_visuals(instance_id: int) -> void:
 	var freed_ids := _occlusion.remove_item(instance_id)
+	_room_world.sync_occlusion_visuals(_occlusion)
 	for fid in freed_ids:
-		var fnode := _room_world.get_room_item(fid)
-		if fnode != null:
-			fnode.set_occluded(false, true)
 		EventBus.item_freed.emit(fid)
 
 

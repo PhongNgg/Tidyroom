@@ -9,6 +9,8 @@ const HIGHLIGHT_SHADER := preload("res://shaders/outline_highlight.gdshader")
 var placed_data: PlacedItemData
 var item_def: ItemDef
 var is_occluded: bool = false
+var burial_depth: int = 0
+var is_blocking_lower: bool = false
 var is_collected: bool = false
 
 var _sprite: Sprite2D = null
@@ -18,8 +20,11 @@ var _blocked_cross: Label = null
 var _hint_active: bool = false
 var _hint_time: float = 0.0
 var _flash_amount: float = 0.0
+var _cur_dim: float = 1.0
+var _cur_desat: float = 0.0
 var _base_pos: Vector2 = Vector2.ZERO
 var _base_scale: Vector2 = Vector2.ONE
+var _occ_tween: Tween = null
 
 
 func _ready() -> void:
@@ -87,9 +92,9 @@ func _process(delta: float) -> void:
 			_highlight_mat.set_shader_parameter("highlight_strength", 0.95)
 		needs_redraw = true
 	if _flash_amount > 0.0:
-		_flash_amount = maxf(0.0, _flash_amount - delta * 3.5)
+		_flash_amount = maxf(0.0, _flash_amount - delta * 2.1)
 		if _highlight_mat != null and not _hint_active:
-			_highlight_mat.set_shader_parameter("highlight_color", Color(1.0, 0.96, 0.80, 1.0))
+			_highlight_mat.set_shader_parameter("highlight_color", Color(1.0, 0.90, 0.35, 1.0))
 			_highlight_mat.set_shader_parameter("highlight_strength", _flash_amount)
 		needs_redraw = true
 	if not _hint_active and _flash_amount <= 0.0:
@@ -101,13 +106,80 @@ func _process(delta: float) -> void:
 
 
 func set_occluded(occluded: bool, animate: bool = false) -> void:
-	is_occluded = occluded
-	var target_mod := Color(0.84, 0.84, 0.88, 1.0) if occluded else Color.WHITE
+	set_occlusion_state(1 if occluded else 0, is_blocking_lower, animate)
+
+
+func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false) -> void:
+	## Thể hiện rõ rệt chiều sâu Trên / Dưới chuẩn Tidy Room!:
+	## - Tự do (depth == 0): sáng rực 100%, màu gốc tươi; nếu đang đè vật khác thì đổ bóng sâu & đậm xuống vật dưới.
+	## - Bị đè (depth >= 1): tối & giảm bão hòa rõ rệt theo độ sâu, bóng nằm sát mặt sàn.
+	## - Khi vừa được mở khóa (từ bị đè -> tự do): sáng bừng + nảy nâng nhẹ (pop-lift).
+	var was_occluded := is_occluded
+	burial_depth = maxi(0, depth)
+	is_occluded = burial_depth > 0
+	is_blocking_lower = blocking_lower
+
+	var target_dim := 1.0
+	var target_desat := 0.0
+	if burial_depth == 1:
+		target_dim = 0.70
+		target_desat = 0.26
+	elif burial_depth >= 2:
+		target_dim = 0.56
+		target_desat = 0.38
+
+	# Đổ bóng theo độ cao tầng (Elevation Contact Shadow)
+	var shadow_pos := Vector2(5.0, 7.5)
+	var shadow_alpha := 0.26
+	if is_occluded:
+		shadow_pos = Vector2(2.5, 4.0)
+		shadow_alpha = 0.16
+	elif is_blocking_lower:
+		shadow_pos = Vector2(8.0, 12.0)
+		shadow_alpha = 0.44
+	var shadow_col := Color(0.05, 0.03, 0.09, shadow_alpha)
+
+	var target_mod := Color.WHITE if _highlight_mat != null else (Color(target_dim * 0.95, target_dim * 0.96, target_dim, 1.0) if is_occluded else Color.WHITE)
+
+	if _occ_tween != null and _occ_tween.is_valid():
+		_occ_tween.kill()
+
 	if animate and is_inside_tree():
-		var tw := create_tween()
-		tw.tween_property(self, "modulate", target_mod, 0.18)
+		_occ_tween = create_tween().set_parallel(true)
+		if _highlight_mat != null:
+			var from_dim := _cur_dim
+			var from_desat := _cur_desat
+			_occ_tween.tween_method(
+				func(t: float) -> void:
+					_apply_depth_shader(lerpf(from_dim, target_dim, t), lerpf(from_desat, target_desat, t)),
+				0.0,
+				1.0,
+				0.20
+			).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		else:
+			_occ_tween.tween_property(self, "modulate", target_mod, 0.20)
+		if _shadow_sprite != null:
+			_occ_tween.tween_property(_shadow_sprite, "position", shadow_pos, 0.20)
+			_occ_tween.tween_property(_shadow_sprite, "modulate", shadow_col, 0.20)
+		# Hiệu ứng Pop-Lift khi vật vừa được mở khóa!
+		if was_occluded and not is_occluded and not is_collected:
+			var pop_tw := create_tween()
+			pop_tw.tween_property(self, "scale", _base_scale * 1.07, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			pop_tw.tween_property(self, "scale", _base_scale, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
+		_apply_depth_shader(target_dim, target_desat)
 		modulate = target_mod
+		if _shadow_sprite != null:
+			_shadow_sprite.position = shadow_pos
+			_shadow_sprite.modulate = shadow_col
+
+
+func _apply_depth_shader(dim: float, desat: float) -> void:
+	_cur_dim = dim
+	_cur_desat = desat
+	if _highlight_mat != null:
+		_highlight_mat.set_shader_parameter("dim_factor", dim)
+		_highlight_mat.set_shader_parameter("desaturate", desat)
 
 
 func contains_world_point(world_pos: Vector2) -> bool:
@@ -151,12 +223,12 @@ func play_blocked_feedback() -> void:
 
 
 func play_blocker_flash() -> void:
-	## Nháy sáng nhẹ các vật đang đè lên trên để người chơi biết ngay phải nhấc vật nào trước.
+	## Nháy viền vàng nổi bật + nảy nhẹ các vật đang đè lên trên để người chơi biết ngay phải nhấc vật nào trước.
 	_flash_amount = 1.0
 	set_process(true)
 	var tw := create_tween()
-	tw.tween_property(self, "scale", _base_scale * 1.08, 0.10).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "scale", _base_scale, 0.12).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "scale", _base_scale * 1.10, 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "scale", _base_scale, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func set_hint_active(active: bool) -> void:
@@ -177,6 +249,9 @@ func play_fly_to_world_target(target_world_pos: Vector2, on_arrived: Callable) -
 	## Đường bay cong Parabol Quadratic Bézier + squash & stretch chuẩn game casual mobile.
 	is_collected = true
 	set_hint_active(false)
+	_apply_depth_shader(1.0, 0.0)
+	if _shadow_sprite != null:
+		_shadow_sprite.visible = false
 	z_index = 3500
 	modulate = Color.WHITE
 

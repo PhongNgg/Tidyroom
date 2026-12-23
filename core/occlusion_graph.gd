@@ -40,7 +40,7 @@ func build(placed_items: Array[PlacedItemData], item_defs: Dictionary, occlusion
 
 		var def: ItemDef = item_defs.get(item.item_id, null)
 		var size := def.get_occlusion_size() if def != null else Vector2(92.0, 92.0)
-		var poly := compute_item_polygon(item.position, size * item.scale, item.rotation_deg)
+		var poly := compute_item_polygon_for_id(item.item_id, item.position, size, item.scale, item.rotation_deg)
 		_item_polys[iid] = poly
 		_item_areas[iid] = maxf(1.0, compute_polygon_area(poly))
 		_item_aabbs[iid] = compute_polygon_aabb(poly)
@@ -76,6 +76,16 @@ func is_free(instance_id: int) -> bool:
 		return false
 	var blockers: Array = _blocked_by.get(instance_id, [])
 	return blockers.is_empty()
+
+
+func is_blocking_any(instance_id: int) -> bool:
+	if not is_active(instance_id):
+		return false
+	var children: Array = _blocking.get(instance_id, [])
+	for cid in children:
+		if is_active(int(cid)):
+			return true
+	return false
 
 
 func get_blockers(instance_id: int) -> Array[int]:
@@ -169,6 +179,28 @@ func duplicate_graph() -> OcclusionGraph:
 	for k in _blocking.keys():
 		copy._blocking[k] = (_blocking[k] as Array).duplicate()
 	return copy
+
+
+static func compute_item_polygon_for_id(
+	item_id: StringName,
+	center: Vector2,
+	fallback_size: Vector2,
+	scale_vec: Vector2,
+	rot_deg: float
+) -> PackedVector2Array:
+	## Dùng đa giác lồi silhouette bám sát alpha thật từ ItemSilhouettes để xóa sạch lỗi "đè ma".
+	var local_hull := ItemSilhouettes.get_local_hull(item_id)
+	if local_hull.size() >= 3:
+		var rad := deg_to_rad(rot_deg)
+		var cos_a := cos(rad)
+		var sin_a := sin(rad)
+		var poly := PackedVector2Array()
+		poly.resize(local_hull.size())
+		for i in range(local_hull.size()):
+			var v := local_hull[i] * scale_vec
+			poly[i] = center + Vector2(v.x * cos_a - v.y * sin_a, v.x * sin_a + v.y * cos_a)
+		return poly
+	return compute_item_polygon(center, fallback_size * scale_vec, rot_deg)
 
 
 static func compute_item_polygon(center: Vector2, size: Vector2, rot_deg: float) -> PackedVector2Array:

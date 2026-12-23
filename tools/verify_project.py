@@ -99,13 +99,19 @@ def check_prebaked_tres_files() -> int:
         for cid, cnt in orders:
             req_map[cid] = req_map.get(cid, 0) + int(cnt)
         pl_map = {}
-        for _iid, cid in placed:
+        item_counts = {}
+        for iid, cid in placed:
             pl_map[cid] = pl_map.get(cid, 0) + 1
+            item_counts[iid] = item_counts.get(iid, 0) + 1
         if req_map != pl_map:
             print(f"[ERROR] {path}: Conservation violation!")
             errors += 1
+        over_dup = {iid: cnt for iid, cnt in item_counts.items() if cnt > baker.MAX_SAME_ITEM_PER_LEVEL}
+        if over_dup:
+            print(f"[ERROR] {path}: Item duplicate limit exceeded (>{baker.MAX_SAME_ITEM_PER_LEVEL}): {over_dup}")
+            errors += 1
     if errors == 0:
-        print("[OK] All 30 pre-baked .tres starter levels passed format & exact conservation checks.")
+        print(f"[OK] All 30 pre-baked .tres starter levels passed format, exact conservation & max-dup<={baker.MAX_SAME_ITEM_PER_LEVEL} checks.")
     return errors
 
 
@@ -113,14 +119,24 @@ def stress_test_endless_levels() -> int:
     t0 = time.perf_counter()
     max_peak = 0
     total_items = 0
+    max_dup_seen = 0
+    errors = 0
     for lv in range(31, 101):
         data = baker.generate_level(lv)
         max_peak = max(max_peak, data["peak_tray"])
         total_items += len(data["placed"])
+        item_counts = {}
+        for p in data["placed"]:
+            item_counts[p.item_id] = item_counts.get(p.item_id, 0) + 1
+        lv_max_dup = max(item_counts.values()) if item_counts else 0
+        max_dup_seen = max(max_dup_seen, lv_max_dup)
+        if lv_max_dup > baker.MAX_SAME_ITEM_PER_LEVEL:
+            print(f"[ERROR] Endless Lv {lv}: item duplicate limit exceeded ({lv_max_dup} > {baker.MAX_SAME_ITEM_PER_LEVEL})")
+            errors += 1
     elapsed = time.perf_counter() - t0
     avg_ms = (elapsed / 70.0) * 1000.0
-    print(f"[OK] Endless Stress-Test Lv 31..100: 70/70 SOLVABLE (max_peak_tray={max_peak}/5, avg={avg_ms:.1f}ms/level, total_items={total_items}).")
-    return 0
+    print(f"[OK] Endless Stress-Test Lv 31..100: 70/70 SOLVABLE (max_peak_tray={max_peak}/5, max_item_dup={max_dup_seen}/{baker.MAX_SAME_ITEM_PER_LEVEL}, avg={avg_ms:.1f}ms/level, total_items={total_items}).")
+    return errors
 
 
 def main() -> None:

@@ -9,14 +9,26 @@ tuân thủ chính xác thuật toán Reverse-Playliner + Sutherland-Hodgman Pol
 import math
 import os
 import random
+import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "levels")
 MASTER_SEED = 20261222
 OCCLUSION_THRESHOLD = 0.15
-OVERLAP_MIN = 0.22
-OVERLAP_MAX = 0.62
+OVERLAP_MIN = 0.20
+OVERLAP_MAX = 0.48
+SAME_LAYER_MAX_OVERLAP = 0.11
+MAX_TOTAL_COVER_RATIO = 0.58
+MAX_SAME_ITEM_PER_LEVEL = 2
+
+# Đồng bộ 1-1 với UPRIGHT_CATEGORIES trong core/room_generator.gd
+UPRIGHT_CATEGORIES = {
+    "bottled_drink", "sauce_bottle", "burger", "fries", "popcorn",
+    "coffee_cup", "ceramic_mug", "milkshake", "paint_jar", "clapperboard",
+    "speaker", "plush_toy", "dino_toy", "bowling_ball", "backpack",
+    "shampoo_bottle", "rubber_duck", "spray_can", "toy_block",
+}
 
 # Tier enum matching LevelData.DifficultyTier
 TIER_ONBOARDING = 0
@@ -150,24 +162,43 @@ ROOMS = [
 ]
 
 MAIN_FLOOR_POLY = [
-    (0.0, -240.0),
-    (430.0, -10.0),
-    (445.0, 325.0),
-    (0.0, 650.0),
-    (-445.0, 325.0),
-    (-430.0, -10.0),
+    (0.0, -90.0),
+    (385.0, 105.0),
+    (395.0, 325.0),
+    (0.0, 600.0),
+    (-395.0, 325.0),
+    (-385.0, 105.0),
 ]
 
 CINEMA_FLOOR_POLY = [
-    (-15.0, -260.0),
-    (400.0, -35.0),
-    (410.0, 220.0),
-    (-10.0, 515.0),
-    (-425.0, 225.0),
-    (-415.0, -30.0),
+    (-20.0, -100.0),
+    (305.0, 75.0),
+    (360.0, 235.0),
+    (-10.0, 490.0),
+    (-385.0, 235.0),
+    (-345.0, 55.0),
 ]
 
 ACTIVE_FLOOR_POLY = MAIN_FLOOR_POLY
+
+
+def _load_item_hulls() -> Dict[str, List[Tuple[float, float]]]:
+    """Đọc 1-1 đa giác lồi silhouette từ core/item_silhouettes.gd (Single Source of Truth)."""
+    gd_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "core", "item_silhouettes.gd")
+    hulls: Dict[str, List[Tuple[float, float]]] = {}
+    if not os.path.exists(gd_path):
+        return hulls
+    txt = open(gd_path, "r", encoding="utf-8").read()
+    for m in re.finditer(r'&"([^"]+)":\s*\[([^\]]+)\]', txt):
+        iid = m.group(1)
+        nums = [float(v.strip()) for v in m.group(2).split(",") if v.strip()]
+        pts = [(nums[i], nums[i + 1]) for i in range(0, len(nums) - 1, 2)]
+        if len(pts) >= 3:
+            hulls[iid] = pts
+    return hulls
+
+
+ITEM_HULLS: Dict[str, List[Tuple[float, float]]] = _load_item_hulls()
 
 
 def point_in_poly(x: float, y: float, poly: List[Tuple[float, float]]) -> bool:
@@ -220,10 +251,13 @@ def sample_in_zones(rng: random.Random, w: float = 0.0, h: float = 0.0, rot_deg:
     return ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5)
 
 
-def compute_item_poly(cx: float, cy: float, w: float, h: float, rot_deg: float) -> List[Tuple[float, float]]:
-    hw, hh = w * 0.46, h * 0.46
+def compute_item_poly(cx: float, cy: float, w: float, h: float, rot_deg: float, item_id: str = "", scale: float = 1.0) -> List[Tuple[float, float]]:
+    hull = ITEM_HULLS.get(item_id) if item_id else None
     rad = math.radians(rot_deg)
     ca, sa = math.cos(rad), math.sin(rad)
+    if hull:
+        return [(cx + (x * scale) * ca - (y * scale) * sa, cy + (x * scale) * sa + (y * scale) * ca) for x, y in hull]
+    hw, hh = w * 0.46, h * 0.46
     corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
     return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in corners]
 
@@ -364,7 +398,7 @@ def build_occlusion(placed: List[Placed]):
     blocked_by = {p.instance_id: [] for p in ordered}
     blocking = {p.instance_id: [] for p in ordered}
     for p in ordered:
-        poly = compute_item_poly(p.x, p.y, p.w * p.scale, p.h * p.scale, p.rotation_deg)
+        poly = compute_item_poly(p.x, p.y, p.w * p.scale, p.h * p.scale, p.rotation_deg, p.item_id, p.scale)
         polys[p.instance_id] = poly
         areas[p.instance_id] = max(1.0, poly_area(poly))
         aabbs[p.instance_id] = poly_aabb(poly)
@@ -609,27 +643,52 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     raw_items: List[Placed] = []
     buried_targets: Dict[int, List[Placed]] = {}
     iid = 1
-    total_planned = sum(o.required_count for o in orders)
-    density_scale = 0.60 if total_planned > 150 else (0.66 if total_planned > 135 else (0.70 if total_planned > 115 else (0.78 if total_planned > 90 else (0.88 if total_planned > 70 else 1.0))))
+    # Ràng buộc trần toàn màn: mỗi biến thể item_id chỉ xuất hiện tối đa MAX_SAME_ITEM_PER_LEVEL lần
+    remaining_budget_by_cat: Dict[str, int] = {
+        cid: len(AVAILABLE_VARIANTS.get(cid, [1, 2, 3])) * MAX_SAME_ITEM_PER_LEVEL
+        for cid in CAT_MAP
+    }
+    for o in orders:
+        cap = remaining_budget_by_cat.get(o.category_id, 0)
+        if o.required_count > cap:
+            o.required_count = cap
+        remaining_budget_by_cat[o.category_id] = max(0, cap - o.required_count)
 
+    total_planned = sum(o.required_count for o in orders)
+    density_scale = 0.56 if total_planned > 150 else (0.62 if total_planned > 130 else (0.68 if total_planned > 105 else (0.76 if total_planned > 80 else (0.86 if total_planned > 58 else 1.0))))
+
+    item_usage_counts: Dict[str, int] = {}
     for o in orders:
         w = o.wave_index
         is_canopy = CAT_MAP[o.category_id][4]
         avail_variants = AVAILABLE_VARIANTS.get(o.category_id, [1, 2, 3])
         bag: List[int] = []
         last_picked_v: Optional[int] = None
+        spawned_for_order = 0
         for k in range(o.required_count):
             if not bag:
-                bag = list(avail_variants)
+                min_used = min(
+                    (item_usage_counts.get(f"{o.category_id}_v{vv}", 0) for vv in avail_variants),
+                    default=MAX_SAME_ITEM_PER_LEVEL,
+                )
+                if min_used >= MAX_SAME_ITEM_PER_LEVEL:
+                    break
+                bag = [
+                    vv for vv in avail_variants
+                    if item_usage_counts.get(f"{o.category_id}_v{vv}", 0) == min_used
+                ]
                 rng.shuffle(bag)
                 if len(bag) >= 2 and bag[0] == last_picked_v:
                     bag[0], bag[-1] = bag[-1], bag[0]
             v = bag.pop(0)
             last_picked_v = v
             item_id = f"{o.category_id}_v{v}"
+            item_usage_counts[item_id] = item_usage_counts.get(item_id, 0) + 1
+            spawned_for_order += 1
             cat_w, cat_h = VARIANT_SIZE_OVERRIDES.get(item_id, CAT_MAP[o.category_id][3])
-            rot = round(rng.uniform(-22.0, 22.0), 1)
-            sc = round(rng.uniform(0.94, 1.06) * density_scale, 3)
+            max_rot = 8.0 if o.category_id in UPRIGHT_CATEGORIES else 24.0
+            rot = round(rng.uniform(-max_rot, max_rot), 1)
+            sc = round(rng.uniform(0.95, 1.05) * density_scale, 3)
             is_choke_buried = False
             if max_layers == 1:
                 lidx = 0
@@ -646,7 +705,7 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
                 dl = round((1.0 - wp * 0.72) * max_lidx)
                 lidx = max(0, min(max_lidx, dl + rng.randint(-1, 1)))
                 if is_canopy:
-                    lidx = min(max_lidx, lidx + 1)
+                    lidx = max(0, lidx - 1)
 
             p = Placed(
                 instance_id=iid,
@@ -666,23 +725,52 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
             raw_items.append(p)
             if is_choke_buried and w + 1 < len(orders):
                 buried_targets.setdefault(w + 1, []).append(p)
+        o.required_count = spawned_for_order
 
-    raw_items.sort(key=lambda it: (it.layer_index, it.target_wave_index))
+    pile_centers = _build_pile_centers(total_planned, rng)
+    pile_count = max(1, len(pile_centers))
+    item_pile_map = {it.instance_id: (it.target_wave_index + idx_r) % pile_count for idx_r, it in enumerate(raw_items)}
+
+    raw_items.sort(key=lambda it: (it.layer_index, 0 if CAT_MAP[it.category_id][4] else 1, it.target_wave_index))
     by_layer: Dict[int, List[Placed]] = {l: [] for l in range(max_layers)}
-    z_counter = 10
+    placed_polys: Dict[int, List[Tuple[float, float]]] = {}
+    placed_areas: Dict[int, float] = {}
+    covered_ratio: Dict[int, float] = {}
 
     for p in raw_items:
         same_l = by_layer[p.layer_index]
         low_l = by_layer[p.layer_index - 1] if p.layer_index > 0 else []
+        all_low = [it for prev_l in range(p.layer_index) for it in by_layer[prev_l]]
         anchor = None
         if p.layer_index > 0 and buried_targets.get(p.target_wave_index):
-            anchor = buried_targets[p.target_wave_index].pop(0)
+            tlist = buried_targets[p.target_wave_index]
+            for t_idx, cand_t in enumerate(tlist):
+                if cand_t.layer_index < p.layer_index and cand_t.instance_id in placed_polys:
+                    anchor = tlist.pop(t_idx)
+                    break
+        pile_center = pile_centers[item_pile_map[p.instance_id]]
 
-        px, py = _place_item(p, same_l, low_l, anchor, rng)
+        px, py = _place_item(p, pile_center, same_l, low_l, all_low, anchor, placed_polys, placed_areas, covered_ratio, rng)
         p.x, p.y = round(px, 1), round(py, 1)
-        p.z_order = p.layer_index * 1000 + z_counter
-        z_counter += 1
+        my_poly = compute_item_poly(p.x, p.y, p.w * p.scale, p.h * p.scale, p.rotation_deg, p.item_id, p.scale)
+        placed_polys[p.instance_id] = my_poly
+        placed_areas[p.instance_id] = max(1.0, poly_area(my_poly))
+        covered_ratio[p.instance_id] = 0.0
+
+        for lw in all_low:
+            if (p.x - lw.x) ** 2 + (p.y - lw.y) ** 2 > 220.0 ** 2:
+                continue
+            ov = overlap_area(placed_polys[lw.instance_id], my_poly) / placed_areas[lw.instance_id]
+            if ov > 0.02:
+                covered_ratio[lw.instance_id] = covered_ratio.get(lw.instance_id, 0.0) + ov
+
         same_l.append(p)
+
+    # Painter's Algorithm chuẩn 2.5D: trong cùng tầng xếp theo Y tăng dần (gần mắt vẽ đè xa mắt)
+    for l in range(max_layers):
+        by_layer[l].sort(key=lambda it: (it.y, it.x))
+        for idx_l, it in enumerate(by_layer[l]):
+            it.z_order = l * 1000 + 10 + idx_l
 
     # Auto-repair loop (nhắm trúng culprits kẹt hoặc peak_culprits gây tràn khay)
     max_z = max(p.z_order for p in raw_items)
@@ -756,53 +844,145 @@ def generate_level(lv: int):
     raise RuntimeError(f"Failed to generate solvable level {lv}")
 
 
-def _place_item(p: Placed, same_l: List[Placed], low_l: List[Placed], anchor: Optional[Placed], rng: random.Random):
+def _build_pile_centers(total_items: int, rng: random.Random) -> List[Tuple[float, float]]:
+    poly = ACTIVE_FLOOR_POLY
+    min_x = min(pt[0] for pt in poly)
+    max_x = max(pt[0] for pt in poly)
+    min_y = min(pt[1] for pt in poly)
+    max_y = max(pt[1] for pt in poly)
+    cx, cy = (min_x + max_x) * 0.5, (min_y + max_y) * 0.5
+    rx, ry = (max_x - min_x) * 0.5, (max_y - min_y) * 0.5
+    if total_items <= 24:
+        offsets = [(0.0, 0.0)]
+    elif total_items <= 55:
+        offsets = [(-0.38, 0.06), (0.38, -0.04)]
+    elif total_items <= 95:
+        offsets = [(0.0, -0.32), (-0.42, 0.16), (0.42, 0.16)]
+    else:
+        offsets = [(0.0, -0.36), (-0.44, 0.04), (0.44, 0.04), (0.0, 0.36)]
+    out = []
+    for ox, oy in offsets:
+        px = cx + (ox + rng.uniform(-0.05, 0.05)) * rx
+        py = cy + (oy + rng.uniform(-0.05, 0.05)) * ry
+        if not point_in_poly(px, py, poly):
+            px, py = cx, cy
+        out.append((px, py))
+    return out
+
+
+def _place_item(
+    p: Placed,
+    pile_center: Tuple[float, float],
+    same_l: List[Placed],
+    low_l: List[Placed],
+    all_low: List[Placed],
+    anchor: Optional[Placed],
+    placed_polys: Dict[int, List[Tuple[float, float]]],
+    placed_areas: Dict[int, float],
+    covered_ratio: Dict[int, float],
+    rng: random.Random,
+):
     pw, ph = p.w * p.scale, p.h * p.scale
     if anchor is not None:
-        tpoly = compute_item_poly(anchor.x, anchor.y, anchor.w * anchor.scale, anchor.h * anchor.scale, anchor.rotation_deg)
-        tarea = max(1.0, poly_area(tpoly))
-        rad = (math.hypot(pw, ph) + math.hypot(anchor.w * anchor.scale, anchor.h * anchor.scale)) * 0.22
-        for _ in range(24):
+        tpoly = placed_polys[anchor.instance_id]
+        tarea = max(1.0, placed_areas[anchor.instance_id])
+        rad = (math.hypot(pw, ph) + math.hypot(anchor.w * anchor.scale, anchor.h * anchor.scale)) * 0.24
+        best_choke = (anchor.x, anchor.y)
+        best_choke_pen = 1e9
+        for _ in range(28):
             ang = rng.uniform(0.0, math.tau)
             dist = rng.uniform(rad * 0.35, rad * 0.85)
             cx = anchor.x + math.cos(ang) * dist
             cy = anchor.y + math.sin(ang) * dist
             if not is_item_in_spawn_zones(cx, cy, pw, ph, p.rotation_deg):
                 continue
-            cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg)
+            cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
             ratio = overlap_area(tpoly, cpoly) / tarea
-            if OVERLAP_MIN <= ratio <= OVERLAP_MAX:
-                return (cx, cy)
+            if ratio < 0.22 or ratio > 0.50:
+                continue
+            carea = max(1.0, poly_area(cpoly))
+            pen = abs(ratio - 0.34) * 80.0
+            for o in same_l:
+                if (cx - o.x) ** 2 + (cy - o.y) ** 2 > 220.0 ** 2:
+                    continue
+                ov_s = overlap_area(cpoly, placed_polys[o.instance_id])
+                r_s = max(ov_s / carea, ov_s / placed_areas[o.instance_id])
+                if r_s > SAME_LAYER_MAX_OVERLAP:
+                    pen += (r_s - SAME_LAYER_MAX_OVERLAP) * 1200.0
+            if pen < best_choke_pen:
+                best_choke_pen = pen
+                best_choke = (cx, cy)
+                if pen < 12.0:
+                    return best_choke
+        if best_choke_pen < 500.0:
+            return best_choke
 
     best_pos = sample_in_zones(rng, pw, ph, p.rotation_deg)
     best_pen = 1e9
-    min_dist = max(pw, ph) * 0.72
-    for _ in range(24):
-        cx, cy = sample_in_zones(rng, pw, ph, p.rotation_deg)
-        pen = 0.0
+    min_dist = max(pw, ph) * 0.78
+    stack_anchors = [lw for lw in low_l if covered_ratio.get(lw.instance_id, 0.0) < 0.36]
+
+    for attempt in range(32):
+        valid = False
+        cx, cy = 0.0, 0.0
+        if stack_anchors and attempt < 18:
+            lw = stack_anchors[rng.randint(0, len(stack_anchors) - 1)]
+            rad = (math.hypot(pw, ph) + math.hypot(lw.w * lw.scale, lw.h * lw.scale)) * 0.26
+            ang = rng.uniform(0.0, math.tau)
+            dist = rng.uniform(rad * 0.38, rad * 0.92)
+            cx = lw.x + math.cos(ang) * dist
+            cy = lw.y + math.sin(ang) * dist
+            valid = is_item_in_spawn_zones(cx, cy, pw, ph, p.rotation_deg)
+        elif attempt < 26:
+            ang2 = rng.uniform(0.0, math.tau)
+            dist2 = rng.uniform(0.0, 250.0)
+            cx = pile_center[0] + math.cos(ang2) * dist2
+            cy = pile_center[1] + math.sin(ang2) * dist2 * 0.80
+            valid = is_item_in_spawn_zones(cx, cy, pw, ph, p.rotation_deg)
+        if not valid:
+            cx, cy = sample_in_zones(rng, pw, ph, p.rotation_deg)
+
+        cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
+        carea = max(1.0, poly_area(cpoly))
+        pen = math.hypot(cx - pile_center[0], cy - pile_center[1]) * 0.03
+
         for o in same_l:
             d = math.hypot(cx - o.x, cy - o.y)
             if d < min_dist:
-                pen += (min_dist - d) * 4.0
-        if low_l:
-            cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg)
-            nice = False
-            for lw in low_l:
+                pen += (min_dist - d) * 2.5
+            if d < 210.0:
+                ov_s = overlap_area(cpoly, placed_polys[o.instance_id])
+                if ov_s > 0.0:
+                    r_s = max(ov_s / carea, ov_s / placed_areas[o.instance_id])
+                    if r_s > SAME_LAYER_MAX_OVERLAP:
+                        pen += (r_s - SAME_LAYER_MAX_OVERLAP) * 1500.0 + 180.0
+                    elif r_s > 0.06:
+                        pen += r_s * 120.0
+
+        if all_low:
+            clean_stack = False
+            for lw in all_low:
                 if (cx - lw.x) ** 2 + (cy - lw.y) ** 2 > 220.0 ** 2:
                     continue
-                lpoly = compute_item_poly(lw.x, lw.y, lw.w * lw.scale, lw.h * lw.scale, lw.rotation_deg)
-                larea = max(1.0, poly_area(lpoly))
-                ratio = overlap_area(lpoly, cpoly) / larea
+                ratio = overlap_area(placed_polys[lw.instance_id], cpoly) / placed_areas[lw.instance_id]
+                if ratio <= 0.01:
+                    continue
+                total_cov = covered_ratio.get(lw.instance_id, 0.0) + ratio
+                if total_cov > MAX_TOTAL_COVER_RATIO:
+                    pen += (total_cov - MAX_TOTAL_COVER_RATIO) * 1100.0 + 180.0
                 if ratio > OVERLAP_MAX:
-                    pen += (ratio - OVERLAP_MAX) * 350.0
+                    pen += (ratio - OVERLAP_MAX) * 650.0
                 elif ratio >= OVERLAP_MIN:
-                    nice = True
-            if nice:
-                pen -= 15.0
+                    clean_stack = True
+                elif ratio > 0.07:
+                    pen += 75.0
+            if clean_stack:
+                pen -= 36.0
+
         if pen < best_pen:
             best_pen = pen
             best_pos = (cx, cy)
-            if pen <= 0.0:
+            if pen <= -25.0:
                 break
     return best_pos
 

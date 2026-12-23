@@ -111,7 +111,7 @@ func load_room(
 		items_container.add_child(node)
 		node.setup(pi, idef, draw_rank)
 		draw_rank += 1
-		node.set_occluded(not graph.is_free(pi.instance_id), false)
+		node.set_occlusion_state(graph.get_burial_depth(pi.instance_id), graph.is_blocking_any(pi.instance_id), false)
 		room_items[pi.instance_id] = node
 
 		# Pop-in nhẹ theo tầng tạo cảm giác sống động khi vào màn
@@ -171,7 +171,8 @@ func sync_occlusion_visuals(graph: OcclusionGraph) -> void:
 	for iid in room_items.keys():
 		var n: RoomItem = room_items[iid]
 		if is_instance_valid(n) and not n.is_collected:
-			n.set_occluded(not graph.is_free(int(iid)), true)
+			var id_int := int(iid)
+			n.set_occlusion_state(graph.get_burial_depth(id_int), graph.is_blocking_any(id_int), true)
 
 
 func focus_camera_on_world_pos(world_pos: Vector2) -> void:

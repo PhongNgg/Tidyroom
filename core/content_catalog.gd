@@ -184,25 +184,25 @@ func _register_all_room_blueprints() -> void:
 		if ResourceLoader.exists(room_tex_path):
 			bp.background_texture = ResourceLoader.load(room_tex_path) as Texture2D
 
-		# Hình lục giác mặt trong căn phòng 45° oblique (phủ cả sàn + quầy/bàn/khu tường trong phòng, khóa chặt 2 cạnh đáy không tràn ra nền ngoài)
+		# Hình lục giác mặt sàn sạch nội thất 45° oblique (né bàn/ghế/giá vẽ/quầy kính, khóa chặt 2 cạnh đáy)
 		var main_floor: PackedVector2Array
 		if bp.id == &"cinema_lobby":
 			main_floor = PackedVector2Array([
-				Vector2(-15.0, -260.0),
-				Vector2(400.0, -35.0),
-				Vector2(410.0, 220.0),
-				Vector2(-10.0, 515.0),
-				Vector2(-425.0, 225.0),
-				Vector2(-415.0, -30.0),
+				Vector2(-20.0, -100.0),
+				Vector2(305.0, 75.0),
+				Vector2(360.0, 235.0),
+				Vector2(-10.0, 490.0),
+				Vector2(-385.0, 235.0),
+				Vector2(-345.0, 55.0),
 			])
 		else:
 			main_floor = PackedVector2Array([
-				Vector2(0.0, -240.0),
-				Vector2(430.0, -10.0),
-				Vector2(445.0, 325.0),
-				Vector2(0.0, 650.0),
-				Vector2(-445.0, 325.0),
-				Vector2(-430.0, -10.0),
+				Vector2(0.0, -90.0),
+				Vector2(385.0, 105.0),
+				Vector2(395.0, 325.0),
+				Vector2(0.0, 600.0),
+				Vector2(-395.0, 325.0),
+				Vector2(-385.0, 105.0),
 			])
 		bp.spawn_zones = [main_floor]
 		bp.spawn_zone_weights = PackedFloat32Array([1.0])
