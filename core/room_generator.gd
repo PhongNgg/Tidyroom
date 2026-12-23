@@ -157,16 +157,14 @@ static func _generate_single_attempt(
 	for ord_d in orders:
 		total_planned_items += ord_d.required_count
 	var density_scale := 1.0
-	if total_planned_items > 150:
-		density_scale = 0.56
-	elif total_planned_items > 130:
-		density_scale = 0.62
-	elif total_planned_items > 105:
-		density_scale = 0.68
-	elif total_planned_items > 80:
-		density_scale = 0.76
-	elif total_planned_items > 58:
-		density_scale = 0.86
+	if total_planned_items > 210:
+		density_scale = 0.78
+	elif total_planned_items > 175:
+		density_scale = 0.84
+	elif total_planned_items > 140:
+		density_scale = 0.90
+	elif total_planned_items > 100:
+		density_scale = 0.95
 
 	var item_usage_counts: Dictionary = {} # StringName -> int (toàn màn, không vượt MAX_SAME_ITEM_PER_LEVEL)
 	for ord_data in orders:
@@ -364,31 +362,32 @@ static func _shuffle_array_with_rng(arr: Array, rng: RandomNumberGenerator) -> v
 
 
 static func _build_pile_centers(blueprint: RoomBlueprint, total_items: int, rng: RandomNumberGenerator) -> Array[Vector2]:
-	var aabb := Rect2(Vector2(-360.0, -60.0), Vector2(720.0, 620.0))
+	var poly := PackedVector2Array()
 	if not blueprint.spawn_zones.is_empty() and blueprint.spawn_zones[0].size() >= 3:
-		aabb = RoomBlueprint._compute_polygon_aabb(blueprint.spawn_zones[0])
+		poly = blueprint.spawn_zones[0]
+	var aabb := RoomBlueprint._compute_polygon_aabb(poly) if poly.size() >= 3 else Rect2(Vector2(-520.0, -100.0), Vector2(1040.0, 900.0))
 	var center := aabb.get_center()
-	var rx := aabb.size.x * 0.5
-	var ry := aabb.size.y * 0.5
-	var offsets: Array[Vector2] = []
-	if total_items <= 24:
-		offsets = [Vector2(0.0, 0.0)]
-	elif total_items <= 55:
-		offsets = [Vector2(-0.38, 0.06), Vector2(0.38, -0.04)]
-	elif total_items <= 95:
-		offsets = [Vector2(0.0, -0.32), Vector2(-0.42, 0.16), Vector2(0.42, 0.16)]
-	else:
-		offsets = [Vector2(0.0, -0.36), Vector2(-0.44, 0.04), Vector2(0.44, 0.04), Vector2(0.0, 0.36)]
-
 	var out: Array[Vector2] = []
-	for off in offsets:
-		var pt := center + Vector2(
-			(off.x + rng.randf_range(-0.05, 0.05)) * rx,
-			(off.y + rng.randf_range(-0.05, 0.05)) * ry
-		)
-		if not blueprint.is_point_inside_spawn_zones(pt):
-			pt = center
-		out.append(pt)
+
+	# Trải các tâm cụm theo đúng hình học các đỉnh đa giác sàn (64% từ tâm ra mép sàn, gồm cả góc dưới & 2 bên!)
+	if poly.size() >= 6:
+		var pick_indices: Array[int] = []
+		if total_items <= 32:
+			pick_indices = [4, 1, 3]
+		elif total_items <= 75:
+			pick_indices = [0, 2, 3, 4]
+		else:
+			pick_indices = [0, 1, 2, 3, 4, 5]
+		for v_idx in pick_indices:
+			var pt := center.lerp(poly[v_idx], 0.64) + Vector2(rng.randf_range(-28.0, 28.0), rng.randf_range(-24.0, 24.0))
+			if not blueprint.is_point_inside_spawn_zones(pt):
+				pt = center.lerp(poly[v_idx], 0.50)
+			out.append(pt)
+		if total_items > 90:
+			out.append(center)
+		return out
+
+	out.append(center)
 	return out
 
 
@@ -446,10 +445,11 @@ static func _find_best_position(
 		if best_choke_pen < 500.0:
 			return best_choke
 
-	# 2. Lập danh sách ứng viên theo cụm đống đồ (Clutter Piles) & neo trên vật tầng dưới
+	# 2. Lập danh sách ứng viên phủ rộng khắp mặt sàn phòng (tầng 0 trải rộng toàn sàn, tầng trên xếp đống có kiểm soát)
 	var best_pos := blueprint.sample_point_in_zones(rng, item_size, rot_deg)
 	var best_penalty := 999999.0
-	var min_same_dist := maxf(item_size.x, item_size.y) * 0.78
+	var is_ground_layer := lower_layer_items.is_empty()
+	var min_same_dist := maxf(item_size.x, item_size.y) * (0.96 if is_ground_layer else 0.80)
 
 	# Chọn sẵn các vật tầng dưới còn thoáng (covered_ratio < 0.36) gần cụm hiện tại để tạo đống 3D tự nhiên
 	var stack_anchors: Array[PlacedItemData] = []
@@ -457,29 +457,29 @@ static func _find_best_position(
 		if float(covered_ratio.get(low.instance_id, 0.0)) < 0.36:
 			stack_anchors.append(low)
 
-	for attempt in range(32):
+	for attempt in range(22):
 		var cand := Vector2.ZERO
 		var valid := false
-		if not stack_anchors.is_empty() and attempt < 18:
+		if not stack_anchors.is_empty() and attempt < 11:
 			var low_pick: PlacedItemData = stack_anchors[rng.randi_range(0, stack_anchors.size() - 1)]
 			var low_def: ItemDef = items[low_pick.item_id]
 			var low_sz := low_def.get_occlusion_size() * low_pick.scale
-			var rad := (item_size.length() + low_sz.length()) * 0.26
+			var rad := (item_size.length() + low_sz.length()) * 0.27
 			var ang := rng.randf_range(0.0, TAU)
-			var dist := rng.randf_range(rad * 0.38, rad * 0.92)
+			var dist := rng.randf_range(rad * 0.38, rad * 0.94)
 			cand = low_pick.position + Vector2(cos(ang), sin(ang)) * dist
 			valid = blueprint.is_item_inside_spawn_zones(cand, item_size, rot_deg)
-		elif attempt < 26:
+		elif attempt < (11 if is_ground_layer else 17):
 			var ang2 := rng.randf_range(0.0, TAU)
-			var dist2 := rng.randf_range(0.0, 250.0)
-			cand = pile_center + Vector2(cos(ang2) * dist2, sin(ang2) * dist2 * 0.80)
+			var dist2 := rng.randf_range(0.0, 290.0)
+			cand = pile_center + Vector2(cos(ang2) * dist2, sin(ang2) * dist2 * 0.82)
 			valid = blueprint.is_item_inside_spawn_zones(cand, item_size, rot_deg)
 		if not valid:
 			cand = blueprint.sample_point_in_zones(rng, item_size, rot_deg)
 
 		var cand_poly := OcclusionGraph.compute_item_polygon_for_id(item_id, cand, base_size, scale_vec, rot_deg)
 		var cand_area := maxf(1.0, OcclusionGraph.compute_polygon_area(cand_poly))
-		var penalty := cand.distance_to(pile_center) * 0.03
+		var penalty := cand.distance_to(pile_center) * 0.006
 
 		# Phạt cực nặng nếu chồng lấn với vật cùng tầng vượt SAME_LAYER_MAX_OVERLAP (chấm dứt same-layer lock!)
 		for other: PlacedItemData in same_layer_items:

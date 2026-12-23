@@ -31,8 +31,8 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 1,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 0, # Study Desk
-					"category_count": 4,
-					"items_per_order_min": 3,
+					"category_count": 6,
+					"items_per_order_min": 4,
 					"items_per_order_max": 4,
 					"max_layers": 1,
 					"choke_nodes": 0,
@@ -46,7 +46,7 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 2,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 1, # Cozy Kitchen
-					"category_count": 6,
+					"category_count": 8,
 					"items_per_order_min": 4,
 					"items_per_order_max": 5,
 					"max_layers": 2,
@@ -61,8 +61,8 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 3,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 2, # Living Room
-					"category_count": 8,
-					"items_per_order_min": 4,
+					"category_count": 10,
+					"items_per_order_min": 5,
 					"items_per_order_max": 5,
 					"max_layers": 3,
 					"choke_nodes": 1,
@@ -76,9 +76,9 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 4,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 3, # Mini Cafe
-					"category_count": 9,
-					"items_per_order_min": 4,
-					"items_per_order_max": 5,
+					"category_count": 12,
+					"items_per_order_min": 5,
+					"items_per_order_max": 6,
 					"max_layers": 3,
 					"choke_nodes": 1,
 					"confusion_pairs": 1,
@@ -91,8 +91,8 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 5,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 4, # Bedroom Nook
-					"category_count": 10,
-					"items_per_order_min": 4,
+					"category_count": 14,
+					"items_per_order_min": 5,
 					"items_per_order_max": 6,
 					"max_layers": 3,
 					"choke_nodes": 2,
@@ -124,9 +124,9 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": tier,
 				"room_index": room_idx,
-				"category_count": 12 + ramp * 2 + int(round(progression_bonus * 4.0)),
-				"items_per_order_min": 4,
-				"items_per_order_max": 6,
+				"category_count": 16 + ramp * 2 + int(round(progression_bonus * 4.0)),
+				"items_per_order_min": 5,
+				"items_per_order_max": 7,
 				"max_layers": 3 + ramp,
 				"choke_nodes": 2 + ramp,
 				"confusion_pairs": 1 + ramp + int(round(progression_bonus * 2.0)),
@@ -139,9 +139,9 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": tier,
 				"room_index": room_idx,
-				"category_count": 18 + int(round(progression_bonus * 5.0)),
-				"items_per_order_min": 5,
-				"items_per_order_max": 7,
+				"category_count": 22 + int(round(progression_bonus * 6.0)),
+				"items_per_order_min": 6,
+				"items_per_order_max": 8,
 				"max_layers": 5,
 				"choke_nodes": 4,
 				"confusion_pairs": 3 + int(round(progression_bonus * 2.0)),
@@ -154,9 +154,9 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": tier,
 				"room_index": room_idx,
-				"category_count": 23 + int(round(progression_bonus * 6.0)),
-				"items_per_order_min": 5,
-				"items_per_order_max": 7,
+				"category_count": 28 + int(round(progression_bonus * 6.0)),
+				"items_per_order_min": 6,
+				"items_per_order_max": 8,
 				"max_layers": 6,
 				"choke_nodes": 5,
 				"confusion_pairs": 5 + int(round(progression_bonus * 2.0)),
@@ -169,9 +169,9 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": LevelData.DifficultyTier.RELIEF,
 				"room_index": room_idx,
-				"category_count": 9 + int(round(progression_bonus * 2.0)),
-				"items_per_order_min": 4,
-				"items_per_order_max": 5,
+				"category_count": 12 + int(round(progression_bonus * 3.0)),
+				"items_per_order_min": 5,
+				"items_per_order_max": 6,
 				"max_layers": 2,
 				"choke_nodes": 1,
 				"confusion_pairs": 0,
@@ -188,7 +188,7 @@ static func compute_difficulty_index(
 	categories: Dictionary
 ) -> float:
 	## DI = 0.25 * N_items + 0.25 * D_burial + 0.20 * S_similarity + 0.30 * P_tray_peak (thang 0..100)
-	var n_items_score := clampf(float(level_data.placed_items.size()) / 180.0, 0.0, 1.0) * 100.0
+	var n_items_score := clampf(float(level_data.placed_items.size()) / 240.0, 0.0, 1.0) * 100.0
 	var burial_score := clampf(graph.get_buried_ratio() / 0.75, 0.0, 1.0) * 100.0
 
 	# Tính mật độ cặp tương đồng hình dáng cùng xuất hiện trong màn

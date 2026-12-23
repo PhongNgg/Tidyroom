@@ -35,10 +35,10 @@ func _ready() -> void:
 	items_container.name = "ItemsContainer"
 	add_child(items_container)
 
-	# Lớp quét ánh sáng chiến thắng (Room Sheen Shader) phủ trọn room_bounds 1400x1520
+	# Lớp quét ánh sáng chiến thắng (Room Sheen Shader) phủ trọn không gian phòng rộng 2000x2140
 	_sheen_rect = ColorRect.new()
-	_sheen_rect.size = Vector2(1600.0, 1700.0)
-	_sheen_rect.position = Vector2(-800.0, -620.0)
+	_sheen_rect.size = Vector2(2300.0, 2450.0)
+	_sheen_rect.position = Vector2(-1150.0, -880.0)
 	_sheen_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sheen_rect.z_index = 3900
 	_sheen_rect.visible = false
@@ -72,10 +72,10 @@ func load_room(
 			_backdrop_rect.color = blueprint.wall_color
 		_bg_sprite = Sprite2D.new()
 		_bg_sprite.texture = blueprint.background_texture
-		_bg_sprite.position = Vector2(0.0, 45.0)
+		_bg_sprite.position = Vector2(0.0, 63.4)
 		var tex_sz := blueprint.background_texture.get_size()
 		var tex_w := maxf(1.0, tex_sz.x)
-		var bg_scale := 1420.0 / tex_w
+		var bg_scale := 2000.0 / tex_w
 		_bg_sprite.scale = Vector2(bg_scale, bg_scale)
 		_bg_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		var bg_shader := load("res://shaders/room_backdrop_sharp.gdshader") as Shader

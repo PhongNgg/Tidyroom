@@ -178,31 +178,31 @@ func _register_all_room_blueprints() -> void:
 		bp.floor_color = r[3]
 		bp.wall_color = r[4]
 		bp.accent_color = r[5]
-		bp.room_bounds = Rect2(Vector2(-700.0, -520.0), Vector2(1400.0, 1520.0))
+		bp.room_bounds = Rect2(Vector2(-1000.0, -740.0), Vector2(2000.0, 2140.0))
 
 		var room_tex_path := "res://assets/sprites/rooms/%s.webp" % String(bp.id)
 		if ResourceLoader.exists(room_tex_path):
 			bp.background_texture = ResourceLoader.load(room_tex_path) as Texture2D
 
-		# Hình lục giác mặt sàn sạch nội thất 45° oblique (né bàn/ghế/giá vẽ/quầy kính, khóa chặt 2 cạnh đáy)
+		# Hình lục giác mặt sàn rộng chuẩn Tidy Room! (scale 1.408x khớp bg_scale=2000px, né sạch nội thất tường/quầy)
 		var main_floor: PackedVector2Array
 		if bp.id == &"cinema_lobby":
 			main_floor = PackedVector2Array([
-				Vector2(-20.0, -100.0),
-				Vector2(305.0, 75.0),
-				Vector2(360.0, 235.0),
-				Vector2(-10.0, 490.0),
-				Vector2(-385.0, 235.0),
-				Vector2(-345.0, 55.0),
+				Vector2(-28.0, -141.0),
+				Vector2(430.0, 106.0),
+				Vector2(507.0, 331.0),
+				Vector2(-14.0, 690.0),
+				Vector2(-542.0, 331.0),
+				Vector2(-486.0, 77.0),
 			])
 		else:
 			main_floor = PackedVector2Array([
-				Vector2(0.0, -90.0),
-				Vector2(385.0, 105.0),
-				Vector2(395.0, 325.0),
-				Vector2(0.0, 600.0),
-				Vector2(-395.0, 325.0),
-				Vector2(-385.0, 105.0),
+				Vector2(0.0, -127.0),
+				Vector2(542.0, 148.0),
+				Vector2(556.0, 458.0),
+				Vector2(0.0, 845.0),
+				Vector2(-556.0, 458.0),
+				Vector2(-542.0, 148.0),
 			])
 		bp.spawn_zones = [main_floor]
 		bp.spawn_zone_weights = PackedFloat32Array([1.0])
