@@ -3,6 +3,7 @@ extends Control
 ## Lớp phủ hướng dẫn trực quan không chặn thao tác (Invisible FTUE Onboarding cho Lv 1 - Lv 5).
 ## Dùng banner gọn + bàn tay chỉ dẫn nhún nhẹ mà vẫn cho người chơi chạm trực tiếp vào vật phẩm.
 
+const BANNER_INSET := 280.0
 const TEX_MASCOT := preload("res://assets/icons/android/ic_launcher_192.png")
 
 var _banner_panel: PanelContainer
@@ -10,7 +11,6 @@ var _banner_label: Label
 var _hand_icon: TextureRect
 var _hand_base_pos: Vector2 = Vector2.ZERO
 var _hand_anim_t: float = 0.0
-var _auto_hide_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -25,8 +25,8 @@ func _build_ui() -> void:
 	_banner_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_banner_panel.offset_left = -465.0
 	_banner_panel.offset_right = 465.0
-	_banner_panel.offset_top = -280.0
-	_banner_panel.offset_bottom = -168.0
+	_banner_panel.offset_top = -BANNER_INSET
+	_banner_panel.offset_bottom = -128.0
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.11, 0.16, 0.28, 0.92)
 	sb.border_color = Color("#FFCA28")
@@ -56,8 +56,7 @@ func _build_ui() -> void:
 	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_banner_label.add_theme_font_size_override("font_size", 25)
-	_banner_label.add_theme_color_override("font_color", Color.WHITE)
+	UIThemeHelper.apply_game_label_style(_banner_label, 34, Color.WHITE, Color("#152239"), 6, false)
 	h.add_child(_banner_label)
 
 	_hand_icon = TextureRect.new()
@@ -79,16 +78,11 @@ func _process(delta: float) -> void:
 		_hand_icon.position = _hand_base_pos + Vector2(wave * 5.0, wave * 10.0)
 		var sc := 1.0 - maxf(0.0, -wave) * 0.10
 		_hand_icon.scale = Vector2(sc, sc)
-	if _auto_hide_timer > 0.0:
-		_auto_hide_timer -= delta
-		if _auto_hide_timer <= 0.0:
-			_banner_panel.visible = false
 
 
 func show_tip(message: String, duration_sec: float = 0.0) -> void:
 	_banner_label.text = message
-	_banner_panel.visible = true
-	_auto_hide_timer = duration_sec
+	UIMotion.toast(_banner_panel, duration_sec)
 
 
 func point_hand_at(screen_pos: Vector2) -> void:
@@ -111,4 +105,4 @@ func hide_hand() -> void:
 func hide_all() -> void:
 	_banner_panel.visible = false
 	_hand_icon.visible = false
-	_auto_hide_timer = 0.0
+	UIMotion.stop(_banner_panel)

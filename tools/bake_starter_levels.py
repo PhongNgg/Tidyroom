@@ -6,6 +6,7 @@ tuân thủ chính xác thuật toán Reverse-Playliner + Sutherland-Hodgman Pol
 + LevelSolver (5 ô Tray cơ bản, 2 giỏ mở, không cần booster).
 """
 
+import json
 import math
 import os
 import random
@@ -161,103 +162,20 @@ ROOMS = [
     ("retro_garage", "Retro Workshop", ["wrench", "screwdriver", "spray_can", "scissors", "paint_jar", "speaker", "backpack", "bottled_drink", "pizza_box", "laptop"]),
 ]
 
-MAIN_FLOOR_POLY = [
-    (0.0, -127.0),
-    (542.0, 148.0),
-    (556.0, 458.0),
-    (0.0, 845.0),
-    (-556.0, 458.0),
-    (-542.0, 148.0),
-]
+# The game and baker use the same ordered surface polygons and weights.
+def _load_surfaces():
+    path = os.path.join(os.path.dirname(OUT_DIR), "..", "core", "room_surfaces.gd")
+    with open(path, encoding="utf-8") as src:
+        rooms = json.loads(src.read().split("const ZONES :=", 1)[1])
+    return {
+        room: ([list(zip(row[1::2], row[2::2])) for row in surfaces.values()],
+               [row[0] / 100.0 for row in surfaces.values()])
+        for room, surfaces in rooms.items()
+    }
 
-CINEMA_FLOOR_POLY = [
-    (-28.0, -141.0),
-    (430.0, 106.0),
-    (507.0, 331.0),
-    (-14.0, 690.0),
-    (-542.0, 331.0),
-    (-486.0, 77.0),
-]
 
-# Đồng bộ 1-1 với spawn_zones & spawn_zone_weights trong core/content_catalog.gd
-ROOM_ZONES: Dict[str, Tuple[List[List[Tuple[float, float]]], List[float]]] = {
-    "study_desk": (
-        [MAIN_FLOOR_POLY, [(-220.0, -165.0), (-110.0, -95.0), (-430.0, 90.0), (-540.0, 20.0)]],
-        [0.74, 0.26],
-    ),
-    "cozy_kitchen": (
-        [
-            MAIN_FLOOR_POLY,
-            [(-630.0, -10.0), (-30.0, -355.0), (65.0, -300.0), (-535.0, 50.0)],
-            [(65.0, -300.0), (560.0, -10.0), (465.0, 50.0), (-35.0, -240.0)],
-            [(555.0, -10.0), (635.0, 40.0), (490.0, 135.0), (410.0, 85.0)],
-        ],
-        [0.66, 0.14, 0.14, 0.06],
-    ),
-    "living_room": (
-        [
-            MAIN_FLOOR_POLY,
-            [(-570.0, 35.0), (-270.0, -140.0), (-200.0, -100.0), (-500.0, 75.0)],
-            [(195.0, -95.0), (515.0, 90.0), (440.0, 135.0), (120.0, -50.0)],
-        ],
-        [0.68, 0.18, 0.14],
-    ),
-    "mini_cafe": (
-        [
-            MAIN_FLOOR_POLY,
-            [(0.0, -250.0), (450.0, 10.0), (340.0, 75.0), (-110.0, -185.0)],
-            [(475.0, -60.0), (625.0, 25.0), (565.0, 60.0), (415.0, -25.0)],
-        ],
-        [0.68, 0.22, 0.10],
-    ),
-    "bedroom_nook": (
-        [
-            MAIN_FLOOR_POLY,
-            [(30.0, -165.0), (170.0, -85.0), (-230.0, 145.0), (-370.0, 65.0)],
-            [(320.0, -60.0), (430.0, 5.0), (330.0, 65.0), (220.0, 0.0)],
-        ],
-        [0.66, 0.26, 0.08],
-    ),
-    "art_studio": (
-        [
-            MAIN_FLOOR_POLY,
-            [(-110.0, -230.0), (130.0, -95.0), (-120.0, 45.0), (-360.0, -85.0)],
-            [(555.0, -470.0), (805.0, -325.0), (730.0, -275.0), (475.0, -420.0)],
-        ],
-        [0.74, 0.18, 0.08],
-    ),
-    "cinema_lobby": (
-        [
-            CINEMA_FLOOR_POLY,
-            [(185.0, -350.0), (685.0, -95.0), (610.0, -25.0), (115.0, -285.0)],
-            [(-85.0, -420.0), (-85.0, -335.0), (-760.0, 45.0), (-795.0, -25.0)],
-            [(705.0, -45.0), (860.0, 45.0), (790.0, 140.0), (600.0, 35.0)],
-        ],
-        [0.62, 0.18, 0.12, 0.08],
-    ),
-    "bathroom_vanity": (
-        [
-            MAIN_FLOOR_POLY,
-            [(-360.0, -220.0), (-245.0, -150.0), (-610.0, 60.0), (-725.0, -10.0)],
-            [(140.0, -155.0), (540.0, 75.0), (415.0, 180.0), (25.0, -55.0)],
-        ],
-        [0.66, 0.16, 0.18],
-    ),
-    "kids_playroom": (
-        [
-            MAIN_FLOOR_POLY,
-            [(-430.0, -170.0), (-360.0, -125.0), (-765.0, 110.0), (-835.0, 65.0)],
-            [(430.0, -165.0), (835.0, 70.0), (765.0, 115.0), (360.0, -120.0)],
-            [(0.0, -240.0), (175.0, -130.0), (0.0, -25.0), (-175.0, -130.0)],
-        ],
-        [0.64, 0.12, 0.12, 0.12],
-    ),
-    "retro_garage": (
-        [MAIN_FLOOR_POLY, [(125.0, -215.0), (775.0, 145.0), (690.0, 195.0), (40.0, -165.0)]],
-        [0.72, 0.28],
-    ),
-}
-
+ROOM_ZONES = _load_surfaces()
+MAIN_FLOOR_POLY = ROOM_ZONES["study_desk"][0][0]
 ACTIVE_ZONES: List[List[Tuple[float, float]]] = [MAIN_FLOOR_POLY]
 ACTIVE_ZONE_WEIGHTS: List[float] = [1.0]
 ACTIVE_FLOOR_POLY = MAIN_FLOOR_POLY
@@ -296,7 +214,7 @@ def point_in_poly(x: float, y: float, poly: List[Tuple[float, float]]) -> bool:
 
 
 def is_in_spawn_zones(x: float, y: float) -> bool:
-    return point_in_poly(x, y, ACTIVE_FLOOR_POLY)
+    return any(point_in_poly(x, y, poly) for poly in ACTIVE_ZONES)
 
 
 def is_item_in_zone(zone_idx: int, cx: float, cy: float, w: float, h: float, rot_deg: float, margin_ratio: float = -1.0) -> bool:
@@ -307,7 +225,7 @@ def is_item_in_zone(zone_idx: int, cx: float, cy: float, w: float, h: float, rot
         return False
     if w <= 0.0 or h <= 0.0:
         return True
-    m = margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.22)
+    m = margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.10)
     hw, hh = w * m, h * m
     rad = math.radians(rot_deg)
     ca, sa = math.cos(rad), math.sin(rad)
@@ -321,7 +239,7 @@ def is_item_in_zone(zone_idx: int, cx: float, cy: float, w: float, h: float, rot
 
 def is_item_in_spawn_zones(cx: float, cy: float, w: float, h: float, rot_deg: float, margin_ratio: float = 0.42) -> bool:
     for zi in range(len(ACTIVE_ZONES)):
-        m = margin_ratio if zi == 0 else min(margin_ratio, 0.22)
+        m = margin_ratio if zi == 0 else min(margin_ratio, 0.10)
         if is_item_in_zone(zi, cx, cy, w, h, rot_deg, m):
             return True
     return False
@@ -333,11 +251,15 @@ def sample_in_zone(zone_idx: int, rng: random.Random, w: float = 0.0, h: float =
     max_x = max(p[0] for p in poly)
     min_y = min(p[1] for p in poly)
     max_y = max(p[1] for p in poly)
-    m = margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.22)
+    m = margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.10)
     check_fp = (w > 0.0 and h > 0.0)
     for _ in range(44):
-        cx = rng.uniform(min_x, max_x)
-        cy = rng.uniform(min_y, max_y)
+        if zone_idx > 0 and len(poly) == 4:
+            u, v = rng.uniform(0.06, 0.94), rng.uniform(0.06, 0.94)
+            cx, cy = ((1-v)*((1-u)*a+u*b) + v*((1-u)*d+u*c) for a,b,c,d in zip(*poly))
+        else:
+            cx = rng.uniform(min_x, max_x)
+            cy = rng.uniform(min_y, max_y)
         if check_fp:
             if is_item_in_zone(zone_idx, cx, cy, w, h, rot_deg, m):
                 return (cx, cy)
@@ -457,14 +379,34 @@ class Placed:
     h: float
 
 
+def _room_order(block: int) -> list:
+    # Mirror DifficultyCalculator._room_order without using the layout RNG.
+    order = list(range(10))
+    start = 5 if block == 0 else 0
+    state = 20261222 + block % 1000000000
+    for i in range(9, start, -1):
+        state = (state * 48271) % 2147483647
+        j = start + state % (i - start + 1)
+        order[i], order[j] = order[j], order[i]
+    return order
+
+
+def _room_index(lv: int) -> int:
+    block, slot = divmod(lv - 1, 10)
+    order = _room_order(block)
+    if slot >= 8 and order[9] == _room_order(block + 1)[0]:
+        slot = 17 - slot
+    return order[slot]
+
+
 def get_profile(lv: int) -> dict:
     if lv <= 5:
         profiles = {
             1: dict(level_number=1, tier=TIER_ONBOARDING, room_index=0, category_count=8, min_cnt=4, max_cnt=5, max_layers=1, choke_nodes=0, confusion_pairs=0, max_peak=1, tut="tap_basic"),
             2: dict(level_number=2, tier=TIER_ONBOARDING, room_index=1, category_count=12, min_cnt=5, max_cnt=5, max_layers=2, choke_nodes=1, confusion_pairs=0, max_peak=2, tut="occlusion_zoom"),
-            3: dict(level_number=3, tier=TIER_ONBOARDING, room_index=2, category_count=18, min_cnt=5, max_cnt=6, max_layers=3, choke_nodes=1, confusion_pairs=1, max_peak=3, tut="tray_autotransfer"),
-            4: dict(level_number=4, tier=TIER_ONBOARDING, room_index=3, category_count=20, min_cnt=5, max_cnt=7, max_layers=3, choke_nodes=1, confusion_pairs=1, max_peak=3, tut="boosters_intro"),
-            5: dict(level_number=5, tier=TIER_ONBOARDING, room_index=4, category_count=22, min_cnt=6, max_cnt=7, max_layers=3, choke_nodes=2, confusion_pairs=2, max_peak=3, tut="graduation"),
+            3: dict(level_number=3, tier=TIER_ONBOARDING, room_index=2, category_count=22, min_cnt=6, max_cnt=6, max_layers=3, choke_nodes=1, confusion_pairs=1, max_peak=3, tut="tray_autotransfer"),
+            4: dict(level_number=4, tier=TIER_ONBOARDING, room_index=3, category_count=24, min_cnt=6, max_cnt=7, max_layers=3, choke_nodes=1, confusion_pairs=1, max_peak=3, tut="boosters_intro"),
+            5: dict(level_number=5, tier=TIER_ONBOARDING, room_index=4, category_count=25, min_cnt=6, max_cnt=7, max_layers=3, choke_nodes=2, confusion_pairs=2, max_peak=3, tut="graduation"),
         }
         return profiles[lv]
     offset = lv - 6
@@ -472,21 +414,17 @@ def get_profile(lv: int) -> dict:
     pos = offset % 10
     tier = SAWTOOTH_CYCLE[pos]
     prog = min(1.0, math.log(cycle + 1) / math.log(12.0))
-    room_idx = (lv - 1) % 10
-    if lv == 6:
-        room_idx = 5
-    elif lv == 7:
-        room_idx = 6
+    room_idx = _room_index(lv)
 
     if tier == TIER_NORMAL:
         ramp = 1 if pos in (2, 6) else 0
-        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=22 + ramp * 2 + round(prog * 4), min_cnt=6, max_cnt=7, max_layers=3 + ramp, choke_nodes=2 + ramp, confusion_pairs=1 + ramp + round(prog * 2), max_peak=4, tut="")
+        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=25 + ramp * 2 + round(prog * 4), min_cnt=6, max_cnt=7, max_layers=3 + ramp, choke_nodes=2 + ramp, confusion_pairs=1 + ramp + round(prog * 2), max_peak=4, tut="")
     elif tier == TIER_HARD:
-        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=28 + round(prog * 5), min_cnt=6, max_cnt=8, max_layers=5, choke_nodes=4, confusion_pairs=3 + round(prog * 2), max_peak=4, tut="")
+        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=30 + round(prog * 5), min_cnt=6, max_cnt=8, max_layers=5, choke_nodes=4, confusion_pairs=3 + round(prog * 2), max_peak=4, tut="")
     elif tier == TIER_SUPER_HARD:
-        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=32 + round(prog * 6), min_cnt=7, max_cnt=8, max_layers=6, choke_nodes=5, confusion_pairs=5 + round(prog * 2), max_peak=4, tut="")
+        return dict(level_number=lv, tier=tier, room_index=room_idx, category_count=34 + round(prog * 6), min_cnt=7, max_cnt=8, max_layers=6, choke_nodes=5, confusion_pairs=5 + round(prog * 2), max_peak=4, tut="")
     else:
-        return dict(level_number=lv, tier=TIER_RELIEF, room_index=room_idx, category_count=18 + round(prog * 3), min_cnt=5, max_cnt=6, max_layers=2, choke_nodes=1, confusion_pairs=0, max_peak=2, tut="")
+        return dict(level_number=lv, tier=TIER_RELIEF, room_index=room_idx, category_count=22 + round(prog * 3), min_cnt=6, max_cnt=6, max_layers=2, choke_nodes=1, confusion_pairs=0, max_peak=2, tut="")
 
 
 def build_occlusion(placed: List[Placed]):
@@ -523,7 +461,8 @@ def build_occlusion(placed: List[Placed]):
 
 def solve_level(orders: List[Order], placed: List[Placed], base_tray: int = 5):
     blocked_by, blocking = build_occlusion(placed)
-    active = {p.instance_id: True for p in placed}
+    # Match OcclusionGraph insertion order for equal solver scores.
+    active = dict.fromkeys(blocked_by, True)
     by_id = {p.instance_id: p for p in placed}
 
     queue_idx = 0
@@ -659,7 +598,7 @@ def solve_level(orders: List[Order], placed: List[Placed], base_tray: int = 5):
             sc = 0.0
             for ch in blocking[iid]:
                 if active[ch] and by_id[ch].category_id in oc:
-                    sc += 120.0 if len(blocked_by[ch]) == 1 else 45.0
+                    sc += 10.0 + (120.0 if len(blocked_by[ch]) == 1 else 45.0)
             if iid in dist:
                 sc += max(10.0, 80.0 - dist[iid] * 18.0)
             rk = upcoming_rank(by_id[iid].category_id)
@@ -754,7 +693,7 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
         remaining_budget_by_cat[o.category_id] = max(0, cap - o.required_count)
 
     total_planned = sum(o.required_count for o in orders)
-    density_scale = 0.72 if total_planned > 250 else (0.78 if total_planned > 210 else (0.84 if total_planned > 170 else (0.90 if total_planned > 130 else (0.95 if total_planned > 90 else 1.0))))
+    density_scale = 1.0 if prof["level_number"] <= 2 else min(1.30, 1.23 * math.sqrt(160.0 / total_planned))
 
     item_usage_counts: Dict[str, int] = {}
     for o in orders:
@@ -833,19 +772,17 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     item_zone_map: Dict[int, int] = {}
     item_pile_map: Dict[int, int] = {}
 
-    for it in raw_items:
+    # Weighted fair distribution keeps narrow shelves populated even on short levels.
+    assignment = raw_items.copy()
+    rng.shuffle(assignment)
+    for it in assignment:
         is_large = CAT_MAP[it.category_id][4]
-        chosen_z = 0
-        if zone_count > 1:
-            roll = rng.random()
-            accum = 0.0
-            for zi in range(zone_count):
-                accum += ACTIVE_ZONE_WEIGHTS[zi] if zi < len(ACTIVE_ZONE_WEIGHTS) else (1.0 / zone_count)
-                if roll <= accum:
-                    chosen_z = zi
-                    break
-            if chosen_z > 0 and is_large and zone_areas[chosen_z] < 55000.0:
-                chosen_z = 0
+        chosen_z = min(
+            (zi for zi in range(zone_count) if zi == 0 or not is_large or zone_areas[zi] >= 55000.0),
+            key=lambda zi: (zone_counts[zi] + 0.5) / ACTIVE_ZONE_WEIGHTS[zi],
+        )
+        if chosen_z > 0 and zone_areas[chosen_z] < 55000.0 and prof["level_number"] >= 3:
+            it.scale = round(it.scale * 0.90, 3)
         item_zone_map[it.instance_id] = chosen_z
         z_piles = pile_centers_by_zone[chosen_z]
         item_pile_map[it.instance_id] = zone_counts[chosen_z] % max(1, len(z_piles))
@@ -866,7 +803,8 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
         if p.layer_index > 0 and buried_targets.get(p.target_wave_index):
             tlist = buried_targets[p.target_wave_index]
             for t_idx, cand_t in enumerate(tlist):
-                if cand_t.layer_index < p.layer_index and cand_t.instance_id in placed_polys:
+                if (cand_t.layer_index < p.layer_index and cand_t.instance_id in placed_polys
+                        and item_zone_map[cand_t.instance_id] == item_zone_map[p.instance_id]):
                     anchor = tlist.pop(t_idx)
                     break
         target_zone = item_zone_map[p.instance_id]
@@ -904,6 +842,11 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     max_z = max(p.z_order for p in raw_items)
     max_allowed_peak = min(4, prof["max_peak"])
     for _repair in range(48):
+        if _repair in (4, 8):
+            group_size = 5 if _repair == 4 else 2
+            ordered = sorted(raw_items, key=lambda p: (-(p.target_wave_index // group_size), p.z_order))
+            for max_z, p in enumerate(ordered, 1):
+                p.z_order = max_z
         solvable, peak_tray, culprits, peak_culprits = solve_level(orders, raw_items, 5)
         if solvable and peak_tray <= max_allowed_peak:
             bb, _ = build_occlusion(raw_items)
@@ -945,7 +888,7 @@ def generate_level(lv: int):
     prof = get_profile(lv)
     base_seed = ((MASTER_SEED * 1664525 + lv * 1013904223 + 374761393) & 0x7FFFFFFF)
     room_id, room_title, pref_cats = ROOMS[prof["room_index"] % len(ROOMS)]
-    z_polys, z_weights = ROOM_ZONES.get(room_id, ([MAIN_FLOOR_POLY], [1.0]))
+    z_polys, z_weights = ROOM_ZONES[room_id]
     ACTIVE_ZONES = z_polys
     ACTIVE_ZONE_WEIGHTS = z_weights
     ACTIVE_FLOOR_POLY = z_polys[0]
@@ -984,16 +927,17 @@ def _build_pile_centers_for_zone(zone_idx: int, total_items: int, rng: random.Ra
     cx, cy = (min_x + max_x) * 0.5, (min_y + max_y) * 0.5
     out = []
     if zone_idx == 0 and len(poly) >= 6:
-        pick_indices = [0, 1, 2, 3, 4, 5] if total_items > 75 else ([0, 2, 3, 4] if total_items > 32 else [4, 1, 3])
-        for v_idx in pick_indices:
+        count = 9 if total_items > 75 else 5
+        for i in range(count):
+            v_idx = i * len(poly) // count
             vx, vy = poly[v_idx]
-            px = cx + (vx - cx) * 0.68 + rng.uniform(-28.0, 28.0)
-            py = cy + (vy - cy) * 0.68 + rng.uniform(-24.0, 24.0)
+            px = cx + (vx - cx) * 0.78 + rng.uniform(-28.0, 28.0)
+            py = cy + (vy - cy) * 0.78 + rng.uniform(-24.0, 24.0)
             if not point_in_poly(px, py, poly):
                 px = cx + (vx - cx) * 0.52
                 py = cy + (vy - cy) * 0.52
             out.append((px, py))
-        if total_items > 85:
+        if point_in_poly(cx, cy, poly):
             out.append((cx, cy))
         return out
     if len(poly) == 4:
@@ -1033,7 +977,7 @@ def _place_item(
     pw, ph = p.w * p.scale, p.h * p.scale
     if anchor is not None:
         anchor_zone = item_zone_map.get(anchor.instance_id, 0)
-        anchor_margin = 0.42 if anchor_zone == 0 else 0.22
+        anchor_margin = 0.42 if anchor_zone == 0 else 0.10
         tpoly = placed_polys[anchor.instance_id]
         tarea = max(1.0, placed_areas[anchor.instance_id])
         rad = (math.hypot(pw, ph) + math.hypot(anchor.w * anchor.scale, anchor.h * anchor.scale)) * 0.24
@@ -1048,7 +992,7 @@ def _place_item(
                 continue
             cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
             ratio = overlap_area(tpoly, cpoly) / tarea
-            if ratio < 0.22 or ratio > 0.50:
+            if ratio < 0.22 or ratio > 0.50 or ratio + covered_ratio.get(anchor.instance_id, 0.0) > MAX_TOTAL_COVER_RATIO:
                 continue
             carea = max(1.0, poly_area(cpoly))
             caabb = poly_aabb(cpoly)
@@ -1060,20 +1004,27 @@ def _place_item(
                 r_s = max(ov_s / carea, ov_s / placed_areas[o.instance_id])
                 if r_s > SAME_LAYER_MAX_OVERLAP:
                     pen += (r_s - SAME_LAYER_MAX_OVERLAP) * 1200.0
+            for lw in all_low:
+                if lw is anchor or not aabb_intersects(caabb, placed_aabbs[lw.instance_id]):
+                    continue
+                added = overlap_area(placed_polys[lw.instance_id], cpoly) / placed_areas[lw.instance_id]
+                if added > 0.01 and covered_ratio[lw.instance_id] + added > MAX_TOTAL_COVER_RATIO:
+                    pen += 180.0
+                    break
             if pen < best_choke_pen:
                 best_choke_pen = pen
                 best_choke = (cx, cy)
                 if pen < 12.0:
                     return best_choke
-        if best_choke_pen < 500.0:
+        if best_choke_pen < 100.0:
             return best_choke
 
-    zone_margin = 0.42 if target_zone == 0 else 0.22
+    zone_margin = 0.42 if target_zone == 0 else 0.10
     best_pos = sample_in_zone(target_zone, rng, pw, ph, p.rotation_deg, zone_margin)
     best_pen = 1e9
     is_ground_layer = (len(low_l) == 0)
     min_dist = max(pw, ph) * (0.94 if is_ground_layer else 0.78)
-    pile_rad = 290.0 if target_zone == 0 else 110.0
+    pile_rad = 205.0 if target_zone == 0 else 95.0
     stack_anchors = [lw for lw in low_l if item_zone_map.get(lw.instance_id, 0) == target_zone and covered_ratio.get(lw.instance_id, 0.0) < 0.36]
 
     for attempt in range(18):
@@ -1099,10 +1050,12 @@ def _place_item(
         cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
         carea = max(1.0, poly_area(cpoly))
         caabb = poly_aabb(cpoly)
-        pen = math.hypot(cx - pile_center[0], cy - pile_center[1]) * 0.006
+        pen = math.hypot(cx - pile_center[0], cy - pile_center[1]) * 0.055
 
         for o in same_l:
             d = math.hypot(cx - o.x, cy - o.y)
+            if o.category_id == p.category_id:
+                pen += max(0.0, 220.0 - d) * 0.22
             if d < min_dist:
                 pen += (min_dist - d) * 2.5
             if aabb_intersects(caabb, placed_aabbs[o.instance_id]):

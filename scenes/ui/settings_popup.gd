@@ -84,27 +84,25 @@ func _build_ui() -> void:
 	btn_row.add_theme_constant_override("separation", 26)
 	v.add_child(btn_row)
 
-	var resume_btn := Button.new()
+	var resume_btn := UIMotion.TouchButton.new()
 	resume_btn.text = "Resume"
 	resume_btn.custom_minimum_size = Vector2(390.0, 140.0)
 	resume_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemeHelper.style_rect_button(resume_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 42, Color("#155A20"), 8, 18, 4, true)
+	UIThemeHelper.style_rect_button(resume_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 48, Color("#155A20"), 8, 18, 4, true)
 	resume_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
-		visible = false
-		resume_pressed.emit()
+		UIMotion.dismiss(self, _card_root, resume_pressed.emit)
 	)
 	btn_row.add_child(resume_btn)
 
-	_restart_btn = Button.new()
+	_restart_btn = UIMotion.TouchButton.new()
 	_restart_btn.text = "Restart"
 	_restart_btn.custom_minimum_size = Vector2(390.0, 140.0)
 	_restart_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemeHelper.style_rect_button(_restart_btn, UIThemeHelper.TEX_BTN_RED_RECT, 42, Color("#7F1414"), 8, 18, 4, true)
+	UIThemeHelper.style_rect_button(_restart_btn, UIThemeHelper.TEX_BTN_RED_RECT, 48, Color("#7F1414"), 8, 18, 4, true)
 	_restart_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
-		visible = false
-		restart_pressed.emit()
+		UIMotion.dismiss(self, _card_root, restart_pressed.emit)
 	)
 	btn_row.add_child(_restart_btn)
 
@@ -134,8 +132,7 @@ func _build_ui() -> void:
 	close_x.offset_bottom = 100.0
 	close_x.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
-		visible = false
-		resume_pressed.emit()
+		UIMotion.dismiss(self, _card_root, resume_pressed.emit)
 	)
 	_card_root.add_child(close_x)
 
@@ -146,14 +143,11 @@ func open_popup(_in_gameplay: bool = true, _has_made_move: bool = false) -> void
 	_set_toggle_state(_haptic_toggle, bool(GameState.get_setting("haptics_enabled", true)))
 	_set_toggle_state(_hints_toggle, bool(GameState.get_setting("hints_enabled", true)))
 	visible = true
-	_card_root.pivot_offset = _card_root.size * 0.5
-	_card_root.scale = Vector2(0.84, 0.84)
-	var tw := create_tween()
-	tw.tween_property(_card_root, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	UIMotion.enter(_card_root)
 
 
 func _make_icon_toggle(icon_tex: Texture2D, setting_key: String) -> Button:
-	var b := Button.new()
+	var b := UIMotion.TouchButton.new()
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(180.0, 180.0)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

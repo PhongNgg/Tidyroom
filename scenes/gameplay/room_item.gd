@@ -13,8 +13,11 @@ var burial_depth: int = 0
 var is_blocking_lower: bool = false
 var is_collected: bool = false
 
-var _sprite: Sprite2D = null
-var _shadow_sprite: Sprite2D = null
+const SoftDrape := preload("res://scenes/gameplay/soft_drape.gd")
+
+var _sprite: Node2D
+var _shadow_sprite: Node2D
+var _drape: SoftDrape
 var _highlight_mat: ShaderMaterial = null
 var _blocked_cross: Label = null
 var _hint_active: bool = false
@@ -43,19 +46,20 @@ func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
 	z_index = clampi(draw_rank, 0, 3400)
 
 	if item_def != null and item_def.texture != null:
-		var sp_scale := item_def.get_sprite_scale()
-
-		# Bóng đổ mềm 2.5D dưới mỗi vật phẩm giúp nổi khối rõ rệt khi chồng lớp!
-		_shadow_sprite = Sprite2D.new()
-		_shadow_sprite.texture = item_def.texture
-		_shadow_sprite.scale = sp_scale
-		_shadow_sprite.position = Vector2(5.0, 8.0)
+		if SoftDrape.FLEX.has(item_def.category_id):
+			_drape = SoftDrape.new()
+			_drape.setup(item_def, rotation)
+			_sprite = _drape
+			_shadow_sprite = _drape.shadow
+		else:
+			var body := Sprite2D.new()
+			body.texture = item_def.texture
+			body.scale = item_def.get_sprite_scale()
+			_sprite = body
+			_shadow_sprite = body.duplicate() as Sprite2D
+		_shadow_sprite.position = Vector2(5.0, 8.0).rotated(-rotation)
 		_shadow_sprite.modulate = Color(0.05, 0.03, 0.08, 0.28)
 		add_child(_shadow_sprite)
-
-		_sprite = Sprite2D.new()
-		_sprite.texture = item_def.texture
-		_sprite.scale = sp_scale
 		if HIGHLIGHT_SHADER != null:
 			_highlight_mat = ShaderMaterial.new()
 			_highlight_mat.shader = HIGHLIGHT_SHADER
@@ -105,6 +109,30 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func sync_graph(graph: OcclusionGraph, animate: bool, room: RoomBlueprint) -> void:
+	var id := placed_data.instance_id
+	if not graph.is_active(id):
+		return
+	if _drape != null:
+		_drape.update_supports(graph, placed_data, animate, room)
+	var depth := graph.get_burial_depth(id)
+	var blocking := graph.is_blocking_any(id)
+	if animate and depth == burial_depth and blocking == is_blocking_lower:
+		return
+	set_occlusion_state(depth, blocking, animate)
+
+
+func move_drape_to_icon(icon: TextureRect) -> void:
+	if _drape == null:
+		return
+	icon.texture = null
+	_drape.reparent(icon, false)
+	_drape.position = icon.size * 0.5
+	_drape.scale = icon.size / item_def.get_effective_size()
+	_drape.material = null
+	_drape.lift()
+
+
 func set_occluded(occluded: bool, animate: bool = false) -> void:
 	set_occlusion_state(1 if occluded else 0, is_blocking_lower, animate)
 
@@ -137,6 +165,7 @@ func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false
 	elif is_blocking_lower:
 		shadow_pos = Vector2(8.0, 12.0)
 		shadow_alpha = 0.44
+	shadow_pos = shadow_pos.rotated(-rotation)
 	var shadow_col := Color(0.05, 0.03, 0.09, shadow_alpha)
 
 	var target_mod := Color.WHITE if _highlight_mat != null else (Color(target_dim * 0.95, target_dim * 0.96, target_dim, 1.0) if is_occluded else Color.WHITE)
@@ -159,10 +188,12 @@ func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false
 		else:
 			_occ_tween.tween_property(self, "modulate", target_mod, 0.20)
 		if _shadow_sprite != null:
-			_occ_tween.tween_property(_shadow_sprite, "position", shadow_pos, 0.20)
+			_occ_tween.tween_method(_set_shadow_offset, _shadow_sprite.position, shadow_pos, 0.20)
 			_occ_tween.tween_property(_shadow_sprite, "modulate", shadow_col, 0.20)
 		# Hiệu ứng Pop-Lift khi vật vừa được mở khóa!
 		if was_occluded and not is_occluded and not is_collected:
+			if _drape != null:
+				_drape.bounce()
 			var pop_tw := create_tween()
 			pop_tw.tween_property(self, "scale", _base_scale * 1.07, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			pop_tw.tween_property(self, "scale", _base_scale, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -170,8 +201,15 @@ func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false
 		_apply_depth_shader(target_dim, target_desat)
 		modulate = target_mod
 		if _shadow_sprite != null:
-			_shadow_sprite.position = shadow_pos
+			_set_shadow_offset(shadow_pos)
 			_shadow_sprite.modulate = shadow_col
+
+
+func _set_shadow_offset(offset: Vector2) -> void:
+	if _drape != null and not is_collected:
+		_drape.set_projection(offset)
+	else:
+		_shadow_sprite.position = offset
 
 
 func _apply_depth_shader(dim: float, desat: float) -> void:
@@ -186,6 +224,10 @@ func contains_world_point(world_pos: Vector2) -> bool:
 	if is_collected or item_def == null:
 		return false
 	var local_pos := to_local(world_pos)
+	if _drape != null:
+		if _drape.hits_cord(local_pos):
+			return true
+		local_pos = _drape.to_rest(local_pos)
 	var half := item_def.get_half_extents()
 	if absf(local_pos.x) > half.x or absf(local_pos.y) > half.y:
 		return false
@@ -224,6 +266,8 @@ func play_blocked_feedback() -> void:
 
 func play_blocker_flash() -> void:
 	## Nháy viền vàng nổi bật + nảy nhẹ các vật đang đè lên trên để người chơi biết ngay phải nhấc vật nào trước.
+	if _drape != null:
+		_drape.bounce()
 	_flash_amount = 1.0
 	set_process(true)
 	var tw := create_tween()
@@ -252,6 +296,8 @@ func play_fly_to_world_target(target_world_pos: Vector2, on_arrived: Callable) -
 	_apply_depth_shader(1.0, 0.0)
 	if _shadow_sprite != null:
 		_shadow_sprite.visible = false
+	if _drape != null:
+		_drape.lift()
 	z_index = 3500
 	modulate = Color.WHITE
 

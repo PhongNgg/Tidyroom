@@ -2,7 +2,7 @@ class_name UIThemeHelper
 extends RefCounted
 ## Bộ helper quản lý toàn bộ asset UI chuẩn 100% Circle Games - Tidy Room:
 ## - Nút chữ nhật bo tròn viền trắng (Green / Blue / Yellow), nút tròn Settings, nút X đỏ.
-## - Khung popup kem 9-slice, khung Avatar xanh dương / vàng, công tắc gạt xanh / xám, ribbon & huy chương.
+## - Khung popup kem 9-slice, khung Avatar xanh dương / vàng, công tắc gạt xanh / xám & huy chương.
 
 const FONT_DISPLAY := preload("res://assets/fonts/LilitaOne-Regular.ttf")
 const FONT_BODY := preload("res://assets/fonts/Fredoka.ttf")
@@ -44,7 +44,7 @@ const TEX_ICON_PAUSE_HINT := preload("res://assets/sprites/ui/icon_pause_hint_wh
 
 # Kích thước chuẩn đồng nhất cỡ lớn tối ưu cho chạm cảm ứng Mobile trong toàn bộ Popup
 const POPUP_BTN_SIZE := Vector2(620.0, 138.0)
-const POPUP_BTN_FONT_SIZE := 40
+const POPUP_BTN_FONT_SIZE := 46
 
 # Nút bổ trợ (giữ tương thích ngược)
 const TEX_BTN_GREEN := preload("res://assets/sprites/ui/btn_green_pill.webp")
@@ -59,11 +59,6 @@ const TEX_BTN_SQ_ACTIVE := preload("res://assets/sprites/ui/btn_square_cyan_acti
 # Công tắc Settings chuẩn casual
 const TEX_TOGGLE_ON := preload("res://assets/sprites/ui/toggle_on_green.webp")
 const TEX_TOGGLE_OFF := preload("res://assets/sprites/ui/toggle_off_gray.webp")
-
-# Ribbon banners
-const TEX_RIBBON_GOLD := preload("res://assets/sprites/ui/banner_ribbon_gold.webp")
-const TEX_RIBBON_BLUE := preload("res://assets/sprites/ui/banner_ribbon_blue.webp")
-const TEX_RIBBON_RED := preload("res://assets/sprites/ui/banner_ribbon_red.webp")
 
 # Icon chuẩn 100% Tidy Room
 const TEX_ICON_SHOP_CART := preload("res://assets/sprites/ui/icon_shop_cart_tidy.webp")
@@ -191,11 +186,11 @@ static func make_popup_button(
 	font_size: int = POPUP_BTN_FONT_SIZE
 ) -> Button:
 	## Tạo nút popup chuẩn đồng kích thước POPUP_BTN_SIZE (480x108), viền trắng, căn giữa tuyệt đối.
-	var b := Button.new()
+	var b := UIMotion.TouchButton.new()
 	b.text = txt
 	b.custom_minimum_size = POPUP_BTN_SIZE
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	style_rect_button(b, tex, font_size, outline_col, 7, 24, 4, true)
+	style_rect_button(b, tex, maxi(36, font_size + 4), outline_col, 9, 24, 4, true)
 	return b
 
 
@@ -213,7 +208,7 @@ static func make_icon_badge_button(
 	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
-	var btn := Button.new()
+	var btn := UIMotion.TouchButton.new()
 	btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	style_rect_button(btn, bg_tex, 20, Color("#1B1424"), 5, 4, 4, false)
 	holder.add_child(btn)
@@ -258,7 +253,7 @@ static func make_icon_badge_button(
 	badge_lbl.text = badge_text
 	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	apply_game_label_style(badge_lbl, 19, Color.WHITE, badge_outline, 5, false)
+	apply_game_label_style(badge_lbl, 24, Color.WHITE, badge_outline, 5, false)
 	badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge_panel.add_child(badge_lbl)
 
@@ -293,17 +288,6 @@ static func make_square_style(tex: Texture2D, pad: int = 10, tint: Color = Color
 	return sb
 
 
-static func make_ribbon_style(tex: Texture2D, pad_h: int = 72, pad_top: int = 6, pad_bottom: int = 38) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = tex
-	sb.content_margin_left = pad_h
-	sb.content_margin_right = pad_h
-	# Phần dải ruy-băng chính nằm ở nửa trên texture, đuôi ruy-băng buông xuống dưới
-	sb.content_margin_top = pad_top
-	sb.content_margin_bottom = pad_bottom
-	return sb
-
-
 static func apply_game_label_style(
 	lbl: Label,
 	font_size: int,
@@ -312,10 +296,11 @@ static func apply_game_label_style(
 	outline_size: int = 7,
 	with_shadow: bool = true
 ) -> void:
+	lbl.add_theme_font_override("font", FONT_DISPLAY)
 	lbl.add_theme_font_size_override("font_size", font_size)
 	lbl.add_theme_color_override("font_color", fill_col)
 	lbl.add_theme_color_override("font_outline_color", outline_col)
-	lbl.add_theme_constant_override("outline_size", outline_size)
+	lbl.add_theme_constant_override("outline_size", maxi(outline_size, roundi(font_size * 0.21)))
 	if with_shadow:
 		lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.32))
 		lbl.add_theme_constant_override("shadow_offset_x", 0)
@@ -363,12 +348,13 @@ static func style_rect_button(
 	btn.add_theme_stylebox_override("pressed", make_rect_btn_style(tex, pad_h, pad_v, Color(0.90, 0.90, 0.90, 1.0), use_three_slice))
 	btn.add_theme_stylebox_override("disabled", make_rect_btn_style(tex, pad_h, pad_v, Color(0.75, 0.75, 0.75, 0.65), use_three_slice))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_font_override("font", FONT_DISPLAY)
 	btn.add_theme_font_size_override("font_size", font_size)
 	btn.add_theme_color_override("font_color", Color.WHITE)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	btn.add_theme_color_override("font_pressed_color", Color("#FFF8E1"))
 	btn.add_theme_color_override("font_outline_color", outline_col)
-	btn.add_theme_constant_override("outline_size", outline_size)
+	btn.add_theme_constant_override("outline_size", maxi(outline_size, roundi(font_size * 0.21)))
 	btn.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.30))
 	btn.add_theme_constant_override("shadow_offset_x", 0)
 	btn.add_theme_constant_override("shadow_offset_y", 3)
@@ -388,19 +374,20 @@ static func style_pill_button(
 	btn.add_theme_stylebox_override("pressed", make_pill_style(tex, pad_h, pad_v, Color(0.88, 0.88, 0.88, 1.0)))
 	btn.add_theme_stylebox_override("disabled", make_pill_style(tex, pad_h, pad_v, Color(0.75, 0.75, 0.75, 0.65)))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_font_override("font", FONT_DISPLAY)
 	btn.add_theme_font_size_override("font_size", font_size)
 	btn.add_theme_color_override("font_color", Color.WHITE)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	btn.add_theme_color_override("font_pressed_color", Color("#FFF8E1"))
 	btn.add_theme_color_override("font_outline_color", outline_col)
-	btn.add_theme_constant_override("outline_size", outline_size)
+	btn.add_theme_constant_override("outline_size", maxi(outline_size, roundi(font_size * 0.21)))
 	btn.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.30))
 	btn.add_theme_constant_override("shadow_offset_x", 0)
 	btn.add_theme_constant_override("shadow_offset_y", 3)
 
 
 static func make_close_button(btn_size: float = 82.0) -> TextureButton:
-	var btn := TextureButton.new()
+	var btn := UIMotion.TouchIcon.new()
 	btn.texture_normal = TEX_BTN_CLOSE_X
 	btn.ignore_texture_size = true
 	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
@@ -409,7 +396,7 @@ static func make_close_button(btn_size: float = 82.0) -> TextureButton:
 
 
 static func make_settings_circle_button(btn_size: float = 84.0) -> TextureButton:
-	var btn := TextureButton.new()
+	var btn := UIMotion.TouchIcon.new()
 	btn.texture_normal = TEX_BTN_SETTINGS_CIRCLE
 	btn.ignore_texture_size = true
 	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
@@ -418,7 +405,7 @@ static func make_settings_circle_button(btn_size: float = 84.0) -> TextureButton
 
 
 static func make_shop_circle_button(btn_size: float = 104.0) -> TextureButton:
-	var btn := TextureButton.new()
+	var btn := UIMotion.TouchIcon.new()
 	btn.texture_normal = TEX_BTN_SHOP_CIRCLE
 	btn.ignore_texture_size = true
 	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED

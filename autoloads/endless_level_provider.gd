@@ -7,7 +7,7 @@ extends Node
 
 const PREBAKED_DIR := "res://data/levels"
 const CACHE_DIR := "user://level_cache"
-const GENERATOR_VERSION := 9
+const GENERATOR_VERSION := 12
 const LOOKAHEAD_BUFFER := 10
 const MAX_MEM_CACHE := 25
 

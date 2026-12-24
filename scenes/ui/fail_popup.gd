@@ -29,6 +29,7 @@ var _no_coins_label: Label
 var _btn_clear_3: BaseButton
 var _btn_clear_1: BaseButton
 var _hold_btn: Button
+var _hold_tween: Tween
 var _mini_tray_hbox: HBoxContainer
 var _overflow_box_label: Label
 var _close_btn: BaseButton
@@ -93,7 +94,7 @@ func _build_ui() -> void:
 	coins_wrap.add_child(plus_badge)
 
 	# Chạm vào pill Coins + dấu + xanh để mở thẳng tab Get Coins của Shop
-	var coins_hit := Button.new()
+	var coins_hit := UIMotion.TouchButton.new()
 	coins_hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	coins_hit.flat = true
 	coins_hit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -222,7 +223,8 @@ func _build_ui() -> void:
 	_no_coins_label = Label.new()
 	_no_coins_label.text = ""
 	_no_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_no_coins_label.add_theme_font_size_override("font_size", 28)
+	_no_coins_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_no_coins_label.add_theme_font_size_override("font_size", 34)
 	_no_coins_label.add_theme_color_override("font_color", Color("#FF8A80"))
 	_no_coins_label.visible = false
 	_rescue_view.add_child(_no_coins_label)
@@ -262,7 +264,7 @@ func _build_ui() -> void:
 	_try_again_sub_label = Label.new()
 	_try_again_sub_label.text = "You were so close! Try tidying again?"
 	_try_again_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_try_again_sub_label.add_theme_font_size_override("font_size", 30)
+	_try_again_sub_label.add_theme_font_size_override("font_size", 36)
 	_try_again_sub_label.add_theme_color_override("font_color", Color("#7A4A18"))
 	iv.add_child(_try_again_sub_label)
 
@@ -290,7 +292,7 @@ func _build_ui() -> void:
 	tv.add_child(retry_btn)
 
 	# Dòng chữ trắng thuần "Hold to see the room" vùng chạm lớn dễ giữ ngón tay
-	_hold_btn = Button.new()
+	_hold_btn = UIMotion.TouchButton.new()
 	_hold_btn.text = "Hold to see the room"
 	_hold_btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_hold_btn.offset_left = -380.0
@@ -315,6 +317,7 @@ func _build_ui() -> void:
 func show_fail(tray_snapshot: Dictionary, catalog: ContentCatalog) -> void:
 	visible = true
 	_rescue_view.visible = true
+	UIMotion.enter(_rescue_view)
 	_try_again_card.visible = false
 	_hold_btn.visible = true
 	_close_btn.visible = true
@@ -360,10 +363,7 @@ func show_try_again(level_number: int) -> void:
 	_coins_label.text = "%d" % EconomyManager.coins
 	_try_again_sub_label.text = "Level %d — Ready to give it another shot?" % level_number
 	_try_again_lives_label.text = "Lives left: %d/%d" % [EconomyManager.lives, EconomyManager.MAX_LIVES]
-	_try_again_card.pivot_offset = _try_again_card.size * 0.5
-	_try_again_card.scale = Vector2(0.84, 0.84)
-	var tw := create_tween()
-	tw.tween_property(_try_again_card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	UIMotion.enter(_try_again_card)
 
 
 func hide_popup() -> void:
@@ -381,22 +381,26 @@ func _show_not_enough_coins(required_cost: int) -> void:
 
 
 func _on_hold_down() -> void:
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(_dim_bg, "modulate:a", 0.04, 0.12)
-	tw.tween_property(_content_root, "modulate:a", 0.04, 0.12)
+	_set_preview_alpha(0.04)
 
 
 func _on_hold_up() -> void:
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(_dim_bg, "modulate:a", 1.0, 0.14)
-	tw.tween_property(_content_root, "modulate:a", 1.0, 0.14)
+	_set_preview_alpha(1.0)
+
+
+func _set_preview_alpha(alpha: float) -> void:
+	if _hold_tween != null and _hold_tween.is_valid():
+		_hold_tween.kill()
+	_hold_tween = create_tween().set_parallel(true)
+	_hold_tween.tween_property(_dim_bg, "modulate:a", alpha, 0.12)
+	_hold_tween.tween_property(_content_root, "modulate:a", alpha, 0.12)
 
 
 static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, outline_col: Color) -> Dictionary:
 	var root := Control.new()
 	root.custom_minimum_size = Vector2(460.0, 200.0)
 
-	var b := Button.new()
+	var b := UIMotion.TouchButton.new()
 	b.position = Vector2(0.0, 38.0)
 	b.size = Vector2(460.0, 162.0)
 	UIThemeHelper.style_rect_button(b, btn_tex, 38, outline_col, 8, 16, 10, true)
@@ -445,7 +449,7 @@ static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, o
 	tl.text = tag_txt
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(tl, 28, Color.WHITE, Color("#6D3B00"), 6, true)
+	UIThemeHelper.apply_game_label_style(tl, 34, Color.WHITE, Color("#6D3B00"), 6, true)
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.add_child(tl)
 

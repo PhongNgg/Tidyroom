@@ -92,12 +92,12 @@ func _build_ui() -> void:
 	_stats_label = Label.new()
 	_stats_label.text = ""
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_label.add_theme_font_size_override("font_size", 28)
+	_stats_label.add_theme_font_size_override("font_size", 36)
 	_stats_label.add_theme_color_override("font_color", Color("#7A4A18"))
 	iv.add_child(_stats_label)
 
 	var next_btn := UIThemeHelper.make_popup_button("Next Level", UIThemeHelper.TEX_BTN_GREEN_RECT, Color("#155A20"), 42)
-	next_btn.pressed.connect(func() -> void: next_level_pressed.emit())
+	next_btn.pressed.connect(func() -> void: UIMotion.dismiss(self, _card_root, next_level_pressed.emit))
 	v.add_child(next_btn)
 
 	# Thanh tiêu đề vàng cam nổi trên đỉnh popup
@@ -129,10 +129,8 @@ func show_win(level_data: LevelData, reward_coins: int, elapsed_sec: float, _vic
 		secs,
 		level_data.get_total_item_count(),
 	]
-	_card_root.pivot_offset = _card_root.size * 0.5
-	_card_root.scale = Vector2(0.74, 0.74)
-	var tw := create_tween()
-	tw.tween_property(_card_root, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	UIMotion.enter(_card_root)
+	UIMotion.enter(_reward_label, 0.14, 0.76)
 
 
 func hide_popup() -> void:

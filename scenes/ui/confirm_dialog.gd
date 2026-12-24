@@ -106,14 +106,14 @@ func _build_ui() -> void:
 	_body_label.text = ""
 	_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_label.add_theme_font_size_override("font_size", 30)
+	_body_label.add_theme_font_size_override("font_size", 38)
 	_body_label.add_theme_color_override("font_color", Color("#5C2D0C"))
 	iv.add_child(_body_label)
 
 	_hint_label = Label.new()
 	_hint_label.text = ""
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.add_theme_font_size_override("font_size", 26)
+	_hint_label.add_theme_font_size_override("font_size", 32)
 	_hint_label.add_theme_color_override("font_color", Color("#D84315"))
 	_hint_label.visible = false
 	iv.add_child(_hint_label)
@@ -176,39 +176,31 @@ func show_out_of_lives(on_refilled: Callable = Callable(), on_closed: Callable =
 
 
 func hide_dialog() -> void:
+	UIMotion.stop(_card)
 	visible = false
 	_mode = ""
 
 
 func _open_animated() -> void:
 	visible = true
-	_card.pivot_offset = _card.size * 0.5
-	_card.scale = Vector2(0.82, 0.82)
-	var tw := create_tween()
-	tw.tween_property(_card, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	UIMotion.enter(_card)
 
 
 func _on_primary_pressed() -> void:
 	AudioManager.play_sfx(&"click")
 	if _mode == "lose_life":
 		var cb := _on_cancel
-		hide_dialog()
-		if cb.is_valid():
-			cb.call()
+		UIMotion.dismiss(self, _card, cb)
 	elif _mode == "out_of_lives":
 		EconomyManager.refresh_life_regeneration()
 		if EconomyManager.lives > 0:
 			var cb_ready := _on_confirm
-			hide_dialog()
-			if cb_ready.is_valid():
-				cb_ready.call()
+			UIMotion.dismiss(self, _card, cb_ready)
 			return
 		if EconomyManager.refill_all_lives_with_coins():
 			AudioManager.play_sfx(&"basket_done")
 			var cb := _on_confirm
-			hide_dialog()
-			if cb.is_valid():
-				cb.call()
+			UIMotion.dismiss(self, _card, cb)
 		else:
 			AudioManager.play_sfx(&"blocked")
 			_hint_label.visible = true
@@ -221,17 +213,13 @@ func _on_primary_pressed() -> void:
 func _on_secondary_pressed() -> void:
 	AudioManager.play_sfx(&"click")
 	var cb := _on_confirm
-	hide_dialog()
-	if cb.is_valid():
-		cb.call()
+	UIMotion.dismiss(self, _card, cb)
 
 
 func _on_close_pressed() -> void:
 	AudioManager.play_sfx(&"click")
 	var cb := _on_cancel
-	hide_dialog()
-	if cb.is_valid():
-		cb.call()
+	UIMotion.dismiss(self, _card, cb)
 
 
 static func _make_style(fill_col: Color, border_col: Color, bw: int, radius: int) -> StyleBoxFlat:

@@ -88,7 +88,7 @@ func load_room(
 		var scaled_sz := tex_sz * bg_scale
 		bg_world_rect = Rect2(_bg_sprite.position - scaled_sz * 0.5, scaled_sz)
 
-	camera.setup_bounds(blueprint.room_bounds, bg_world_rect)
+	var play_area := Rect2()
 
 	# Sắp xếp toàn bộ vật phẩm theo z_order tăng dần để gán draw_rank nén (0..N-1 << 4096)
 	var ordered_items: Array[PlacedItemData] = level_data.placed_items.duplicate()
@@ -106,12 +106,15 @@ func load_room(
 		var idef := catalog.get_item(pi.item_id)
 		if idef == null:
 			continue
+		var pose := Transform2D(deg_to_rad(pi.rotation_deg), pi.scale, 0.0, pi.position)
+		var bounds := pose * Rect2(-idef.get_half_extents(), idef.get_effective_size())
+		play_area = play_area.merge(bounds) if play_area.has_area() else bounds
 		var node := RoomItem.new()
 		node.name = "Item_%d" % pi.instance_id
 		items_container.add_child(node)
 		node.setup(pi, idef, draw_rank)
 		draw_rank += 1
-		node.set_occlusion_state(graph.get_burial_depth(pi.instance_id), graph.is_blocking_any(pi.instance_id), false)
+		node.sync_graph(graph, false, blueprint)
 		room_items[pi.instance_id] = node
 
 		# Pop-in nhẹ theo tầng tạo cảm giác sống động khi vào màn
@@ -122,6 +125,8 @@ func load_room(
 		tw.tween_interval(delay)
 		tw.tween_property(node, "scale", target_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+	var banner := TutorialOverlayUI.BANNER_INSET if level_data.level_number <= 4 else 0.0
+	camera.setup_bounds(blueprint.room_bounds, bg_world_rect, play_area.grow(20.0), banner)
 	queue_redraw()
 
 
@@ -171,16 +176,12 @@ func sync_occlusion_visuals(graph: OcclusionGraph) -> void:
 	for iid in room_items.keys():
 		var n: RoomItem = room_items[iid]
 		if is_instance_valid(n) and not n.is_collected:
-			var id_int := int(iid)
-			n.set_occlusion_state(graph.get_burial_depth(id_int), graph.is_blocking_any(id_int), true)
+			n.sync_graph(graph, true, _blueprint)
 
 
 func focus_camera_on_world_pos(world_pos: Vector2) -> void:
-	if camera == null or not is_inside_tree():
-		return
-	var target := camera.clamp_world_pos(world_pos)
-	var tw := create_tween()
-	tw.tween_property(camera, "position", target, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if camera != null and is_inside_tree():
+		camera.reveal_hint(world_pos)
 
 
 func clear_room() -> void:
@@ -234,21 +235,21 @@ func play_victory_sheen() -> void:
 
 
 func _on_camera_tap(world_pos: Vector2) -> void:
-	## Duyệt từ placed_data.z_order cao nhất xuống thấp nhất để luôn chọn đúng vật nằm trên cùng!
-	var candidates: Array[RoomItem] = []
-	for iid in room_items.keys():
+	# Resolve taps without sorting the full room on every touch.
+	var hit: RoomItem = null
+	for iid in room_items:
 		var node: RoomItem = room_items[iid]
-		if is_instance_valid(node) and not node.is_collected:
-			candidates.append(node)
-	candidates.sort_custom(func(a: RoomItem, b: RoomItem) -> bool:
-		if a.placed_data.z_order != b.placed_data.z_order:
-			return a.placed_data.z_order > b.placed_data.z_order
-		return a.placed_data.instance_id > b.placed_data.instance_id
-	)
-	for node in candidates:
+		if not is_instance_valid(node) or node.is_collected:
+			continue
+		if hit != null:
+			if node.placed_data.z_order < hit.placed_data.z_order:
+				continue
+			if node.placed_data.z_order == hit.placed_data.z_order and iid < hit.placed_data.instance_id:
+				continue
 		if node.contains_world_point(world_pos):
-			item_picked.emit(node.placed_data.instance_id)
-			return
+			hit = node
+	if hit != null:
+		item_picked.emit(hit.placed_data.instance_id)
 
 
 func _draw() -> void:

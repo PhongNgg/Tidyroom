@@ -36,6 +36,7 @@ func _ready() -> void:
 	EventBus.coins_changed.connect(func(_c: int) -> void: refresh_ui())
 	EventBus.lives_changed.connect(func(_l: int, _m: int, _u: int) -> void: refresh_ui())
 	refresh_ui()
+	UIMotion.enter(_play_btn_label, 0.05)
 
 
 func _process(_delta: float) -> void:
@@ -76,13 +77,12 @@ func refresh_ui() -> void:
 		var total_rooms := EndlessLevelProvider.catalog.room_blueprints.size()
 		_album_badge_label.text = "%d/%d" % [GameState.get_unlocked_room_count(), total_rooms]
 
-	# Ribbon nổi bật trên nút Play khi sắp vào màn HARD hoặc SUPER HARD
 	var tier_val: LevelData.DifficultyTier = prof["tier"]
 	if tier_val == LevelData.DifficultyTier.HARD or tier_val == LevelData.DifficultyTier.SUPER_HARD:
 		_cta_tier_badge.visible = true
 		_cta_tier_badge_label.text = "SUPER HARD!" if tier_val == LevelData.DifficultyTier.SUPER_HARD else "HARD LEVEL"
-		var rtex := UIThemeHelper.TEX_RIBBON_RED if tier_val == LevelData.DifficultyTier.SUPER_HARD else UIThemeHelper.TEX_RIBBON_GOLD
-		_cta_tier_badge.add_theme_stylebox_override("panel", UIThemeHelper.make_ribbon_style(rtex, 64, 6, 32))
+		var color := Color("#C33B52") if tier_val == LevelData.DifficultyTier.SUPER_HARD else Color("#C45B12")
+		_cta_tier_badge.add_theme_stylebox_override("panel", UIThemeHelper.make_game_banner_style(color, Color.WHITE, 40, 32, 12))
 	else:
 		_cta_tier_badge.visible = false
 
@@ -155,7 +155,7 @@ func _build_ui() -> void:
 	_lives_label.text = "Full"
 	_lives_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lives_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_lives_label.add_theme_font_size_override("font_size", 32)
+	_lives_label.add_theme_font_size_override("font_size", 36)
 	_lives_label.add_theme_color_override("font_color", Color("#26354D"))
 	lives_pill.add_child(_lives_label)
 
@@ -194,7 +194,7 @@ func _build_ui() -> void:
 	_coins_label.text = "1200"
 	_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coins_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_coins_label.add_theme_font_size_override("font_size", 32)
+	_coins_label.add_theme_font_size_override("font_size", 36)
 	_coins_label.add_theme_color_override("font_color", Color("#26354D"))
 	coins_pill.add_child(_coins_label)
 
@@ -210,12 +210,13 @@ func _build_ui() -> void:
 	plus_badge.position = Vector2(46.0, 50.0)
 	coins_wrap.add_child(plus_badge)
 
-	var coins_click := Button.new()
+	var coins_click := UIMotion.TouchButton.new()
 	coins_click.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	coins_click.flat = true
 	coins_click.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		_shop_popup.visible = true
+		UIMotion.enter(_shop_popup)
 	)
 	coins_wrap.add_child(coins_click)
 
@@ -224,7 +225,7 @@ func _build_ui() -> void:
 	top_bar.add_child(top_sp)
 
 	# Nút Settings tròn xanh đồng bộ 100% với màn Gameplay
-	var settings_btn := UIThemeHelper.make_settings_circle_button(84.0)
+	var settings_btn := UIThemeHelper.make_settings_circle_button(112.0)
 	settings_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	settings_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
@@ -265,7 +266,7 @@ func _build_ui() -> void:
 	var album_pair := UIThemeHelper.make_icon_badge_button(
 		UIThemeHelper.TEX_BTN_SQ_BLUE_TIDY,
 		UIThemeHelper.TEX_ICON_ALBUM,
-		98.0,
+		112.0,
 		"0/10",
 		Color("#FF8F00"),
 		Color("#7A2E00")
@@ -282,7 +283,7 @@ func _build_ui() -> void:
 	var album_cap := Label.new()
 	album_cap.text = "Album"
 	album_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(album_cap, 20, Color.WHITE, Color("#194B9A"), 6, true)
+	UIThemeHelper.apply_game_label_style(album_cap, 28, Color.WHITE, Color("#194B9A"), 6, true)
 	album_v.add_child(album_cap)
 
 	var side_sp := Control.new()
@@ -339,10 +340,10 @@ func _build_ui() -> void:
 	_cta_tier_badge_label = Label.new()
 	_cta_tier_badge_label.text = "HARD LEVEL"
 	_cta_tier_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_cta_tier_badge_label, 24, Color.WHITE, Color("#4A1414"), 6, true)
+	UIThemeHelper.apply_game_label_style(_cta_tier_badge_label, 36, Color.WHITE, Color("#4A1414"), 6, true)
 	_cta_tier_badge.add_child(_cta_tier_badge_label)
 
-	var play_btn := Button.new()
+	var play_btn := UIMotion.TouchButton.new()
 	play_btn.custom_minimum_size = Vector2(510.0, 156.0)
 	play_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	UIThemeHelper.style_rect_button(play_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 62, Color("#145A1F"), 10, 24, 4, true)
@@ -433,7 +434,7 @@ func _build_shop_popup() -> void:
 	_shop_hint_label = Label.new()
 	_shop_hint_label.text = ""
 	_shop_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_shop_hint_label.add_theme_font_size_override("font_size", 22)
+	_shop_hint_label.add_theme_font_size_override("font_size", 30)
 	_shop_hint_label.add_theme_color_override("font_color", Color("#D84315"))
 	_shop_hint_label.visible = false
 	sv.add_child(_shop_hint_label)

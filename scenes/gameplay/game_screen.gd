@@ -11,17 +11,13 @@ var _level_badge: Label
 var _tier_badge: Label
 var _coin_toast_pill: PanelContainer
 var _coins_badge: Label
-var _coin_toast_tween: Tween
 var _basket_dock: HBoxContainer
 var _basket_slots_ui: Array[BasketSlotUI] = []
 var _tray_bar_ui: TrayBarUI
 var _fx_layer: Control
-var _intro_banner: PanelContainer
-var _intro_banner_label: Label
-var _combo_banner: PanelContainer
-var _combo_banner_label: Label
-var _warning_toast: PanelContainer
-var _warning_toast_label: Label
+var _toast: PanelContainer
+var _toast_label: Label
+var _toast_priority := 0
 var _tutorial_ui: TutorialOverlayUI
 var _fail_popup: FailPopupUI
 var _win_popup: WinPopupUI
@@ -51,8 +47,6 @@ var _active_hint_item_id: int = -1
 
 var _combo_count: int = 0
 var _combo_timer: float = 0.0
-var _combo_tween: Tween = null
-var _toast_tween: Tween = null
 var _undo_stack: Array[int] = []
 
 const COMBO_WINDOW_SEC := 2.6
@@ -100,7 +94,7 @@ func _process(delta: float) -> void:
 				_clear_active_hint()
 
 	# Tự động gợi ý bằng bàn tay chỉ thẳng vào đồ vật khớp khi người chơi đợi lâu (bật/tắt trong Cài đặt)
-	if _hints != null and _hints.tick(delta, GameState.is_hints_enabled(), _flying_count == 0 and _swapping_count == 0):
+	if _hints != null and _hints.tick(delta, GameState.is_hints_enabled(), not _room_world.camera.is_interacting() and _flying_count == 0 and _swapping_count == 0):
 		trigger_auto_hint_now()
 
 
@@ -117,6 +111,7 @@ func trigger_auto_hint_now() -> bool:
 	_room_world.clear_all_hints()
 	r_item.set_hint_active(true)
 	_active_hint_item_id = best_iid
+	_room_world.focus_camera_on_world_pos(r_item.global_position)
 	_tutorial_ui.point_hand_at(_room_world.world_to_screen(r_item.global_position))
 	EventBus.item_hint_triggered.emit(best_iid)
 	return true
@@ -155,9 +150,10 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 	_shop_popup.visible = false
 	_confirm_dialog.hide_dialog()
 	_tutorial_ui.hide_all()
-	_warning_toast.visible = false
-	_intro_banner.visible = false
-	_combo_banner.visible = false
+	for panel in [_toast, _coin_toast_pill]:
+		UIMotion.stop(panel)
+		panel.hide()
+	_toast_priority = 0
 
 	# Lấy màn chơi tức thì từ Pre-Baked Starter Pack hoặc Endless Rolling Buffer
 	_level_data = EndlessLevelProvider.get_level(level_number)
@@ -216,6 +212,9 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 	_room_world.load_room(_level_data, blueprint, catalog, _occlusion, active_filter)
 
 	_refresh_header()
+	UIMotion.enter(_top_bar, 0.0, 0.97)
+	UIMotion.enter(_basket_dock, 0.04, 0.96)
+	UIMotion.enter(_tray_bar_ui, 0.08, 0.97)
 	_refresh_baskets_ui()
 	_refresh_tray_ui()
 	if not resumed:
@@ -228,16 +227,16 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 		if gen != _session_generation:
 			return
 		_is_intro_locked = false
-		if not _is_session_ended and not _settings_popup.visible and not _fail_popup.visible and not _confirm_dialog.visible:
+		if not _is_session_ended and not _settings_popup.visible and not _shop_popup.visible and not _fail_popup.visible and not _confirm_dialog.visible:
 			_room_world.camera.input_enabled = true
 			if resumed:
 				_evaluate_post_move_state()
 	)
 
 	if resumed:
-		_show_toast("Welcome back! Continuing Level %d" % level_number)
+		_show_toast("Welcome back! Continuing Level %d" % level_number, Color("#315681"))
 	elif _level_data.difficulty_tier == LevelData.DifficultyTier.HARD or _level_data.difficulty_tier == LevelData.DifficultyTier.SUPER_HARD:
-		_show_difficulty_intro_banner(_level_data.difficulty_tier, gen)
+		_show_difficulty_intro_banner(_level_data.difficulty_tier)
 
 	EventBus.level_loaded.emit(_level_data)
 
@@ -260,27 +259,10 @@ func _transition_to_level(level_number: int, allow_resume: bool = true) -> void:
 	)
 
 
-func _show_difficulty_intro_banner(tier: LevelData.DifficultyTier, gen: int) -> void:
-	var is_super := (tier == LevelData.DifficultyTier.SUPER_HARD)
-	_intro_banner_label.text = "SUPER HARD LEVEL!" if is_super else "HARD LEVEL!"
-	var rtex := UIThemeHelper.TEX_RIBBON_RED if is_super else UIThemeHelper.TEX_RIBBON_GOLD
-	_intro_banner.add_theme_stylebox_override("panel", UIThemeHelper.make_ribbon_style(rtex, 76, 14))
-	_intro_banner.visible = true
-	_intro_banner.modulate.a = 0.0
-	_intro_banner.pivot_offset = Vector2(310.0, 53.0)
-	_intro_banner.scale = Vector2(0.75, 0.75)
-
+func _show_difficulty_intro_banner(tier: LevelData.DifficultyTier) -> void:
+	var is_super := tier == LevelData.DifficultyTier.SUPER_HARD
 	AudioManager.play_sfx(&"warning")
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(_intro_banner, "modulate:a", 1.0, 0.18)
-	tw.tween_property(_intro_banner, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_interval(0.95)
-	tw.tween_property(_intro_banner, "modulate:a", 0.0, 0.28)
-	tw.tween_callback(func() -> void:
-		if gen == _session_generation:
-			_intro_banner.visible = false
-	)
+	_show_toast("SUPER HARD LEVEL!" if is_super else "HARD LEVEL!", Color("#C43554") if is_super else Color("#B45311"), 1.2, 1)
 
 
 func _build_scene_tree() -> void:
@@ -288,6 +270,12 @@ func _build_scene_tree() -> void:
 	_room_world.name = "RoomWorld"
 	add_child(_room_world)
 	_room_world.item_picked.connect(_on_room_item_picked)
+	_room_world.camera.gesture_started.connect(func() -> void:
+		if _hints != null:
+			_hints.reset_idle()
+		if _active_hint_item_id != -1:
+			_clear_active_hint()
+	)
 
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "GameplayHUD"
@@ -299,12 +287,26 @@ func _build_scene_tree() -> void:
 	var safe_top := float(safe["top"])
 
 	# Khung HUD trên tối giản chuẩn ảnh mẫu (Level X | Settings ⚙️ + 3 giỏ vàng cam + Khay 7 ô vàng cam; đáy màn hình trống 100%)
+	var shade := TextureRect.new()
+	shade.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	shade.offset_bottom = RoomCamera.HUD_HEIGHT + safe_top + 84.0
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fade := GradientTexture2D.new()
+	fade.width = 4
+	fade.height = 256
+	fade.fill_to = Vector2.DOWN
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0.0, 0.68, 1.0])
+	fade.gradient.colors = PackedColorArray([Color("#331C28AD"), Color("#341D2988"), Color("#341D2900")])
+	shade.texture = fade
+	_hud_layer.add_child(shade)
+
 	var top_panel := PanelContainer.new()
 	top_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	top_panel.offset_left = -516.0
 	top_panel.offset_right = 516.0
 	top_panel.offset_top = 0.0
-	top_panel.offset_bottom = 566.0 + safe_top
+	top_panel.offset_bottom = RoomCamera.HUD_HEIGHT + safe_top
 	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top_sb := StyleBoxEmpty.new()
 	top_sb.content_margin_left = 12
@@ -331,7 +333,7 @@ func _build_scene_tree() -> void:
 	_top_bar.add_child(lv_pill)
 	_level_badge = Label.new()
 	_level_badge.text = "Level 1"
-	UIThemeHelper.apply_game_label_style(_level_badge, 36, Color.WHITE, Color("#3B1C00"), 6, false)
+	UIThemeHelper.apply_game_label_style(_level_badge, 44, Color.WHITE, Color("#3B1C00"), 6, false)
 	lv_pill.add_child(_level_badge)
 
 	var tier_pill := PanelContainer.new()
@@ -341,7 +343,7 @@ func _build_scene_tree() -> void:
 	_top_bar.add_child(tier_pill)
 	_tier_badge = Label.new()
 	_tier_badge.text = "NORMAL"
-	UIThemeHelper.apply_game_label_style(_tier_badge, 24, Color.WHITE, Color("#5C2500"), 5, false)
+	UIThemeHelper.apply_game_label_style(_tier_badge, 32, Color.WHITE, Color("#5C2500"), 5, false)
 	tier_pill.add_child(_tier_badge)
 
 	var top_spacer := Control.new()
@@ -349,10 +351,10 @@ func _build_scene_tree() -> void:
 	top_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_bar.add_child(top_spacer)
 
-	var shop_btn := UIThemeHelper.make_shop_circle_button(104.0)
+	var shop_btn := UIThemeHelper.make_shop_circle_button(120.0)
 	shop_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	shop_btn.pressed.connect(func() -> void:
-		if _is_transitioning or _confirm_dialog.visible or _settings_popup.visible or _win_popup.visible:
+		if _input_blocked():
 			return
 		AudioManager.play_sfx(&"click")
 		_clear_active_hint()
@@ -362,10 +364,10 @@ func _build_scene_tree() -> void:
 	)
 	_top_bar.add_child(shop_btn)
 
-	var settings_btn := UIThemeHelper.make_settings_circle_button(104.0)
+	var settings_btn := UIThemeHelper.make_settings_circle_button(120.0)
 	settings_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	settings_btn.pressed.connect(func() -> void:
-		if _is_transitioning or _confirm_dialog.visible or _shop_popup.visible:
+		if _input_blocked():
 			return
 		AudioManager.play_sfx(&"click")
 		_clear_active_hint()
@@ -378,10 +380,10 @@ func _build_scene_tree() -> void:
 	# Pill Coins ẩn mặc định — chỉ hiện thoáng 2.2s ở góc trên phải khi người chơi vừa chi/nhận Coins
 	_coin_toast_pill = PanelContainer.new()
 	_coin_toast_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_coin_toast_pill.offset_left = 300.0
-	_coin_toast_pill.offset_right = 500.0
-	_coin_toast_pill.offset_top = 104.0 + safe_top
-	_coin_toast_pill.offset_bottom = 158.0 + safe_top
+	_coin_toast_pill.offset_left = 20.0
+	_coin_toast_pill.offset_right = 232.0
+	_coin_toast_pill.offset_top = 34.0 + safe_top
+	_coin_toast_pill.offset_bottom = 108.0 + safe_top
 	_coin_toast_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_coin_toast_pill.add_theme_stylebox_override("panel", _make_pill(Color("#FFF8EB"), Color("#FF9800"), 3, 22))
 	_coin_toast_pill.visible = false
@@ -391,15 +393,16 @@ func _build_scene_tree() -> void:
 	coin_h.add_theme_constant_override("separation", 8)
 	_coin_toast_pill.add_child(coin_h)
 	var coin_ic := TextureRect.new()
-	coin_ic.texture = preload("res://assets/sprites/ui/icon_coin_gold.webp")
-	coin_ic.custom_minimum_size = Vector2(34.0, 34.0)
+	coin_ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	coin_ic.texture = UIThemeHelper.TEX_COIN
+	coin_ic.custom_minimum_size = Vector2(54.0, 54.0)
 	coin_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coin_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	coin_h.add_child(coin_ic)
 	_coins_badge = Label.new()
 	_coins_badge.text = "%d" % EconomyManager.coins
-	_coins_badge.add_theme_font_size_override("font_size", 26)
+	_coins_badge.add_theme_font_size_override("font_size", 36)
 	_coins_badge.add_theme_color_override("font_color", Color("#6D3200"))
 	coin_h.add_child(_coins_badge)
 
@@ -427,64 +430,20 @@ func _build_scene_tree() -> void:
 	_fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud_layer.add_child(_fx_layer)
 
-	# Banner Intro ngắn cho màn HARD / SUPER HARD (Ribbon vàng / đỏ)
-	_intro_banner = PanelContainer.new()
-	_intro_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_intro_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_intro_banner.offset_left = -310.0
-	_intro_banner.offset_right = 310.0
-	_intro_banner.offset_top = 544.0 + safe_top
-	_intro_banner.offset_bottom = 656.0 + safe_top
-	_intro_banner.visible = false
-	_hud_layer.add_child(_intro_banner)
-
-	_intro_banner_label = Label.new()
-	_intro_banner_label.text = "HARD LEVEL!"
-	_intro_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_intro_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_intro_banner_label, 36, Color.WHITE, Color("#4A1414"), 8, true)
-	_intro_banner.add_child(_intro_banner_label)
-
-	# Banner Combo nổi bật khi nhặt khớp liên tiếp (Ribbon vàng cam)
-	_combo_banner = PanelContainer.new()
-	_combo_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_combo_banner.offset_left = -295.0
-	_combo_banner.offset_right = 295.0
-	_combo_banner.offset_top = 544.0 + safe_top
-	_combo_banner.offset_bottom = 648.0 + safe_top
-	_combo_banner.add_theme_stylebox_override("panel", UIThemeHelper.make_ribbon_style(UIThemeHelper.TEX_RIBBON_GOLD, 74, 6, 38))
-	_combo_banner.visible = false
-	_hud_layer.add_child(_combo_banner)
-
-	_combo_banner_label = Label.new()
-	_combo_banner_label.text = "COMBO x3 • NICE!"
-	_combo_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_combo_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_combo_banner_label, 27, Color.WHITE, Color("#6D3200"), 6, true)
-	_combo_banner.add_child(_combo_banner_label)
-
-	# Toast cảnh báo "One slot left!" & thông báo nhanh (Ribbon đỏ)
-	_warning_toast = PanelContainer.new()
-	_warning_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_warning_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_warning_toast.offset_left = -310.0
-	_warning_toast.offset_right = 310.0
-	_warning_toast.offset_top = 544.0 + safe_top
-	_warning_toast.offset_bottom = 644.0 + safe_top
-	_warning_toast.add_theme_stylebox_override("panel", UIThemeHelper.make_ribbon_style(UIThemeHelper.TEX_RIBBON_RED, 76, 6, 36))
-	_warning_toast.visible = false
-	_hud_layer.add_child(_warning_toast)
-
-	_warning_toast_label = Label.new()
-	_warning_toast_label.text = "One slot left!"
-	_warning_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_warning_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_warning_toast_label.add_theme_font_size_override("font_size", 25)
-	_warning_toast_label.add_theme_color_override("font_color", Color.WHITE)
-	_warning_toast_label.add_theme_color_override("font_outline_color", Color("#5C0A0A"))
-	_warning_toast_label.add_theme_constant_override("outline_size", 6)
-	_warning_toast.add_child(_warning_toast_label)
+	# A single notification below the tray keeps warnings readable during a combo.
+	_toast = PanelContainer.new()
+	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toast.offset_top = RoomCamera.HUD_HEIGHT + safe_top + 12.0
+	_toast.offset_bottom = _toast.offset_top + 94.0
+	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toast.hide()
+	_hud_layer.add_child(_toast)
+	_toast_label = Label.new()
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UIThemeHelper.apply_game_label_style(_toast_label, 40, Color.WHITE, Color("#391D20"), 8, false)
+	_toast.add_child(_toast_label)
 
 	# Overlays & Popups
 	_tutorial_ui = TutorialOverlayUI.new()
@@ -541,8 +500,13 @@ func _build_scene_tree() -> void:
 	_hud_layer.add_child(_fade_rect)
 
 
+func _input_blocked() -> bool:
+	return (_is_session_ended or _is_intro_locked or _is_transitioning or not _room_world.camera.input_enabled
+		or _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible)
+
+
 func _on_room_item_picked(instance_id: int) -> void:
-	if _is_session_ended or _is_intro_locked or _is_transitioning or _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible:
+	if _input_blocked():
 		return
 	var r_item := _room_world.get_room_item(instance_id)
 	if r_item == null or r_item.is_collected:
@@ -733,6 +697,7 @@ func _spawn_room_item_fly_to_hud(r_item: RoomItem, target_screen: Vector2, on_ar
 	icon.rotation_degrees = start_rot
 	icon.scale = Vector2.ONE
 	_fx_layer.add_child(icon)
+	r_item.move_drape_to_icon(icon)
 
 	var dx := target_screen.x - start_screen.x
 	var mid := Vector2(
@@ -828,7 +793,7 @@ func _evaluate_post_move_state() -> void:
 
 
 func _on_fill_basket_pressed(slot_index: int) -> void:
-	if _is_session_ended or _is_intro_locked or _is_transitioning or _flying_count > 0 or _swapping_count > 0:
+	if _input_blocked() or _flying_count > 0 or _swapping_count > 0:
 		return
 	if _swap_pending.get(slot_index, false):
 		return
@@ -916,7 +881,7 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 
 
 func _on_unlock_basket_pressed() -> void:
-	if _is_session_ended or _is_intro_locked or _is_transitioning:
+	if _input_blocked():
 		return
 	if not _baskets.can_unlock_extra_basket():
 		_refresh_baskets_ui()
@@ -937,7 +902,7 @@ func _on_unlock_basket_pressed() -> void:
 
 
 func _on_unlock_tray_slot_pressed() -> void:
-	if _is_session_ended or _is_intro_locked or _is_transitioning or not _tray.can_unlock_more_slots():
+	if _input_blocked() or not _tray.can_unlock_more_slots():
 		return
 	if not EconomyManager.spend_coins(EconomyManager.COST_UNLOCK_TRAY_SLOT):
 		AudioManager.play_sfx(&"blocked")
@@ -1074,8 +1039,7 @@ func _trigger_victory() -> void:
 	_clear_active_hint()
 	_room_world.camera.input_enabled = false
 	_tutorial_ui.hide_all()
-	_warning_toast.visible = false
-	_combo_banner.visible = false
+	_toast.hide()
 	AudioManager.play_sfx(&"win")
 
 	# Zoom-out mượt về toàn cảnh căn phòng sạch sẽ chuẩn Tidy Room!
@@ -1127,11 +1091,23 @@ func _setup_ftue_for_level() -> void:
 
 func _point_hand_to_first_matching_item() -> void:
 	var free_ids := _occlusion.get_all_free_ids()
-	var best := LevelSolver._pick_best_matching_free_item(free_ids, _item_data_by_id, _baskets, _occlusion)
+	# Prefer an item already inside the usable viewport before moving the camera.
+	var cam := _room_world.camera
+	var available := get_viewport().get_visible_rect().size
+	var visible_ids: Array[int] = []
+	for iid in free_ids:
+		var data: PlacedItemData = _item_data_by_id[iid]
+		var pt := (data.position - cam.position) * cam.zoom + available * 0.5
+		if cam.is_visible_target(pt):
+			visible_ids.append(iid)
+	var best := LevelSolver._pick_best_matching_free_item(visible_ids, _item_data_by_id, _baskets, _occlusion)
+	if best == -1:
+		best = LevelSolver._pick_best_matching_free_item(free_ids, _item_data_by_id, _baskets, _occlusion)
 	if best != -1:
 		var node := _room_world.get_room_item(best)
 		if node != null:
 			_active_hint_item_id = best
+			_room_world.camera.reveal_hint(node.global_position, _ftue_taps_done == 0)
 			node.set_hint_active(true)
 			_tutorial_ui.point_hand_at(_room_world.world_to_screen(node.global_position))
 
@@ -1146,30 +1122,12 @@ func _advance_ftue_on_tap() -> void:
 
 
 func _show_combo_banner(combo: int) -> void:
-	if _combo_banner == null or _combo_banner_label == null:
-		return
 	var label_txt := "COMBO x%d  •  NICE!" % combo
 	if combo >= 8:
 		label_txt = "COMBO x%d  •  SUPER TIDY!" % combo
 	elif combo >= 5:
 		label_txt = "COMBO x%d  •  GREAT!" % combo
-	_combo_banner_label.text = label_txt
-	_combo_banner.add_theme_stylebox_override("panel", UIThemeHelper.make_ribbon_style(UIThemeHelper.TEX_RIBBON_GOLD, 74, 12))
-	_combo_banner.visible = true
-	_combo_banner.modulate.a = 1.0
-	_combo_banner.pivot_offset = Vector2(295.0, 45.0)
-	_combo_banner.scale = Vector2(0.72, 0.72)
-	if _combo_tween != null and _combo_tween.is_valid():
-		_combo_tween.kill()
-	var gen := _session_generation
-	_combo_tween = create_tween()
-	_combo_tween.tween_property(_combo_banner, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_combo_tween.tween_interval(0.9)
-	_combo_tween.tween_property(_combo_banner, "modulate:a", 0.0, 0.25)
-	_combo_tween.tween_callback(func() -> void:
-		if gen == _session_generation:
-			_combo_banner.visible = false
-	)
+	_show_toast(label_txt, Color("#127A69"), 0.9, 1)
 
 
 func _can_resume_session(saved: Dictionary, level_number: int) -> bool:
@@ -1222,20 +1180,17 @@ func _show_one_slot_warning() -> void:
 	_show_toast("One slot left!")
 
 
-func _show_toast(msg: String) -> void:
-	_warning_toast_label.text = msg
-	_warning_toast.visible = true
-	_warning_toast.modulate.a = 1.0
-	if _toast_tween != null and _toast_tween.is_valid():
-		_toast_tween.kill()
-	var gen := _session_generation
-	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.6)
-	_toast_tween.tween_property(_warning_toast, "modulate:a", 0.0, 0.3)
-	_toast_tween.tween_callback(func() -> void:
-		if gen == _session_generation:
-			_warning_toast.visible = false
-	)
+func _show_toast(msg: String, color: Color = Color("#B53248"), seconds: float = 1.6, priority: int = 2) -> void:
+	if _toast.visible and priority < _toast_priority:
+		return
+	_toast_priority = priority
+	_toast_label.text = msg
+	var width := UIThemeHelper.FONT_DISPLAY.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	var half := clampf(width * 0.5 + 48.0, 198.0, 470.0)
+	_toast.offset_left = -half
+	_toast.offset_right = half
+	_toast.add_theme_stylebox_override("panel", UIThemeHelper.make_game_banner_style(color, Color("#FFF4CB"), 46, 34, 14))
+	UIMotion.toast(_toast, seconds)
 
 
 func _refresh_header() -> void:
@@ -1268,17 +1223,7 @@ func _on_coins_changed(new_coins: int) -> void:
 	if _coins_badge != null:
 		_coins_badge.text = "%d" % new_coins
 	if _coin_toast_pill != null and is_inside_tree() and not _is_session_ended:
-		if _coin_toast_tween != null and _coin_toast_tween.is_valid():
-			_coin_toast_tween.kill()
-		_coin_toast_pill.visible = true
-		_coin_toast_pill.modulate.a = 0.0
-		_coin_toast_tween = create_tween()
-		_coin_toast_tween.tween_property(_coin_toast_pill, "modulate:a", 1.0, 0.14)
-		_coin_toast_tween.tween_interval(1.9)
-		_coin_toast_tween.tween_property(_coin_toast_pill, "modulate:a", 0.0, 0.28)
-		_coin_toast_tween.tween_callback(func() -> void:
-			_coin_toast_pill.visible = false
-		)
+		UIMotion.toast(_coin_toast_pill, 1.9)
 
 
 static func _make_pill(fill_col: Color, border_col: Color, bw: int, radius: int) -> StyleBoxFlat:

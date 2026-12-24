@@ -104,6 +104,10 @@ func get_blocking_children(instance_id: int) -> Array[int]:
 	return out
 
 
+func get_item_polygon(instance_id: int) -> PackedVector2Array:
+	return _item_polys.get(instance_id, PackedVector2Array())
+
+
 func get_all_free_ids() -> Array[int]:
 	var result: Array[int] = []
 	for iid in _active_ids.keys():

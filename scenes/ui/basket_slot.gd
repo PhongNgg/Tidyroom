@@ -24,7 +24,7 @@ func _init(idx: int = 0) -> void:
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(304.0, 266.0)
+	custom_minimum_size = Vector2(304.0, 286.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_build_ui()
 
@@ -42,11 +42,11 @@ func _build_ui() -> void:
 	_bin_container.add_child(_bin_tex_rect)
 
 	# Nút Fill cỡ lớn dễ chạm ngón tay đặt gọn vào tai trên của giỏ mở
-	_fill_btn = Button.new()
-	_fill_btn.anchor_left = 0.16
-	_fill_btn.anchor_right = 0.84
+	_fill_btn = UIMotion.TouchButton.new()
+	_fill_btn.anchor_left = 0.12
+	_fill_btn.anchor_right = 0.88
 	_fill_btn.anchor_top = 0.00
-	_fill_btn.anchor_bottom = 0.27
+	_fill_btn.anchor_bottom = 0.33
 	UIThemeHelper.style_rect_button(_fill_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 24, Color("#6D3200"), 6, 8, 2, false)
 	_fill_btn.pressed.connect(func() -> void: fill_pressed.emit(slot_index))
 	_bin_container.add_child(_fill_btn)
@@ -61,7 +61,7 @@ func _build_ui() -> void:
 
 	var fill_ic := TextureRect.new()
 	fill_ic.texture = UIThemeHelper.TEX_ICON_FILL
-	fill_ic.custom_minimum_size = Vector2(28.0, 28.0)
+	fill_ic.custom_minimum_size = Vector2(40.0, 40.0)
 	fill_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fill_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fill_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -72,21 +72,21 @@ func _build_ui() -> void:
 	_fill_label.text = "Free"
 	_fill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_fill_label, 24, Color.WHITE, Color("#6D3200"), 6, true)
+	UIThemeHelper.apply_game_label_style(_fill_label, 34, Color.WHITE, Color("#6D3200"), 6, true)
 	_fill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fill_hb.add_child(_fill_label)
 
 	# Tên danh mục chữ trắng viền nâu đậm căn giữa mặt trước giỏ
 	_cat_label = Label.new()
-	_cat_label.anchor_left = 0.10
-	_cat_label.anchor_right = 0.90
+	_cat_label.anchor_left = 0.08
+	_cat_label.anchor_right = 0.92
 	_cat_label.anchor_top = 0.42
 	_cat_label.anchor_bottom = 0.76
 	_cat_label.text = "Pillow"
 	_cat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cat_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cat_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UIThemeHelper.apply_game_label_style(_cat_label, 32, Color.WHITE, Color("#6D2E00"), 7, true)
+	UIThemeHelper.apply_game_label_style(_cat_label, 40, Color.WHITE, Color("#6D2E00"), 7, true)
 	_bin_container.add_child(_cat_label)
 
 	# Bộ đếm "0/5" đặt gọn vào rãnh nâu cam đậm ở đáy mặt trước giỏ
@@ -98,17 +98,17 @@ func _build_ui() -> void:
 	_count_label.text = "0/5"
 	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_count_label, 27, Color.WHITE, Color("#5A2200"), 6, false)
+	UIThemeHelper.apply_game_label_style(_count_label, 36, Color.WHITE, Color("#5A2200"), 6, false)
 	_bin_container.add_child(_count_label)
 
 	# Nút Unlock cỡ lớn dễ chạm nổi phía dưới ổ khóa khi giỏ bị khóa
-	_unlock_btn = Button.new()
+	_unlock_btn = UIMotion.TouchButton.new()
 	_unlock_btn.text = "Unlock %d" % EconomyManager.COST_UNLOCK_BASKET_3
 	_unlock_btn.anchor_left = 0.08
 	_unlock_btn.anchor_right = 0.92
-	_unlock_btn.anchor_top = 0.54
+	_unlock_btn.anchor_top = 0.51
 	_unlock_btn.anchor_bottom = 0.89
-	UIThemeHelper.style_rect_button(_unlock_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 26, Color("#6D3200"), 6, 8, 2, false)
+	UIThemeHelper.style_rect_button(_unlock_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 34, Color("#6D3200"), 6, 8, 2, false)
 	_unlock_btn.visible = false
 	_unlock_btn.pressed.connect(func() -> void: unlock_pressed.emit())
 	_bin_container.add_child(_unlock_btn)
@@ -152,7 +152,17 @@ func update_view(state_dict: Dictionary, free_fills_left: int, can_unlock_more: 
 		_fill_label.text = "x%d" % EconomyManager.fill_tickets
 	else:
 		_fill_label.text = "%d" % EconomyManager.COST_FILL_BASKET
-	_cat_label.text = String(state_dict.get("display_name", ""))
+	var title := String(state_dict.get("display_name", ""))
+	if title != _cat_label.text:
+		_cat_label.text = title
+		# Fit long single words without splitting them across two lines.
+		var usable := maxf(custom_minimum_size.x, size.x) * 0.84 - 12.0
+		var text_size := 40
+		for word in title.split(" "):
+			var width := UIThemeHelper.FONT_DISPLAY.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+			if width > usable:
+				text_size = mini(text_size, floori(40.0 * usable / width))
+		_cat_label.add_theme_font_size_override("font_size", maxi(30, text_size))
 	_count_label.text = "%d/%d" % [int(state_dict.get("collected", 0)), int(state_dict.get("required", 0))]
 
 

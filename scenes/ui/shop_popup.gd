@@ -23,7 +23,6 @@ var _coins_list: VBoxContainer
 var _scroll: ScrollContainer
 var _toast_panel: PanelContainer
 var _toast_label: Label
-var _toast_tween: Tween
 var _active_tab: int = 0 # 0 = Spend Coins, 1 = Get Coins
 
 
@@ -96,7 +95,7 @@ func _build_ui() -> void:
 	tab_row.add_theme_constant_override("separation", 18)
 	root_v.add_child(tab_row)
 
-	_tab_spend_btn = Button.new()
+	_tab_spend_btn = UIMotion.TouchButton.new()
 	_tab_spend_btn.text = "Spend Coins"
 	_tab_spend_btn.custom_minimum_size = Vector2(416.0, 108.0)
 	_tab_spend_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -106,7 +105,7 @@ func _build_ui() -> void:
 	)
 	tab_row.add_child(_tab_spend_btn)
 
-	_tab_coins_btn = Button.new()
+	_tab_coins_btn = UIMotion.TouchButton.new()
 	_tab_coins_btn.text = "Get Coins"
 	_tab_coins_btn.custom_minimum_size = Vector2(416.0, 108.0)
 	_tab_coins_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -125,6 +124,7 @@ func _build_ui() -> void:
 
 	_scroll = ScrollContainer.new()
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scroll.scroll_deadzone = 14
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	inner.add_child(_scroll)
@@ -180,7 +180,7 @@ func _build_ui() -> void:
 	_toast_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_toast_panel.offset_left = -430.0
 	_toast_panel.offset_right = 430.0
-	_toast_panel.offset_top = -132.0
+	_toast_panel.offset_top = -174.0
 	_toast_panel.offset_bottom = -42.0
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tsb := StyleBoxFlat.new()
@@ -201,7 +201,7 @@ func _build_ui() -> void:
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UIThemeHelper.apply_game_label_style(_toast_label, 28, Color.WHITE, Color("#3B1A00"), 5, false)
+	UIThemeHelper.apply_game_label_style(_toast_label, 36, Color.WHITE, Color("#3B1A00"), 5, false)
 	_toast_panel.add_child(_toast_label)
 
 
@@ -210,15 +210,11 @@ func open_popup(initial_tab: int = 0) -> void:
 	visible = true
 	_toast_panel.visible = false
 	_select_tab(initial_tab)
-	_card_root.pivot_offset = _card_root.size * 0.5
-	_card_root.scale = Vector2(0.86, 0.86)
-	var tw := create_tween()
-	tw.tween_property(_card_root, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	UIMotion.enter(_card_root)
 
 
 func close_popup() -> void:
-	visible = false
-	closed.emit()
+	UIMotion.dismiss(self, _card_root, closed.emit)
 
 
 func _select_tab(tab_idx: int) -> void:
@@ -228,25 +224,28 @@ func _select_tab(tab_idx: int) -> void:
 	_scroll.scroll_vertical = 0
 
 	if _active_tab == 0:
-		UIThemeHelper.style_rect_button(_tab_spend_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 34, Color("#155A20"), 7, 14, 4, true)
-		UIThemeHelper.style_rect_button(_tab_coins_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 34, Color("#6D3200"), 7, 14, 4, true)
+		UIThemeHelper.style_rect_button(_tab_spend_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 40, Color("#155A20"), 7, 14, 4, true)
+		UIThemeHelper.style_rect_button(_tab_coins_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 40, Color("#6D3200"), 7, 14, 4, true)
 		_tab_spend_btn.modulate = Color.WHITE
 		_tab_coins_btn.modulate = Color(1.0, 1.0, 1.0, 0.80)
 	else:
-		UIThemeHelper.style_rect_button(_tab_spend_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 34, Color("#6D3200"), 7, 14, 4, true)
-		UIThemeHelper.style_rect_button(_tab_coins_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 34, Color("#155A20"), 7, 14, 4, true)
+		UIThemeHelper.style_rect_button(_tab_spend_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 40, Color("#6D3200"), 7, 14, 4, true)
+		UIThemeHelper.style_rect_button(_tab_coins_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 40, Color("#155A20"), 7, 14, 4, true)
 		_tab_spend_btn.modulate = Color(1.0, 1.0, 1.0, 0.80)
 		_tab_coins_btn.modulate = Color.WHITE
 
 	_refresh_all()
+	UIMotion.enter(_scroll, 0.0, 0.98)
 
 
 func _refresh_all() -> void:
 	_coins_lbl.text = "%d" % EconomyManager.coins
 	_lives_lbl.text = "%d/%d" % [EconomyManager.lives, EconomyManager.MAX_LIVES]
 	_tickets_lbl.text = "%d" % EconomyManager.fill_tickets
-	_rebuild_spend_tab()
-	_rebuild_coins_tab()
+	if _active_tab == 0:
+		_rebuild_spend_tab()
+	else:
+		_rebuild_coins_tab()
 
 
 func _rebuild_spend_tab() -> void:
@@ -379,7 +378,7 @@ func _rebuild_coins_tab() -> void:
 	note.text = "Real-money purchases (Google Play / App Store IAP) are prepared and will be activated at store launch."
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 22)
+	note.add_theme_font_size_override("font_size", 28)
 	note.add_theme_color_override("font_color", Color("#9B6B38"))
 	_coins_list.add_child(note)
 
@@ -450,7 +449,9 @@ func _make_item_row(
 
 	var t_lbl := Label.new()
 	t_lbl.text = title_txt
-	t_lbl.add_theme_font_size_override("font_size", 32)
+	t_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t_lbl.add_theme_font_size_override("font_size", 38)
 	t_lbl.add_theme_color_override("font_color", Color("#5A2800"))
 	title_h.add_child(t_lbl)
 
@@ -468,23 +469,23 @@ func _make_item_row(
 		title_h.add_child(b_pill)
 		var b_lbl := Label.new()
 		b_lbl.text = badge_txt
-		b_lbl.add_theme_font_size_override("font_size", 18)
+		b_lbl.add_theme_font_size_override("font_size", 23)
 		b_lbl.add_theme_color_override("font_color", Color.WHITE)
 		b_pill.add_child(b_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.text = subtitle_txt
 	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub_lbl.add_theme_font_size_override("font_size", 23)
+	sub_lbl.add_theme_font_size_override("font_size", 29)
 	sub_lbl.add_theme_color_override("font_color", Color("#8A5A2B"))
 	info_v.add_child(sub_lbl)
 
 	# Nút hành động ĐỒNG KÍCH THƯỚC (244x104), viền trắng sắc nét tối ưu chạm Mobile
-	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(244.0, 104.0)
+	var btn := UIMotion.TouchButton.new()
+	btn.custom_minimum_size = Vector2(244.0, 118.0)
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	btn.disabled = is_disabled
-	UIThemeHelper.style_rect_button(btn, btn_tex, 32, btn_outline, 7, 12, 4, true)
+	UIThemeHelper.style_rect_button(btn, btn_tex, 38, btn_outline, 7, 12, 4, true)
 	btn.pressed.connect(func() -> void:
 		if on_pressed.is_valid():
 			on_pressed.call()
@@ -501,8 +502,9 @@ func _make_item_row(
 		btn.add_child(bh)
 
 		var c_ic := TextureRect.new()
+		c_ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		c_ic.texture = UIThemeHelper.TEX_COIN
-		c_ic.custom_minimum_size = Vector2(38.0, 38.0)
+		c_ic.custom_minimum_size = Vector2(54.0, 54.0)
 		c_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		c_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		c_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -512,7 +514,7 @@ func _make_item_row(
 		var c_lbl := Label.new()
 		c_lbl.text = btn_txt
 		c_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		UIThemeHelper.apply_game_label_style(c_lbl, 32, Color.WHITE, btn_outline, 7, true)
+		UIThemeHelper.apply_game_label_style(c_lbl, 40, Color.WHITE, btn_outline, 7, true)
 		c_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bh.add_child(c_lbl)
 	else:
@@ -543,7 +545,8 @@ func _add_balance_pill(parent: HBoxContainer, icon_tex: Texture2D, init_txt: Str
 
 	var ic := TextureRect.new()
 	ic.texture = icon_tex
-	ic.custom_minimum_size = Vector2(40.0, 40.0)
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	ic.custom_minimum_size = Vector2(54.0, 54.0)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -551,7 +554,7 @@ func _add_balance_pill(parent: HBoxContainer, icon_tex: Texture2D, init_txt: Str
 
 	var lbl := Label.new()
 	lbl.text = init_txt
-	lbl.add_theme_font_size_override("font_size", 32)
+	lbl.add_theme_font_size_override("font_size", 38)
 	lbl.add_theme_color_override("font_color", Color("#6D3200"))
 	hb.add_child(lbl)
 	return lbl
@@ -561,7 +564,7 @@ func _add_section_header(parent: VBoxContainer, txt: String) -> void:
 	var lbl := Label.new()
 	lbl.text = txt
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	lbl.add_theme_font_size_override("font_size", 24)
+	lbl.add_theme_font_size_override("font_size", 32)
 	lbl.add_theme_color_override("font_color", Color("#9E5B16"))
 	parent.add_child(lbl)
 
@@ -583,13 +586,4 @@ func _on_iap_unavailable(_sku_id: String, message: String) -> void:
 
 func _show_toast(msg: String) -> void:
 	_toast_label.text = msg
-	_toast_panel.visible = true
-	_toast_panel.modulate.a = 1.0
-	if _toast_tween != null and _toast_tween.is_valid():
-		_toast_tween.kill()
-	_toast_tween = create_tween()
-	_toast_tween.tween_interval(2.0)
-	_toast_tween.tween_property(_toast_panel, "modulate:a", 0.0, 0.28)
-	_toast_tween.tween_callback(func() -> void:
-		_toast_panel.visible = false
-	)
+	UIMotion.toast(_toast_panel, 2.0)

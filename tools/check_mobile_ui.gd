@@ -1,0 +1,123 @@
+extends SceneTree
+## godot --headless --script tools/check_mobile_ui.gd
+
+var _failures := 0
+var _taps := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		_failures += 1
+
+
+func _touch(index: int, pos: Vector2, pressed: bool, canceled: bool = false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = pos
+	event.index = index
+	event.pressed = pressed
+	event.canceled = canceled
+	root.push_input(event, true)
+
+
+func _drag(index: int, from: Vector2, to: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = to
+	event.relative = to - from
+	root.push_input(event, true)
+
+
+func _click(pos: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = pos
+	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func _run() -> void:
+	root.size = Vector2i(540, 960)
+	await process_frame
+	var game = load("res://scenes/gameplay/game_screen.gd").new()
+	root.add_child(game)
+	game.start_level(3, false)
+	await create_timer(0.45).timeout
+	var camera: RoomCamera = game._room_world.camera
+	_check(camera.zoom == Vector2.ONE * 1.75, "Incorrect initial zoom")
+	# Never change inventory or progress when testing synthetic input.
+	camera.tap_detected.disconnect(game._room_world._on_camera_tap)
+	camera.tap_detected.connect(func(_pos: Vector2) -> void: _taps += 1)
+	var a := Vector2(370, 1130)
+	var b := Vector2(670, 1130)
+	_touch(0, a, true)
+	_touch(0, a, false)
+	_check(_taps == 1, "Single tap should be delivered once")
+	_touch(0, a, true)
+	_touch(0, a, false, true)
+	_touch(0, a, true)
+	_touch(1, b, true)
+	var center := root.get_visible_rect().size * 0.5
+	var anchor := camera.position + ((a + b) * 0.5 - center) / camera.zoom
+	var moved := b + Vector2(110, 0)
+	_drag(1, b, moved)
+	_check(camera.zoom.x > 1.75, "Pinch failed")
+	var after := camera.position + ((a + moved) * 0.5 - center) / camera.zoom
+	_check(after.distance_to(anchor) < 0.5, "Pinch midpoint drift")
+	_touch(1, moved, false)
+	_touch(0, a, false)
+	_touch(2, a, true)
+	_drag(2, a, Vector2(300, 280))
+	_touch(2, Vector2(300, 280), false)
+	_check(not camera.is_interacting() and _taps == 1, "Canceled touch, pinch or pan produced a tap")
+	camera.reset_view(false)
+	_touch(0, a, true)
+	camera.input_enabled = false
+	camera.input_enabled = true
+	_touch(0, a, false)
+	_check(not camera.is_interacting() and _taps == 1, "Stale touch survived a modal")
+	var target := Vector2(520, 650)
+	camera.reveal_hint(target, true)
+	_check(camera.is_visible_target((target - camera.position) * camera.zoom + center), "Hint stayed offscreen")
+	_check(camera.zoom == Vector2.ONE * 1.75, "Hint changed the zoom")
+	var settings: BaseButton = game._top_bar.get_child(-1)
+	var pos := settings.get_global_rect().get_center()
+	_click(pos, true)
+	await create_timer(0.10).timeout
+	_check(settings.scale.x < 1.0, "Button press did not animate")
+	_click(pos, false)
+	await create_timer(0.32).timeout
+	_check(settings.scale.is_equal_approx(Vector2.ONE), "Button did not return to rest")
+	_check(game._settings_popup.visible and not camera.input_enabled, "Pause did not capture input")
+	var close: BaseButton = game._settings_popup._card_root.get_child(-1)
+	var x := close.get_global_rect().get_center()
+	_click(x, true)
+	_click(x, false)
+	_click(x, true)
+	_click(x, false)
+	await create_timer(0.24).timeout
+	_check(not game._settings_popup.visible and camera.input_enabled, "Dismiss did not restore input")
+	game._show_combo_banner(3)
+	var y: float = game._toast.get_meta(&"_toast_offsets").x
+	await create_timer(0.08).timeout
+	game._show_toast("One slot left!", Color.RED, 0.30)
+	game._show_combo_banner(4)
+	await create_timer(0.28).timeout
+	_check(game._toast_label.text == "One slot left!", "Combo replaced a warning")
+	_check(absf(game._toast.offset_top - y) < 1.0 and game._toast.size.y <= 120.0, "Toast layout drift")
+	await create_timer(0.52).timeout
+	_check(not game._toast.visible, "Toast stayed visible")
+	var slot = game._basket_slots_ui[0]
+	var catalog := ContentCatalog.new()
+	catalog.build_default_catalog()
+	for category: CategoryDef in catalog.categories.values():
+		slot.update_view({"unlocked": true, "has_order": true, "display_name": category.display_name}, 3)
+		await process_frame
+		_check(slot._cat_label.get_line_count() <= 2, "Basket label overflow: " + category.display_name)
+		_check(slot._cat_label.get_rect().end.y <= slot._count_label.position.y + 6, "Basket counter overlap: " + category.display_name)
+	print("Mobile UI failures: ", _failures)
+	quit(1 if _failures else 0)

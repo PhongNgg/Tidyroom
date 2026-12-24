@@ -11,8 +11,27 @@ uniform float dim_factor : hint_range(0.3, 1.0) = 1.0;
 uniform float desaturate : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 dim_tint : source_color = vec3(0.92, 0.94, 1.0);
 
+// Fragment COLOR already includes the texture. Preserve just the node tint.
+varying vec4 vertex_tint;
+void vertex() {
+	vertex_tint = COLOR;
+}
+
 void fragment() {
-	vec4 tex = texture(TEXTURE, UV);
+	// Sample the base image even for narrow, non-power-of-two sprites. Average
+	// four subpixels only when shrinking enough to make thin edges shimmer.
+	vec2 dx = dFdx(UV);
+	vec2 dy = dFdy(UV);
+	vec2 span = (abs(dx) + abs(dy)) / TEXTURE_PIXEL_SIZE;
+	vec4 tex;
+	if (max(span.x, span.y) > 2.5) {
+		vec2 a = (dx + dy) * 0.25;
+		vec2 b = (dx - dy) * 0.25;
+		tex = 0.25 * (texture(TEXTURE, UV + a) + texture(TEXTURE, UV - a)
+				+ texture(TEXTURE, UV + b) + texture(TEXTURE, UV - b));
+	} else {
+		tex = texture(TEXTURE, UV);
+	}
 	vec3 rgb = tex.rgb;
 
 	// Làm tối & giảm bão hòa nhẹ theo chiều sâu che khuất (chỉ chạy khi vật bị đè)
@@ -50,5 +69,5 @@ void fragment() {
 		}
 	}
 
-	COLOR = vec4(rgb, out_a) * COLOR;
+	COLOR = vec4(rgb, out_a) * vertex_tint;
 }

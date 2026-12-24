@@ -7,6 +7,8 @@ extends Control
 const TEX_BTN_BLUE := preload("res://assets/sprites/ui/btn_blue_pill.webp")
 const TEX_MASCOT := preload("res://assets/icons/android/ic_launcher_192.png")
 
+var _card: PanelContainer
+var _viewer_card: PanelContainer
 var _summary_label: Label
 var _grid: GridContainer
 var _viewer_overlay: Control
@@ -28,6 +30,7 @@ func _build_ui() -> void:
 	add_child(bg)
 
 	var card := PanelContainer.new()
+	_card = card
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	card.offset_left = -480.0
 	card.offset_right = 480.0
@@ -60,12 +63,13 @@ func _build_ui() -> void:
 
 	_summary_label = Label.new()
 	_summary_label.text = "0 / 10 Rooms Unlocked"
-	_summary_label.add_theme_font_size_override("font_size", 22)
+	_summary_label.add_theme_font_size_override("font_size", 30)
 	_summary_label.add_theme_color_override("font_color", Color("#546E7A"))
 	title_v.add_child(_summary_label)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.scroll_deadzone = 14
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 
@@ -79,7 +83,7 @@ func _build_ui() -> void:
 	var close_btn := UIThemeHelper.make_popup_button("Close", UIThemeHelper.TEX_BTN_BLUE_RECT, Color("#0E3C75"), 32)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
-		visible = false
+		UIMotion.dismiss(self, _card)
 	)
 	v.add_child(close_btn)
 
@@ -95,6 +99,7 @@ func _build_ui() -> void:
 	_viewer_overlay.add_child(vbg)
 
 	var pcard := PanelContainer.new()
+	_viewer_card = pcard
 	pcard.set_anchors_preset(Control.PRESET_CENTER)
 	pcard.offset_left = -430.0
 	pcard.offset_right = 430.0
@@ -120,14 +125,14 @@ func _build_ui() -> void:
 
 	_viewer_meta = Label.new()
 	_viewer_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_viewer_meta.add_theme_font_size_override("font_size", 24)
+	_viewer_meta.add_theme_font_size_override("font_size", 30)
 	_viewer_meta.add_theme_color_override("font_color", Color("#455A64"))
 	pv.add_child(_viewer_meta)
 
 	var close_viewer := UIThemeHelper.make_popup_button("Back to Album", UIThemeHelper.TEX_BTN_BLUE_RECT, Color("#0E3C75"), 30)
 	close_viewer.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
-		_viewer_overlay.visible = false
+		UIMotion.dismiss(_viewer_overlay, _viewer_card)
 	)
 	pv.add_child(close_viewer)
 
@@ -136,6 +141,7 @@ func open_album() -> void:
 	_viewer_overlay.visible = false
 	_rebuild_grid()
 	visible = true
+	UIMotion.enter(_card)
 
 
 func _rebuild_grid() -> void:
@@ -227,7 +233,7 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 		var lock_lbl := Label.new()
 		lock_lbl.text = "Clear to Unlock!"
 		lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lock_lbl.add_theme_font_size_override("font_size", 22)
+		lock_lbl.add_theme_font_size_override("font_size", 30)
 		lock_lbl.add_theme_color_override("font_color", Color("#ECEFF1"))
 		lock_lbl.add_theme_color_override("font_outline_color", Color("#111622"))
 		lock_lbl.add_theme_constant_override("outline_size", 5)
@@ -236,7 +242,7 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 	var name_lbl := Label.new()
 	name_lbl.text = bp.display_name
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 24)
+	name_lbl.add_theme_font_size_override("font_size", 30)
 	name_lbl.add_theme_color_override("font_color", Color("#1D3557"))
 	v.add_child(name_lbl)
 
@@ -247,12 +253,12 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 	else:
 		meta_lbl.text = "Not tidied yet"
 	meta_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	meta_lbl.add_theme_font_size_override("font_size", 18)
+	meta_lbl.add_theme_font_size_override("font_size", 24)
 	meta_lbl.add_theme_color_override("font_color", Color("#607D8B"))
 	v.add_child(meta_lbl)
 
 	if is_unlocked:
-		var view_btn := Button.new()
+		var view_btn := UIMotion.TouchButton.new()
 		view_btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		view_btn.flat = true
 		view_btn.pressed.connect(func() -> void:
@@ -273,6 +279,7 @@ func _open_viewer(bp: RoomBlueprint, rec: Dictionary, medal_txt: String) -> void
 		clears, best_sec / 60, best_sec % 60
 	]
 	_viewer_overlay.visible = true
+	UIMotion.enter(_viewer_card)
 
 
 static func _make_style(fill_col: Color, border_col: Color, bw: int, radius: int) -> StyleBoxFlat:

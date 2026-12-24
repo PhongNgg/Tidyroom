@@ -63,7 +63,7 @@ func is_item_inside_spawn_zones(center: Vector2, item_size: Vector2, rot_deg: fl
 		var safe := room_bounds.grow(-48.0)
 		return safe.has_point(center)
 	for zi in range(spawn_zones.size()):
-		var m := margin_ratio if zi == 0 else minf(margin_ratio, 0.22)
+		var m := margin_ratio if zi == 0 else minf(margin_ratio, 0.10)
 		if is_item_inside_zone(zi, center, item_size, rot_deg, m):
 			return true
 	return false
@@ -74,13 +74,17 @@ func sample_point_in_zone(zone_idx: int, rng: RandomNumberGenerator, item_size: 
 		return sample_point_in_zones(rng, item_size, rot_deg)
 	var poly: PackedVector2Array = spawn_zones[zone_idx]
 	var aabb := _compute_polygon_aabb(poly)
-	var m := margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.22)
+	var m := margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.10)
 	var check_fp := item_size.x > 0.0 and item_size.y > 0.0
 	for _attempt in range(44):
-		var candidate := Vector2(
-			rng.randf_range(aabb.position.x, aabb.end.x),
-			rng.randf_range(aabb.position.y, aabb.end.y)
-		)
+		var candidate: Vector2
+		if zone_idx > 0 and poly.size() == 4:
+			# Sample along the shelf, avoiding rejection across its mostly empty AABB.
+			var u := rng.randf_range(0.06, 0.94)
+			var v := rng.randf_range(0.06, 0.94)
+			candidate = poly[0].lerp(poly[1], u).lerp(poly[3].lerp(poly[2], u), v)
+		else:
+			candidate = Vector2(rng.randf_range(aabb.position.x, aabb.end.x), rng.randf_range(aabb.position.y, aabb.end.y))
 		if check_fp:
 			if is_item_inside_zone(zone_idx, candidate, item_size, rot_deg, m):
 				return candidate

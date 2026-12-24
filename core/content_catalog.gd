@@ -184,73 +184,13 @@ func _register_all_room_blueprints() -> void:
 		if ResourceLoader.exists(room_tex_path):
 			bp.background_texture = ResourceLoader.load(room_tex_path) as Texture2D
 
-		# Đa vùng thả đồ chuẩn Tidy Room!: Zone 0 = sàn chính, Zone 1..K = bề mặt nội thất (bàn, ghế, giường, kệ, quầy, bồn tắm...)
-		# Bắt buộc đồng bộ 1-1 với ROOM_ZONES trong tools/bake_starter_levels.py.
-		var main_floor: PackedVector2Array
-		if bp.id == &"cinema_lobby":
-			main_floor = PackedVector2Array([
-				Vector2(-28.0, -141.0),
-				Vector2(430.0, 106.0),
-				Vector2(507.0, 331.0),
-				Vector2(-14.0, 690.0),
-				Vector2(-542.0, 331.0),
-				Vector2(-486.0, 77.0),
-			])
-		else:
-			main_floor = PackedVector2Array([
-				Vector2(0.0, -127.0),
-				Vector2(542.0, 148.0),
-				Vector2(556.0, 458.0),
-				Vector2(0.0, 845.0),
-				Vector2(-556.0, 458.0),
-				Vector2(-542.0, 148.0),
-			])
-		var zones: Array[PackedVector2Array] = [main_floor]
-		var weights := PackedFloat32Array([0.70])
-		match bp.id:
-			&"study_desk":
-				zones.append(PackedVector2Array([Vector2(-220.0, -165.0), Vector2(-110.0, -95.0), Vector2(-430.0, 90.0), Vector2(-540.0, 20.0)]))
-				weights = PackedFloat32Array([0.74, 0.26])
-			&"cozy_kitchen":
-				zones.append(PackedVector2Array([Vector2(-630.0, -10.0), Vector2(-30.0, -355.0), Vector2(65.0, -300.0), Vector2(-535.0, 50.0)]))
-				zones.append(PackedVector2Array([Vector2(65.0, -300.0), Vector2(560.0, -10.0), Vector2(465.0, 50.0), Vector2(-35.0, -240.0)]))
-				zones.append(PackedVector2Array([Vector2(555.0, -10.0), Vector2(635.0, 40.0), Vector2(490.0, 135.0), Vector2(410.0, 85.0)]))
-				weights = PackedFloat32Array([0.66, 0.14, 0.14, 0.06])
-			&"living_room":
-				zones.append(PackedVector2Array([Vector2(-570.0, 35.0), Vector2(-270.0, -140.0), Vector2(-200.0, -100.0), Vector2(-500.0, 75.0)]))
-				zones.append(PackedVector2Array([Vector2(195.0, -95.0), Vector2(515.0, 90.0), Vector2(440.0, 135.0), Vector2(120.0, -50.0)]))
-				weights = PackedFloat32Array([0.68, 0.18, 0.14])
-			&"mini_cafe":
-				zones.append(PackedVector2Array([Vector2(0.0, -250.0), Vector2(450.0, 10.0), Vector2(340.0, 75.0), Vector2(-110.0, -185.0)]))
-				zones.append(PackedVector2Array([Vector2(475.0, -60.0), Vector2(625.0, 25.0), Vector2(565.0, 60.0), Vector2(415.0, -25.0)]))
-				weights = PackedFloat32Array([0.68, 0.22, 0.10])
-			&"bedroom_nook":
-				zones.append(PackedVector2Array([Vector2(30.0, -165.0), Vector2(170.0, -85.0), Vector2(-230.0, 145.0), Vector2(-370.0, 65.0)]))
-				zones.append(PackedVector2Array([Vector2(320.0, -60.0), Vector2(430.0, 5.0), Vector2(330.0, 65.0), Vector2(220.0, 0.0)]))
-				weights = PackedFloat32Array([0.66, 0.26, 0.08])
-			&"art_studio":
-				zones.append(PackedVector2Array([Vector2(-110.0, -230.0), Vector2(130.0, -95.0), Vector2(-120.0, 45.0), Vector2(-360.0, -85.0)]))
-				zones.append(PackedVector2Array([Vector2(555.0, -470.0), Vector2(805.0, -325.0), Vector2(730.0, -275.0), Vector2(475.0, -420.0)]))
-				weights = PackedFloat32Array([0.74, 0.18, 0.08])
-			&"cinema_lobby":
-				zones.append(PackedVector2Array([Vector2(185.0, -350.0), Vector2(685.0, -95.0), Vector2(610.0, -25.0), Vector2(115.0, -285.0)]))
-				zones.append(PackedVector2Array([Vector2(-85.0, -420.0), Vector2(-85.0, -335.0), Vector2(-760.0, 45.0), Vector2(-795.0, -25.0)]))
-				zones.append(PackedVector2Array([Vector2(705.0, -45.0), Vector2(860.0, 45.0), Vector2(790.0, 140.0), Vector2(600.0, 35.0)]))
-				weights = PackedFloat32Array([0.62, 0.18, 0.12, 0.08])
-			&"bathroom_vanity":
-				zones.append(PackedVector2Array([Vector2(-360.0, -220.0), Vector2(-245.0, -150.0), Vector2(-610.0, 60.0), Vector2(-725.0, -10.0)]))
-				zones.append(PackedVector2Array([Vector2(140.0, -155.0), Vector2(540.0, 75.0), Vector2(415.0, 180.0), Vector2(25.0, -55.0)]))
-				weights = PackedFloat32Array([0.66, 0.16, 0.18])
-			&"kids_playroom":
-				zones.append(PackedVector2Array([Vector2(-430.0, -170.0), Vector2(-360.0, -125.0), Vector2(-765.0, 110.0), Vector2(-835.0, 65.0)]))
-				zones.append(PackedVector2Array([Vector2(430.0, -165.0), Vector2(835.0, 70.0), Vector2(765.0, 115.0), Vector2(360.0, -120.0)]))
-				zones.append(PackedVector2Array([Vector2(0.0, -240.0), Vector2(175.0, -130.0), Vector2(0.0, -25.0), Vector2(-175.0, -130.0)]))
-				weights = PackedFloat32Array([0.64, 0.12, 0.12, 0.12])
-			&"retro_garage":
-				zones.append(PackedVector2Array([Vector2(125.0, -215.0), Vector2(775.0, 145.0), Vector2(690.0, 195.0), Vector2(40.0, -165.0)]))
-				weights = PackedFloat32Array([0.72, 0.28])
-		bp.spawn_zones = zones
-		bp.spawn_zone_weights = weights
+		var surfaces: Dictionary = preload("res://core/room_surfaces.gd").ZONES[String(bp.id)]
+		for row: Array in surfaces.values():
+			bp.spawn_zone_weights.append(float(row[0]) / 100.0)
+			var polygon := PackedVector2Array()
+			for i in range(1, row.size(), 2):
+				polygon.append(Vector2(row[i], row[i + 1]))
+			bp.spawn_zones.append(polygon)
 		bp.static_furniture_rects = [
 			Rect2(Vector2(-470.0, -430.0), Vector2(220.0, 160.0)),
 			Rect2(Vector2(240.0, -420.0), Vector2(220.0, 150.0)),

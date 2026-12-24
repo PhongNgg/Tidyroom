@@ -4,15 +4,27 @@ extends Camera2D
 ## với ngưỡng deadzone 14px phân biệt Tap vs Drag và tự động giới hạn biên trong khung phòng.
 
 signal tap_detected(world_pos: Vector2)
+signal gesture_started
 
 const DEFAULT_ZOOM_MULTIPLIER := 1.75
-const MIN_ZOOM := 0.95
+const MIN_ZOOM := 0.54
+const HUD_HEIGHT := 606.0
 const MAX_ZOOM := 3.20
 const TAP_DEADZONE_PX := 14.0
 
 var room_bounds: Rect2 = Rect2(Vector2(-560.0, -560.0), Vector2(1120.0, 1200.0))
 var bg_world_rect: Rect2 = Rect2()
-var input_enabled: bool = true
+var _play_area := Rect2()
+var _bottom_inset := 0.0
+var input_enabled: bool = true:
+	set(value):
+		input_enabled = value
+		if not value:
+			_cancel_input()
+
+var _focus_tween: Tween
+var _pinch_center := Vector2.ZERO
+var _hud_bottom := HUD_HEIGHT
 
 var _touches: Dictionary = {} # touch_index -> Vector2 (screen pos)
 var _touch_start_pos: Vector2 = Vector2.ZERO
@@ -31,29 +43,31 @@ func _ready() -> void:
 		)
 
 
-func setup_bounds(bounds: Rect2, backdrop_rect: Rect2 = Rect2()) -> void:
+func setup_bounds(bounds: Rect2, backdrop_rect: Rect2 = Rect2(), play_area: Rect2 = Rect2(), bottom_inset: float = 0.0) -> void:
 	room_bounds = bounds.grow(110.0)
 	bg_world_rect = backdrop_rect
+	_play_area = play_area
+	_bottom_inset = bottom_inset
 	reset_view(false)
 
 
 func reset_view(animate: bool = true, duration: float = 0.25, overview: bool = false) -> void:
 	# Tự động cân bằng khung hình phòng theo chiều cao/rộng màn hình (9:20, 9:16, 3:4 Tablet)
 	var vp_sz := get_viewport().get_visible_rect().size if is_inside_tree() and get_viewport() != null else Vector2(1080.0, 1920.0)
-	# Khoảng HUD trên ~490px, HUD đáy ~135px -> dịch tâm camera nhẹ theo tỷ lệ chiều cao
-	var extra_h := maxf(0.0, vp_sz.y - 1920.0)
-	# Nếu màn hình rộng hơn 1080 (Tablet 3:4 / Desktop), hơi zoom-in nhẹ vừa vặn để phòng đầy đặn không bị lọt thỏm
-	var base_zoom := 1.0
-	if vp_sz.x > 1180.0:
-		base_zoom = clampf(vp_sz.x / 1380.0, 1.0, 1.15)
-	if not overview:
-		base_zoom = clampf(base_zoom * DEFAULT_ZOOM_MULTIPLIER, MIN_ZOOM, MAX_ZOOM)
+	var safe := UIThemeHelper.get_safe_margins(get_viewport())
+	_hud_bottom = HUD_HEIGHT + float(safe["top"])
+	var bottom := maxf(_bottom_inset, float(safe.get("bottom", 0.0)))
+	var available := vp_sz - Vector2(0.0, _hud_bottom + bottom)
+	var area := _play_area if _play_area.has_area() else room_bounds
+	var fit := minf(available.x / area.size.x, available.y / area.size.y)
+	var base_zoom := DEFAULT_ZOOM_MULTIPLIER
+	var center := area.get_center() - Vector2.DOWN * (_hud_bottom - bottom) * 0.5 / base_zoom
+	if overview:
+		base_zoom = clampf(fit, MIN_ZOOM, 1.0)
+		center = Vector2(0.0, 60.0)
 	var target_zoom := Vector2(base_zoom, base_zoom)
-	var base_y := 60.0 if overview else -105.0
-	var target_pos := clamp_world_pos(Vector2(0.0, base_y - extra_h * 0.14), base_zoom)
-	_touches.clear()
-	_mouse_down = false
-	_is_dragging = false
+	var target_pos := clamp_world_pos(center, base_zoom)
+	_cancel_input()
 	if animate and is_inside_tree():
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(self, "position", target_pos, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -63,62 +77,130 @@ func reset_view(animate: bool = true, duration: float = 0.25, overview: bool = f
 		zoom = target_zoom
 
 
+func _cancel_input() -> void:
+	_touches.clear()
+	_mouse_down = false
+	_is_dragging = false
+	_pinch_start_dist = 0.0
+	_stop_focus()
+
+
+func _stop_focus() -> void:
+	if _focus_tween != null and _focus_tween.is_valid():
+		_focus_tween.kill()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cancel_input()
+
+
+func is_interacting() -> bool:
+	return _mouse_down or not _touches.is_empty()
+
+
+func _target_area() -> Rect2:
+	var vp := get_viewport_rect().size
+	return Rect2(0.0, _hud_bottom, vp.x, vp.y - _hud_bottom - _bottom_inset).grow(-88.0)
+
+
+func is_visible_target(screen: Vector2) -> bool:
+	return _target_area().has_point(screen)
+
+
+func reveal_hint(point: Vector2, immediate: bool = false) -> void:
+	if is_interacting():
+		return
+	var vp := get_viewport_rect().size
+	var screen := (point - position) * zoom + vp * 0.5
+	var safe := _target_area()
+	if safe.has_point(screen):
+		return
+	var target := clamp_world_pos(point - (safe.get_center() - vp * 0.5) / zoom)
+	_stop_focus()
+	if immediate:
+		position = target
+		force_update_scroll()
+	else:
+		_focus_tween = create_tween()
+		_focus_tween.tween_property(self, "position", target, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
+	var center := get_viewport_rect().size * 0.5
+	var anchor := position + (before - center) / zoom
+	zoom = Vector2.ONE * clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
+	position = clamp_world_pos(anchor - (after - center) / zoom)
+
+
+func _input(event: InputEvent) -> void:
+	# Finish only room gestures here, even when a finger slides over the HUD.
+	if _mouse_down and event is InputEventMouseButton and not event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		if event.position.y < _hud_bottom:
+			_mouse_down = false
+			_is_dragging = false
+	if not input_enabled or _touches.is_empty():
+		return
+	if event is InputEventScreenTouch and not event.pressed and _touches.has(event.index):
+		var tap: bool = _touches.size() == 1 and not _is_dragging and not event.canceled
+		_touches.erase(event.index)
+		_pinch_start_dist = 0.0
+		if _touches.is_empty():
+			_is_dragging = false
+		if tap and event.position.y >= _hud_bottom and event.position.distance_to(_touch_start_pos) < TAP_DEADZONE_PX:
+			_handle_tap_screen_pos(event.position)
+	elif event is InputEventScreenDrag and _touches.has(event.index):
+		_touches[event.index] = event.position
+		if _touches.size() == 1:
+			if not _is_dragging and event.position.distance_to(_touch_start_pos) >= TAP_DEADZONE_PX:
+				_is_dragging = true
+			if _is_dragging:
+				position -= event.relative / zoom.x
+				_clamp_position()
+		elif _pinch_start_dist > 0.0:
+			var pts := _touches.values()
+			var midpoint: Vector2 = (pts[0] + pts[1]) * 0.5
+			var distance: float = pts[0].distance_to(pts[1])
+			_zoom_at(_pinch_center, midpoint, _pinch_start_zoom * distance / _pinch_start_dist)
+			_pinch_center = midpoint
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
-
-	# --- 1. MOBILE MULTI-TOUCH ---
-	if event is InputEventScreenTouch:
-		var ev := event as InputEventScreenTouch
-		if ev.pressed:
-			_touches[ev.index] = ev.position
-			if _touches.size() == 1:
-				_touch_start_pos = ev.position
-				_is_dragging = false
-			elif _touches.size() == 2:
-				_is_dragging = true
-				var pts := _touches.values()
-				_pinch_start_dist = maxf(1.0, (pts[0] as Vector2).distance_to(pts[1] as Vector2))
-				_pinch_start_zoom = zoom.x
-		else:
-			var was_single_tap := (_touches.size() == 1 and not _is_dragging)
-			_touches.erase(ev.index)
-			if was_single_tap:
-				_handle_tap_screen_pos(ev.position)
-			if _touches.size() < 2:
-				_pinch_start_dist = 0.0
-
-	elif event is InputEventScreenDrag:
-		var ev := event as InputEventScreenDrag
-		_touches[ev.index] = ev.position
+	if event is InputEventScreenTouch and event.pressed:
+		if event.position.y < _hud_bottom or _touches.size() >= 2:
+			return
+		_stop_focus()
+		gesture_started.emit()
+		_touches[event.index] = event.position
 		if _touches.size() == 1:
-			if not _is_dragging and ev.position.distance_to(_touch_start_pos) >= TAP_DEADZONE_PX:
-				_is_dragging = true
-			if _is_dragging:
-				position -= ev.relative / zoom.x
-				_clamp_position()
-		elif _touches.size() >= 2 and _pinch_start_dist > 0.0:
+			_touch_start_pos = event.position
+			_is_dragging = false
+		else:
+			_is_dragging = true
 			var pts := _touches.values()
-			var curr_dist := (pts[0] as Vector2).distance_to(pts[1] as Vector2)
-			var new_z := clampf(_pinch_start_zoom * (curr_dist / _pinch_start_dist), MIN_ZOOM, MAX_ZOOM)
-			zoom = Vector2(new_z, new_z)
-			_clamp_position()
-
+			_pinch_start_dist = maxf(1.0, pts[0].distance_to(pts[1]))
+			_pinch_center = (pts[0] + pts[1]) * 0.5
+			_pinch_start_zoom = zoom.x
 	elif event is InputEventMagnifyGesture:
 		var ev := event as InputEventMagnifyGesture
-		var new_z := clampf(zoom.x * ev.factor, MIN_ZOOM, MAX_ZOOM)
-		zoom = Vector2(new_z, new_z)
-		_clamp_position()
-
-	# --- 2. DESKTOP MOUSE (Test nhanh trên PC, bỏ qua chuột giả lập từ cảm ứng Mobile) ---
+		_stop_focus()
+		gesture_started.emit()
+		_zoom_at(ev.position, ev.position, zoom.x * ev.factor)
 	elif event is InputEventMouseButton:
 		if event.device == InputEvent.DEVICE_ID_EMULATION:
 			return
 		var ev := event as InputEventMouseButton
+		if ev.pressed:
+			if ev.position.y < _hud_bottom:
+				return
+			_stop_focus()
+			gesture_started.emit()
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
-			_zoom_step(1.12)
+			_zoom_at(ev.position, ev.position, zoom.x * 1.12)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
-			_zoom_step(0.89)
+			_zoom_at(ev.position, ev.position, zoom.x * 0.89)
 		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.pressed:
 				_mouse_down = true
@@ -127,6 +209,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				var was_click := (_mouse_down and not _is_dragging)
 				_mouse_down = false
+				_is_dragging = false
 				if was_click:
 					_handle_tap_screen_pos(ev.position)
 		elif ev.button_index == MOUSE_BUTTON_RIGHT:
@@ -147,12 +230,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _handle_tap_screen_pos(screen_pos: Vector2) -> void:
 	var world_pos := get_canvas_transform().affine_inverse() * screen_pos
 	tap_detected.emit(world_pos)
-
-
-func _zoom_step(factor: float) -> void:
-	var new_z := clampf(zoom.x * factor, MIN_ZOOM, MAX_ZOOM)
-	zoom = Vector2(new_z, new_z)
-	_clamp_position()
 
 
 func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
@@ -181,13 +258,13 @@ func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
 		var lim_max_x := minf(bg_max_x, room_bounds.end.x * 0.72)
 		cx = clampf(pos.x, minf(lim_min_x, lim_max_x), maxf(lim_min_x, lim_max_x))
 
-	var bg_min_y := bg_world_rect.position.y + half_view.y
+	var bg_min_y := bg_world_rect.position.y + half_view.y - _hud_bottom / z
 	var bg_max_y := bg_world_rect.end.y - half_view.y
 	var cy: float
 	if bg_min_y > bg_max_y:
 		cy = bg_world_rect.get_center().y
 	else:
-		var lim_min_y := maxf(bg_min_y, room_bounds.position.y * 0.72)
+		var lim_min_y := maxf(bg_min_y, minf(room_bounds.position.y * 0.72, _play_area.position.y + half_view.y - _hud_bottom / z))
 		var lim_max_y := minf(bg_max_y, room_bounds.end.y * 0.72)
 		cy = clampf(pos.y, minf(lim_min_y, lim_max_y), maxf(lim_min_y, lim_max_y))
 

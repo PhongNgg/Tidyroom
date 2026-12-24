@@ -76,10 +76,10 @@ func _build_ui() -> void:
 		cell.add_child(icon)
 		_slot_icons.append(icon)
 
-		var btn := Button.new()
+		var btn := UIMotion.TouchButton.new()
 		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		btn.text = "+%d" % EconomyManager.COST_UNLOCK_TRAY_SLOT
-		UIThemeHelper.style_rect_button(btn, UIThemeHelper.TEX_BTN_SQ_ORANGE_TIDY, 25, Color("#6D3200"), 6, 2, 2, false)
+		UIThemeHelper.style_rect_button(btn, UIThemeHelper.TEX_BTN_SQ_ORANGE_TIDY, 32, Color("#6D3200"), 6, 2, 2, false)
 		btn.visible = false
 		btn.pressed.connect(func() -> void: unlock_slot_pressed.emit())
 		cell.add_child(btn)
@@ -104,7 +104,7 @@ func _build_ui() -> void:
 	_overflow_label.text = "0"
 	_overflow_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_overflow_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_overflow_label.add_theme_font_size_override("font_size", 30)
+	_overflow_label.add_theme_font_size_override("font_size", 38)
 	_overflow_label.add_theme_color_override("font_color", Color.WHITE)
 	_overflow_label.add_theme_color_override("font_outline_color", Color("#6D3B00"))
 	_overflow_label.add_theme_constant_override("outline_size", 7)

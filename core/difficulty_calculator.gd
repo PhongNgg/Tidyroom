@@ -19,6 +19,31 @@ const SAWTOOTH_CYCLE: Array[LevelData.DifficultyTier] = [
 ]
 
 
+# Deterministic Fisher-Yates, mirrored in tools/bake_starter_levels.py.
+# Keep the five tutorial rooms fixed. No shared RNG or play history required.
+static func _room_order(block: int) -> Array:
+	var order := range(10)
+	var start := 5 if block == 0 else 0
+	var state := 20261222 + block % 1000000000
+	for i in range(9, start, -1):
+		state = (state * 48271) % 2147483647
+		var j := start + state % (i - start + 1)
+		var tmp: int = order[i]
+		order[i] = order[j]
+		order[j] = tmp
+	return order
+
+
+static func _room_index(lv: int) -> int:
+	var block := (lv - 1) / 10
+	var slot := (lv - 1) % 10
+	var order := _room_order(block)
+	# Swap the last two slots if the next block opens with the same room.
+	if slot >= 8 and order[9] == _room_order(block + 1)[0]:
+		slot = 17 - slot
+	return order[slot]
+
+
 static func get_playliner_profile(level_number: int) -> Dictionary:
 	## Trả về bộ tham số sinh phòng chuẩn Playliner cho bất kỳ màn chơi nào (1 -> ∞).
 	var lv := maxi(1, level_number)
@@ -61,8 +86,8 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 3,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 2, # Living Room (bắt đầu mật độ dày đặc!)
-					"category_count": 18,
-					"items_per_order_min": 5,
+					"category_count": 22,
+					"items_per_order_min": 6,
 					"items_per_order_max": 6,
 					"max_layers": 3,
 					"choke_nodes": 1,
@@ -76,8 +101,8 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 4,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 3, # Mini Cafe
-					"category_count": 20,
-					"items_per_order_min": 5,
+					"category_count": 24,
+					"items_per_order_min": 6,
 					"items_per_order_max": 7,
 					"max_layers": 3,
 					"choke_nodes": 1,
@@ -91,7 +116,7 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 					"level_number": 5,
 					"tier": LevelData.DifficultyTier.ONBOARDING,
 					"room_index": 4, # Bedroom Nook
-					"category_count": 22,
+					"category_count": 25,
 					"items_per_order_min": 6,
 					"items_per_order_max": 7,
 					"max_layers": 3,
@@ -110,12 +135,7 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 
 	# Tăng trần nhẹ theo logarit để màn 50, 100, 500 khó dần nhưng không bao giờ quá tải mobile
 	var progression_bonus := minf(1.0, log(float(cycle_index + 1)) / log(12.0))
-	var room_idx := (lv - 1) % 10
-	# Lv 6 đặc biệt dùng Art Studio (index 5), Lv 7 dùng Cinema Lobby (index 6) giống ảnh tham chiếu
-	if lv == 6:
-		room_idx = 5
-	elif lv == 7:
-		room_idx = 6
+	var room_idx := _room_index(lv)
 
 	match tier:
 		LevelData.DifficultyTier.NORMAL:
@@ -124,7 +144,7 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": tier,
 				"room_index": room_idx,
-				"category_count": 22 + ramp * 2 + int(round(progression_bonus * 4.0)),
+				"category_count": 25 + ramp * 2 + int(round(progression_bonus * 4.0)),
 				"items_per_order_min": 6,
 				"items_per_order_max": 7,
 				"max_layers": 3 + ramp,
@@ -139,7 +159,7 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": tier,
 				"room_index": room_idx,
-				"category_count": 28 + int(round(progression_bonus * 5.0)),
+				"category_count": 30 + int(round(progression_bonus * 5.0)),
 				"items_per_order_min": 6,
 				"items_per_order_max": 8,
 				"max_layers": 5,
@@ -154,7 +174,7 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": tier,
 				"room_index": room_idx,
-				"category_count": 32 + int(round(progression_bonus * 6.0)),
+				"category_count": 34 + int(round(progression_bonus * 6.0)),
 				"items_per_order_min": 7,
 				"items_per_order_max": 8,
 				"max_layers": 6,
@@ -169,8 +189,8 @@ static func get_playliner_profile(level_number: int) -> Dictionary:
 				"level_number": lv,
 				"tier": LevelData.DifficultyTier.RELIEF,
 				"room_index": room_idx,
-				"category_count": 18 + int(round(progression_bonus * 3.0)),
-				"items_per_order_min": 5,
+				"category_count": 22 + int(round(progression_bonus * 3.0)),
+				"items_per_order_min": 6,
 				"items_per_order_max": 6,
 				"max_layers": 2,
 				"choke_nodes": 1,
