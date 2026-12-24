@@ -85,6 +85,15 @@ const TEX_MEDAL_SILVER := preload("res://assets/sprites/ui/medal_silver.webp")
 const TEX_MEDAL_GOLD := preload("res://assets/sprites/ui/medal_gold.webp")
 
 
+static var icon_filter := _make_icon_filter()
+
+
+static func _make_icon_filter() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/icon_filter.gdshader")
+	return mat
+
+
 static func get_safe_margins(viewport: Viewport) -> Dictionary:
 	## Quy đổi vùng an toàn màn hình (tai thỏ, Dynamic Island, thanh home gesture) sang tọa độ logic 1080x1920+.
 	var res := {"top": 18.0, "bottom": 16.0, "left": 0.0, "right": 0.0}
@@ -220,6 +229,7 @@ static func make_icon_badge_button(
 	ic.offset_right = -pad
 	ic.offset_top = pad * 0.78
 	ic.offset_bottom = -pad * 1.25
+	ic.material = icon_filter
 	ic.texture = icon_tex
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

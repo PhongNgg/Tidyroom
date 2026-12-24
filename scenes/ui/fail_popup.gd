@@ -82,6 +82,7 @@ func _build_ui() -> void:
 	_coin_pill.add_child(_coins_label)
 
 	var coin_ic := TextureRect.new()
+	coin_ic.material = UIThemeHelper.icon_filter
 	coin_ic.position = Vector2(0.0, 6.0)
 	coin_ic.size = Vector2(92.0, 92.0)
 	coin_ic.texture = TEX_COIN
@@ -274,6 +275,7 @@ func _build_ui() -> void:
 	iv.add_child(lives_row)
 
 	var h_ic := TextureRect.new()
+	h_ic.material = UIThemeHelper.icon_filter
 	h_ic.texture = TEX_HEART
 	h_ic.custom_minimum_size = Vector2(54.0, 50.0)
 	h_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -345,6 +347,7 @@ func show_fail(tray_snapshot: Dictionary, catalog: ContentCatalog) -> void:
 		cell.add_theme_stylebox_override("panel", _make_style(Color("#FAF1E4"), Color("#B8A594"), 2, 14))
 		var idef := catalog.get_item(e.get("item_id", &""))
 		var ic := TextureRect.new()
+		ic.material = UIThemeHelper.icon_filter
 		ic.texture = idef.texture if idef != null else null
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -422,6 +425,7 @@ static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, o
 	bh.add_child(l1)
 
 	var ic := TextureRect.new()
+	ic.material = UIThemeHelper.icon_filter
 	ic.texture = TEX_COIN
 	ic.custom_minimum_size = Vector2(52.0, 52.0)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER

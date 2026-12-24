@@ -82,6 +82,7 @@ func _build_ui() -> void:
 	iv.add_child(heart_holder)
 
 	var heart_tex := TextureRect.new()
+	heart_tex.material = UIThemeHelper.icon_filter
 	heart_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	heart_tex.texture = TEX_HEART
 	heart_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

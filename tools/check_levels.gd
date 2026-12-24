@@ -8,22 +8,19 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var failures := 0
-	for i in range(1, 31):
-		var level := load("res://data/levels/level_%03d.tres" % i) as LevelData
+	for i in range(1, 101):
+		var level := RoomGenerator.generate_verified_level(
+			i, 20261222, catalog.categories, catalog.items, catalog.room_blueprints
+		)
+		if level == null or not level.solver_verified:
+			print("Generation failed: ", i)
+			failures += 1
+			continue
 		var result := LevelSolver.solve(level, catalog.items)
 		if not result.solvable or result.peak_tray_used >= level.base_tray_slots or not _check_layout(level, catalog):
 			print("FAILED ", i, " moves ", result.total_moves, " peak ", result.peak_tray_used)
 			failures += 1
-	print("Starter levels passed: ", 30 - failures, "/30")
-	for i in range(31, 101):
-		var level := RoomGenerator.generate_verified_level(
-			i, 20261222, catalog.categories, catalog.items, catalog.room_blueprints
-		)
-		if level == null or not level.solver_verified or not LevelSolver.solve(level, catalog.items).solvable or not _check_layout(level, catalog):
-			print("Endless failed: ", i)
-			failures += 1
-		else:
-			print("Endless passed: ", i)
+	print("Levels passed: ", 100 - failures, "/100")
 	quit(1 if failures else 0)
 
 

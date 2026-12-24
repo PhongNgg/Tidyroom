@@ -174,7 +174,11 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 	elif clears >= 3:
 		medal_col = Color("#78909C")
 		medal_txt = "SILVER"
-		medal_tex = UIThemeHelper.TEX_MEDAL_SILVER
+		# Ignore the disconnected white strip below the silver medal.
+		var silver := AtlasTexture.new()
+		silver.atlas = UIThemeHelper.TEX_MEDAL_SILVER
+		silver.region = Rect2(0, 0, silver.atlas.get_width(), 235)
+		medal_tex = silver
 	elif clears >= 1:
 		medal_col = Color("#CD7F32")
 		medal_txt = "BRONZE"
@@ -206,6 +210,7 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 
 	if is_unlocked and medal_tex != null:
 		var medal_ic := TextureRect.new()
+		medal_ic.material = UIThemeHelper.icon_filter
 		medal_ic.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		medal_ic.offset_left = -94.0
 		medal_ic.offset_right = -6.0

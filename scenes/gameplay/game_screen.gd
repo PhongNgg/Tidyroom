@@ -155,7 +155,6 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 		panel.hide()
 	_toast_priority = 0
 
-	# Lấy màn chơi tức thì từ Pre-Baked Starter Pack hoặc Endless Rolling Buffer
 	_level_data = EndlessLevelProvider.get_level(level_number)
 	GameState.active_level_data = _level_data
 
@@ -393,6 +392,7 @@ func _build_scene_tree() -> void:
 	coin_h.add_theme_constant_override("separation", 8)
 	_coin_toast_pill.add_child(coin_h)
 	var coin_ic := TextureRect.new()
+	coin_ic.material = UIThemeHelper.icon_filter
 	coin_ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	coin_ic.texture = UIThemeHelper.TEX_COIN
 	coin_ic.custom_minimum_size = Vector2(54.0, 54.0)
@@ -687,6 +687,7 @@ func _spawn_room_item_fly_to_hud(r_item: RoomItem, target_screen: Vector2, on_ar
 	r_item.queue_free()
 
 	var icon := TextureRect.new()
+	icon.material = UIThemeHelper.icon_filter
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.texture = idef.texture if idef != null else null
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -743,6 +744,7 @@ func _spawn_hud_fly_sprite(item_id: StringName, from_screen: Vector2, to_screen:
 	_flying_count += 1
 	var idef := EndlessLevelProvider.catalog.get_item(item_id)
 	var icon := TextureRect.new()
+	icon.material = UIThemeHelper.icon_filter
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.texture = idef.texture if idef != null else null
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1057,7 +1059,6 @@ func _trigger_victory() -> void:
 	if bonus_pct > 0:
 		AudioManager.play_sfx(&"streak")
 
-	# Kích hoạt Endless Pre-Gen đảm bảo luôn đủ 10 màn tiếp theo sẵn sàng trên luồng nền
 	EndlessLevelProvider.ensure_lookahead(_level_data.level_number + 1)
 	EventBus.level_completed.emit(_level_data.level_number, reward)
 

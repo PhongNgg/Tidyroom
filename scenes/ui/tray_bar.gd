@@ -65,6 +65,7 @@ func _build_ui() -> void:
 		_slot_containers.append(cell)
 
 		var icon := TextureRect.new()
+		icon.material = UIThemeHelper.icon_filter
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		icon.offset_left = 6.0
 		icon.offset_right = -6.0

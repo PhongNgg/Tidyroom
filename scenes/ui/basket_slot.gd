@@ -60,6 +60,7 @@ func _build_ui() -> void:
 	_fill_btn.add_child(fill_hb)
 
 	var fill_ic := TextureRect.new()
+	fill_ic.material = UIThemeHelper.icon_filter
 	fill_ic.texture = UIThemeHelper.TEX_ICON_FILL
 	fill_ic.custom_minimum_size = Vector2(40.0, 40.0)
 	fill_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER

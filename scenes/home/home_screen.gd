@@ -165,6 +165,7 @@ func _build_ui() -> void:
 	lives_wrap.add_child(heart_wrap)
 
 	var heart_ic := TextureRect.new()
+	heart_ic.material = UIThemeHelper.icon_filter
 	heart_ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	heart_ic.texture = TEX_HEART
 	heart_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -199,6 +200,7 @@ func _build_ui() -> void:
 	coins_pill.add_child(_coins_label)
 
 	var coin_ic := TextureRect.new()
+	coin_ic.material = UIThemeHelper.icon_filter
 	coin_ic.position = Vector2(0.0, 5.0)
 	coin_ic.size = Vector2(78.0, 78.0)
 	coin_ic.texture = TEX_COIN
