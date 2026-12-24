@@ -48,20 +48,17 @@ func _build_ui() -> void:
 	_tray_bg.stretch_mode = TextureRect.STRETCH_SCALE
 	_tray_root.add_child(_tray_bg)
 
-	# 7 ô căn chính xác vào 7 hốc kem bên trong holding_tray_7slot_orange.webp
-	var slots_hbox := HBoxContainer.new()
-	slots_hbox.anchor_left = 0.046
-	slots_hbox.anchor_right = 0.954
-	slots_hbox.anchor_top = 0.16
-	slots_hbox.anchor_bottom = 0.77
-	slots_hbox.add_theme_constant_override("separation", 12)
-	_tray_root.add_child(slots_hbox)
-
-	for _i in range(7):
+	# Slot bounds in the original 920 x 154 tray. Keep icons, touch targets
+	# and flight destinations aligned even when the overflow box appears.
+	var tray_size := _tray_bg.texture.get_size()
+	for i in range(7):
 		var cell := Control.new()
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		slots_hbox.add_child(cell)
+		var left := 42.0 + 121.0 * i
+		cell.anchor_left = left / tray_size.x
+		cell.anchor_right = (left + 110.0) / tray_size.x
+		cell.anchor_top = 34.0 / tray_size.y
+		cell.anchor_bottom = 108.0 / tray_size.y
+		_tray_root.add_child(cell)
 		_slot_containers.append(cell)
 
 		var icon := TextureRect.new()
@@ -79,8 +76,15 @@ func _build_ui() -> void:
 
 		var btn := UIMotion.TouchButton.new()
 		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		btn.text = "+%d" % EconomyManager.COST_UNLOCK_TRAY_SLOT
-		UIThemeHelper.style_rect_button(btn, UIThemeHelper.TEX_BTN_SQ_ORANGE_TIDY, 32, Color("#6D3200"), 6, 2, 2, false)
+		btn.text = str(EconomyManager.COST_UNLOCK_TRAY_SLOT)
+		btn.icon = UIThemeHelper.TEX_COIN
+		btn.add_theme_constant_override("icon_max_width", 32)
+		btn.add_theme_constant_override("h_separation", 0)
+		UIThemeHelper.style_rect_button(btn, UIThemeHelper.TEX_BTN_SQ_ORANGE_TIDY, 32, Color("#6D3200"), 6, 10, 2, false)
+		# Ignore transparent padding around the orange button face.
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var style := btn.get_theme_stylebox(state) as StyleBoxTexture
+			style.region_rect = Rect2(8, 6, 128, 124)
 		btn.visible = false
 		btn.pressed.connect(func() -> void: unlock_slot_pressed.emit())
 		cell.add_child(btn)

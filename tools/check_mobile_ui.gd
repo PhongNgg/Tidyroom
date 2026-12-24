@@ -47,6 +47,12 @@ func _run() -> void:
 	root.add_child(game)
 	game.start_level(3, false)
 	await create_timer(0.45).timeout
+	var tray = game._tray_bar_ui
+	for i in [5, 6]:
+		var btn: Button = tray._slot_unlock_btns[i]
+		var cell: Control = tray._slot_containers[i]
+		_check(btn.get_global_rect().is_equal_approx(cell.get_global_rect()), "Unlock button exceeds slot %d" % i)
+		_check(btn.icon != null and btn.get_combined_minimum_size().x <= cell.size.x, "Slot price overflow")
 	var camera: RoomCamera = game._room_world.camera
 	_check(camera.zoom == Vector2.ONE * 1.75, "Incorrect initial zoom")
 	# Never change inventory or progress when testing synthetic input.
