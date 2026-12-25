@@ -15,10 +15,12 @@ var is_collected: bool = false
 
 const SoftDrape := preload("res://scenes/gameplay/soft_drape.gd")
 
+static var _shared_depth_mats: Array[ShaderMaterial] = []
+
 var _sprite: Node2D
 var _shadow_sprite: Node2D
 var _drape: SoftDrape
-var _highlight_mat: ShaderMaterial = null
+var _unique_mat: ShaderMaterial = null
 var _blocked_cross: Label = null
 var _hint_active: bool = false
 var _hint_time: float = 0.0
@@ -28,6 +30,51 @@ var _cur_desat: float = 0.0
 var _base_pos: Vector2 = Vector2.ZERO
 var _base_scale: Vector2 = Vector2.ONE
 var _occ_tween: Tween = null
+
+
+static func _get_shared_material(depth: int) -> ShaderMaterial:
+	if HIGHLIGHT_SHADER == null:
+		return null
+	if _shared_depth_mats.is_empty():
+		var presets := [
+			[1.0, 0.0],
+			[0.70, 0.26],
+			[0.56, 0.38],
+		]
+		for preset in presets:
+			var mat := ShaderMaterial.new()
+			mat.shader = HIGHLIGHT_SHADER
+			mat.set_shader_parameter("highlight_strength", 0.0)
+			mat.set_shader_parameter("dim_factor", preset[0])
+			mat.set_shader_parameter("desaturate", preset[1])
+			_shared_depth_mats.append(mat)
+	return _shared_depth_mats[clampi(depth, 0, _shared_depth_mats.size() - 1)]
+
+
+func _ensure_unique_material() -> ShaderMaterial:
+	if _sprite == null or HIGHLIGHT_SHADER == null:
+		return null
+	if _unique_mat == null:
+		_unique_mat = ShaderMaterial.new()
+		_unique_mat.shader = HIGHLIGHT_SHADER
+	_unique_mat.set_shader_parameter("dim_factor", _cur_dim)
+	_unique_mat.set_shader_parameter("desaturate", _cur_desat)
+	if _sprite.material != _unique_mat:
+		_sprite.material = _unique_mat
+	return _unique_mat
+
+
+func _maybe_restore_shared_material() -> void:
+	if _sprite == null or HIGHLIGHT_SHADER == null:
+		return
+	var tween_running := _occ_tween != null and _occ_tween.is_valid() and _occ_tween.is_running()
+	if _hint_active or _flash_amount > 0.0 or tween_running:
+		if _unique_mat != null and not _hint_active and _flash_amount <= 0.0:
+			_unique_mat.set_shader_parameter("highlight_strength", 0.0)
+		return
+	var shared := _get_shared_material(burial_depth)
+	if shared != null:
+		_sprite.material = shared
 
 
 func _ready() -> void:
@@ -59,12 +106,11 @@ func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
 			_shadow_sprite = body.duplicate() as Sprite2D
 		_shadow_sprite.position = Vector2(5.0, 8.0).rotated(-rotation)
 		_shadow_sprite.modulate = Color(0.05, 0.03, 0.08, 0.28)
+		var shared_base := _get_shared_material(0)
+		if shared_base != null:
+			_shadow_sprite.material = shared_base
+			_sprite.material = shared_base
 		add_child(_shadow_sprite)
-		if HIGHLIGHT_SHADER != null:
-			_highlight_mat = ShaderMaterial.new()
-			_highlight_mat.shader = HIGHLIGHT_SHADER
-			_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
-			_sprite.material = _highlight_mat
 		add_child(_sprite)
 
 	set_process(false)
@@ -94,19 +140,21 @@ func _process(delta: float) -> void:
 		_hint_time += delta
 		var pulse := 1.0 + 0.08 * sin(_hint_time * 6.5)
 		scale = _base_scale * pulse
-		if _highlight_mat != null:
-			_highlight_mat.set_shader_parameter("highlight_color", Color(1.0, 0.92, 0.35, 1.0))
-			_highlight_mat.set_shader_parameter("highlight_strength", 0.95)
+		var mat := _ensure_unique_material()
+		if mat != null:
+			mat.set_shader_parameter("highlight_color", Color(1.0, 0.92, 0.35, 1.0))
+			mat.set_shader_parameter("highlight_strength", 0.95)
 		needs_redraw = true
 	if _flash_amount > 0.0:
 		_flash_amount = maxf(0.0, _flash_amount - delta * 2.1)
-		if _highlight_mat != null and not _hint_active:
-			_highlight_mat.set_shader_parameter("highlight_color", Color(1.0, 0.90, 0.35, 1.0))
-			_highlight_mat.set_shader_parameter("highlight_strength", _flash_amount)
+		if not _hint_active:
+			var mat := _ensure_unique_material()
+			if mat != null:
+				mat.set_shader_parameter("highlight_color", Color(1.0, 0.90, 0.35, 1.0))
+				mat.set_shader_parameter("highlight_strength", _flash_amount)
 		needs_redraw = true
 	if not _hint_active and _flash_amount <= 0.0:
-		if _highlight_mat != null:
-			_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
+		_maybe_restore_shared_material()
 		set_process(false)
 	if needs_redraw and _sprite == null:
 		queue_redraw()
@@ -167,28 +215,42 @@ func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false
 	shadow_pos = shadow_pos.rotated(-rotation)
 	var shadow_col := Color(0.05, 0.03, 0.09, shadow_alpha)
 
-	var target_mod := Color.WHITE if _highlight_mat != null else (Color(target_dim * 0.95, target_dim * 0.96, target_dim, 1.0) if is_occluded else Color.WHITE)
+	var use_shader := _sprite != null and HIGHLIGHT_SHADER != null
+	var target_mod := Color.WHITE if use_shader else (Color(target_dim * 0.95, target_dim * 0.96, target_dim, 1.0) if is_occluded else Color.WHITE)
 
 	if _occ_tween != null and _occ_tween.is_valid():
 		_occ_tween.kill()
+		_occ_tween = null
 
 	if animate and is_inside_tree():
 		_occ_tween = create_tween().set_parallel(true)
-		if _highlight_mat != null:
-			var from_dim := _cur_dim
-			var from_desat := _cur_desat
-			_occ_tween.tween_method(
-				func(t: float) -> void:
-					_apply_depth_shader(lerpf(from_dim, target_dim, t), lerpf(from_desat, target_desat, t)),
-				0.0,
-				1.0,
-				0.20
-			).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if use_shader:
+			var depth_changed := not is_equal_approx(_cur_dim, target_dim) or not is_equal_approx(_cur_desat, target_desat)
+			if depth_changed:
+				_ensure_unique_material()
+				var from_dim := _cur_dim
+				var from_desat := _cur_desat
+				_occ_tween.tween_method(
+					func(t: float) -> void:
+						_apply_depth_shader(lerpf(from_dim, target_dim, t), lerpf(from_desat, target_desat, t)),
+					0.0,
+					1.0,
+					0.20
+				).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			else:
+				_maybe_restore_shared_material()
 		else:
 			_occ_tween.tween_property(self, "modulate", target_mod, 0.20)
 		if _shadow_sprite != null:
 			_occ_tween.tween_method(_set_shadow_offset, _shadow_sprite.position, shadow_pos, 0.20)
 			_occ_tween.tween_property(_shadow_sprite, "modulate", shadow_col, 0.20)
+		if use_shader:
+			_occ_tween.finished.connect(func() -> void:
+				_occ_tween = null
+				_cur_dim = target_dim
+				_cur_desat = target_desat
+				_maybe_restore_shared_material()
+			)
 		# Hiệu ứng Pop-Lift khi vật vừa được mở khóa!
 		if was_occluded and not is_occluded and not is_collected:
 			if _drape != null:
@@ -197,7 +259,13 @@ func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false
 			pop_tw.tween_property(self, "scale", _base_scale * 1.07, 0.09).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			pop_tw.tween_property(self, "scale", _base_scale, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
-		_apply_depth_shader(target_dim, target_desat)
+		_cur_dim = target_dim
+		_cur_desat = target_desat
+		if use_shader:
+			if _hint_active or _flash_amount > 0.0:
+				_apply_depth_shader(target_dim, target_desat)
+			else:
+				_sprite.material = _get_shared_material(burial_depth)
 		modulate = target_mod
 		if _shadow_sprite != null:
 			_set_shadow_offset(shadow_pos)
@@ -214,9 +282,9 @@ func _set_shadow_offset(offset: Vector2) -> void:
 func _apply_depth_shader(dim: float, desat: float) -> void:
 	_cur_dim = dim
 	_cur_desat = desat
-	if _highlight_mat != null:
-		_highlight_mat.set_shader_parameter("dim_factor", dim)
-		_highlight_mat.set_shader_parameter("desaturate", desat)
+	if _unique_mat != null:
+		_unique_mat.set_shader_parameter("dim_factor", dim)
+		_unique_mat.set_shader_parameter("desaturate", desat)
 
 
 func contains_world_point(world_pos: Vector2) -> bool:
@@ -270,6 +338,7 @@ func play_blocker_flash() -> void:
 	if _drape != null:
 		_drape.bounce()
 	_flash_amount = 1.0
+	_ensure_unique_material()
 	set_process(true)
 	var tw := create_tween()
 	tw.tween_property(self, "scale", _base_scale * 1.10, 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -282,12 +351,12 @@ func set_hint_active(active: bool) -> void:
 	_hint_active = active
 	_hint_time = 0.0
 	if active:
+		_ensure_unique_material()
 		set_process(true)
 	else:
 		scale = _base_scale
 		if _flash_amount <= 0.0:
-			if _highlight_mat != null:
-				_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
+			_maybe_restore_shared_material()
 			set_process(false)
 	queue_redraw()
 

@@ -109,10 +109,22 @@ func _run() -> void:
 	_check(after.distance_to(anchor) < 0.5, "Pinch midpoint drift")
 	_touch(1, moved, false)
 	_touch(0, a, false)
+	var pan_start := camera.position
 	_touch(2, a, true)
 	_drag(2, a, Vector2(300, 280))
+	await process_frame
 	_touch(2, Vector2(300, 280), false)
 	_check(not camera.is_interacting() and _taps == 1, "Canceled touch, pinch or pan produced a tap")
+	var at_release := camera.position
+	await create_timer(0.18).timeout
+	_check(camera.position.distance_to(pan_start) > at_release.distance_to(pan_start), "Camera pan release should glide with smooth inertia")
+	await create_timer(0.75).timeout
+	_check(not camera.is_processing(), "Camera inertia did not settle to idle")
+	var unique_mats := {}
+	for item: RoomItem in game._room_world.room_items.values():
+		if item._sprite != null and item._sprite.material != null:
+			unique_mats[item._sprite.material.get_instance_id()] = true
+	_check(unique_mats.size() <= 3, "Idle RoomItems should share <= 3 depth ShaderMaterials (got %d)" % unique_mats.size())
 	camera.reset_view(false)
 	_touch(0, a, true)
 	camera.input_enabled = false

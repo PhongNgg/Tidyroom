@@ -96,7 +96,7 @@ func load_room(
 		var tex_w := maxf(1.0, tex_sz.x)
 		var bg_scale := 2000.0 / tex_w
 		_bg_sprite.scale = Vector2(bg_scale, bg_scale)
-		_bg_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_bg_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var bg_shader := load("res://shaders/room_backdrop_sharp.gdshader") as Shader
 		if bg_shader != null:
 			var bg_mat := ShaderMaterial.new()

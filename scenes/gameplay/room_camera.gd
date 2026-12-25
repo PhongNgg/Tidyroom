@@ -11,6 +11,13 @@ const MIN_ZOOM := 0.54
 const HUD_HEIGHT := 606.0
 const MAX_ZOOM := 3.20
 const TAP_DEADZONE_PX := 14.0
+const DRAG_FOLLOW_RATE := 34.0
+const INERTIA_DECEL := 7.5
+const MIN_FLING_SPEED := 75.0
+const MAX_FLING_SPEED := 2600.0
+const FLING_HOLD_CUTOFF_USEC := 85_000
+const STOP_SPEED_SQ := 16.0
+const SNAP_EPS_SQ := 0.04
 
 var room_bounds: Rect2 = Rect2(Vector2(-560.0, -560.0), Vector2(1120.0, 1200.0))
 var bg_world_rect: Rect2 = Rect2()
@@ -34,13 +41,60 @@ var _pinch_start_zoom: float = 1.0
 var _mouse_down: bool = false
 var _mouse_start_pos: Vector2 = Vector2.ZERO
 
+var _target_pos: Vector2 = Vector2.ZERO
+var _pan_velocity: Vector2 = Vector2.ZERO
+var _last_drag_usec: int = 0
+var _drag_has_motion: bool = false
+
 
 func _ready() -> void:
+	_target_pos = position
+	set_process(false)
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(func() -> void:
 			if not _is_dragging:
 				reset_view(false)
 		)
+
+
+func _process(delta: float) -> void:
+	var dt := minf(delta, 0.05)
+	if _is_dragging and (_touches.size() == 1 or _mouse_down):
+		var alpha := 1.0 - exp(-DRAG_FOLLOW_RATE * dt)
+		position = clamp_world_pos(position.lerp(_target_pos, alpha))
+		if position.distance_squared_to(_target_pos) <= SNAP_EPS_SQ:
+			position = _target_pos
+		force_update_scroll()
+		return
+
+	if _pan_velocity.length_squared() > STOP_SPEED_SQ:
+		var next_pos := _target_pos + _pan_velocity * dt
+		var clamped := clamp_world_pos(next_pos)
+		if not is_equal_approx(clamped.x, next_pos.x):
+			_pan_velocity.x = 0.0
+		if not is_equal_approx(clamped.y, next_pos.y):
+			_pan_velocity.y = 0.0
+		_target_pos = clamped
+		position = clamped
+		_pan_velocity *= exp(-INERTIA_DECEL * dt)
+		force_update_scroll()
+		if _pan_velocity.length_squared() <= STOP_SPEED_SQ:
+			_pan_velocity = Vector2.ZERO
+			set_process(false)
+		return
+
+	if position.distance_squared_to(_target_pos) > SNAP_EPS_SQ:
+		var alpha := 1.0 - exp(-DRAG_FOLLOW_RATE * dt)
+		position = clamp_world_pos(position.lerp(_target_pos, alpha))
+		if position.distance_squared_to(_target_pos) <= SNAP_EPS_SQ:
+			position = _target_pos
+			set_process(false)
+		force_update_scroll()
+		return
+
+	position = _target_pos
+	_pan_velocity = Vector2.ZERO
+	set_process(false)
 
 
 func setup_bounds(bounds: Rect2, backdrop_rect: Rect2 = Rect2(), play_area: Rect2 = Rect2(), bottom_inset: float = 0.0) -> void:
@@ -69,12 +123,18 @@ func reset_view(animate: bool = true, duration: float = 0.25, overview: bool = f
 	var target_pos := clamp_world_pos(center, base_zoom)
 	_cancel_input()
 	if animate and is_inside_tree():
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(self, "position", target_pos, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(self, "zoom", target_zoom, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween = create_tween().set_parallel(true)
+		_focus_tween.tween_property(self, "position", target_pos, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween.tween_property(self, "zoom", target_zoom, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween.finished.connect(func() -> void:
+			_target_pos = position
+		)
 	else:
 		position = target_pos
+		_target_pos = target_pos
 		zoom = target_zoom
+		if is_inside_tree():
+			force_update_scroll()
 
 
 func _cancel_input() -> void:
@@ -82,12 +142,17 @@ func _cancel_input() -> void:
 	_mouse_down = false
 	_is_dragging = false
 	_pinch_start_dist = 0.0
+	_drag_has_motion = false
+	_pan_velocity = Vector2.ZERO
+	_target_pos = position
+	set_process(false)
 	_stop_focus()
 
 
 func _stop_focus() -> void:
 	if _focus_tween != null and _focus_tween.is_valid():
 		_focus_tween.kill()
+	_focus_tween = null
 
 
 func _notification(what: int) -> void:
@@ -117,13 +182,20 @@ func reveal_hint(point: Vector2, immediate: bool = false) -> void:
 	if safe.has_point(screen):
 		return
 	var target := clamp_world_pos(point - (safe.get_center() - vp * 0.5) / zoom)
+	_pan_velocity = Vector2.ZERO
+	set_process(false)
 	_stop_focus()
 	if immediate:
 		position = target
+		_target_pos = target
 		force_update_scroll()
 	else:
+		_target_pos = target
 		_focus_tween = create_tween()
 		_focus_tween.tween_property(self, "position", target, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_focus_tween.finished.connect(func() -> void:
+			_target_pos = position
+		)
 
 
 func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
@@ -131,22 +203,80 @@ func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
 	var anchor := position + (before - center) / zoom
 	zoom = Vector2.ONE * clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
 	position = clamp_world_pos(anchor - (after - center) / zoom)
+	_target_pos = position
+	_pan_velocity = Vector2.ZERO
+	set_process(false)
+
+
+func _apply_pan_delta(screen_rel: Vector2) -> void:
+	if screen_rel.length_squared() <= 0.0001:
+		return
+	var delta_world := -screen_rel / maxf(zoom.x, 0.01)
+	var next_target := clamp_world_pos(_target_pos + delta_world)
+	var applied := next_target - _target_pos
+	_target_pos = next_target
+
+	var now := Time.get_ticks_usec()
+	var dt_sec := clampf(float(now - _last_drag_usec) * 0.000001, 0.008, 0.06)
+	_last_drag_usec = now
+	var inst_vel := applied / dt_sec
+	if not _drag_has_motion:
+		_pan_velocity = inst_vel
+		_drag_has_motion = true
+	else:
+		_pan_velocity = _pan_velocity.lerp(inst_vel, 0.45)
+	if _pan_velocity.length() > MAX_FLING_SPEED:
+		_pan_velocity = _pan_velocity.normalized() * MAX_FLING_SPEED
+	set_process(true)
+
+
+func _begin_inertia_if_fast() -> void:
+	var idle_usec := Time.get_ticks_usec() - _last_drag_usec
+	if _drag_has_motion and idle_usec <= FLING_HOLD_CUTOFF_USEC and _pan_velocity.length() >= MIN_FLING_SPEED:
+		# Tiếp nối mượt ngay từ vị trí hiện tại để không bị giật khung khi nhấc tay
+		_target_pos = position
+		set_process(true)
+	else:
+		_pan_velocity = Vector2.ZERO
+		if position.distance_squared_to(_target_pos) > SNAP_EPS_SQ:
+			set_process(true)
+		else:
+			position = _target_pos
+			set_process(false)
+	_drag_has_motion = false
 
 
 func _input(event: InputEvent) -> void:
 	# Finish only room gestures here, even when a finger slides over the HUD.
 	if _mouse_down and event is InputEventMouseButton and not event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if event.position.y < _hud_bottom:
+			var was_dragging := _is_dragging
 			_mouse_down = false
 			_is_dragging = false
+			if was_dragging:
+				_begin_inertia_if_fast()
 	if not input_enabled or _touches.is_empty():
 		return
 	if event is InputEventScreenTouch and not event.pressed and _touches.has(event.index):
+		var was_dragging := _is_dragging
 		var tap: bool = _touches.size() == 1 and not _is_dragging and not event.canceled
 		_touches.erase(event.index)
 		_pinch_start_dist = 0.0
-		if _touches.is_empty():
+		if _touches.size() == 1:
+			# Chuyển từ 2 ngón (pinch) -> 1 ngón không giật khung
+			_target_pos = position
+			_pan_velocity = Vector2.ZERO
+			_drag_has_motion = false
+			_last_drag_usec = Time.get_ticks_usec()
+		elif _touches.is_empty():
 			_is_dragging = false
+			if was_dragging and not event.canceled:
+				_begin_inertia_if_fast()
+			else:
+				_pan_velocity = Vector2.ZERO
+				_target_pos = position
+				_drag_has_motion = false
+				set_process(false)
 		if tap and event.position.y >= _hud_bottom and event.position.distance_to(_touch_start_pos) < TAP_DEADZONE_PX:
 			_handle_tap_screen_pos(event.position)
 	elif event is InputEventScreenDrag and _touches.has(event.index):
@@ -154,9 +284,12 @@ func _input(event: InputEvent) -> void:
 		if _touches.size() == 1:
 			if not _is_dragging and event.position.distance_to(_touch_start_pos) >= TAP_DEADZONE_PX:
 				_is_dragging = true
+				_target_pos = position
+				_pan_velocity = Vector2.ZERO
+				_drag_has_motion = false
+				_last_drag_usec = Time.get_ticks_usec()
 			if _is_dragging:
-				position -= event.relative / zoom.x
-				_clamp_position()
+				_apply_pan_delta(event.relative)
 		elif _pinch_start_dist > 0.0:
 			var pts := _touches.values()
 			var midpoint: Vector2 = (pts[0] + pts[1]) * 0.5
@@ -172,6 +305,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.position.y < _hud_bottom or _touches.size() >= 2:
 			return
 		_stop_focus()
+		_pan_velocity = Vector2.ZERO
+		_target_pos = position
+		_drag_has_motion = false
+		_last_drag_usec = Time.get_ticks_usec()
+		set_process(false)
 		gesture_started.emit()
 		_touches[event.index] = event.position
 		if _touches.size() == 1:
@@ -196,6 +334,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if ev.position.y < _hud_bottom:
 				return
 			_stop_focus()
+			_pan_velocity = Vector2.ZERO
+			_target_pos = position
+			set_process(false)
 			gesture_started.emit()
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
 			_zoom_at(ev.position, ev.position, zoom.x * 1.12)
@@ -206,15 +347,25 @@ func _unhandled_input(event: InputEvent) -> void:
 				_mouse_down = true
 				_mouse_start_pos = ev.position
 				_is_dragging = false
+				_drag_has_motion = false
+				_last_drag_usec = Time.get_ticks_usec()
 			else:
 				var was_click := (_mouse_down and not _is_dragging)
+				var was_dragging := (_mouse_down and _is_dragging)
 				_mouse_down = false
 				_is_dragging = false
 				if was_click:
 					_handle_tap_screen_pos(ev.position)
+				elif was_dragging:
+					_begin_inertia_if_fast()
 		elif ev.button_index == MOUSE_BUTTON_RIGHT:
 			_mouse_down = ev.pressed
 			_is_dragging = ev.pressed
+			if ev.pressed:
+				_drag_has_motion = false
+				_last_drag_usec = Time.get_ticks_usec()
+			else:
+				_begin_inertia_if_fast()
 
 	elif event is InputEventMouseMotion and _mouse_down:
 		if event.device == InputEvent.DEVICE_ID_EMULATION:
@@ -222,9 +373,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ev := event as InputEventMouseMotion
 		if not _is_dragging and ev.position.distance_to(_mouse_start_pos) >= TAP_DEADZONE_PX:
 			_is_dragging = true
+			_target_pos = position
+			_pan_velocity = Vector2.ZERO
+			_drag_has_motion = false
+			_last_drag_usec = Time.get_ticks_usec()
 		if _is_dragging:
-			position -= ev.relative / zoom.x
-			_clamp_position()
+			_apply_pan_delta(ev.relative)
 
 
 func _handle_tap_screen_pos(screen_pos: Vector2) -> void:
