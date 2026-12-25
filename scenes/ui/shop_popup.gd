@@ -26,12 +26,14 @@ func _ready() -> void:
 	visible = false
 	_build_ui()
 	visibility_changed.connect(_end_drag)
-	EventBus.coins_changed.connect(func(_c: int) -> void:
-		if visible:
-			_refresh_all()
-	)
+	EventBus.coins_changed.connect(_on_coins_changed)
 	IAPManager.purchase_completed.connect(_on_iap_completed)
 	IAPManager.purchase_unavailable.connect(_on_iap_unavailable)
+
+
+func _on_coins_changed(_coins: int) -> void:
+	if visible:
+		_refresh_all()
 
 
 # Observe the press before a price button or panel can consume the GUI event.

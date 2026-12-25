@@ -8,7 +8,6 @@ signal play_on_3_pressed()
 signal play_on_1_pressed()
 signal give_up_pressed()
 signal retry_pressed()
-signal home_after_fail_pressed()
 signal shop_requested()
 
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")

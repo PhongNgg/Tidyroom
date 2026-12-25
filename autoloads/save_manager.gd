@@ -28,12 +28,6 @@ func get_default_data() -> Dictionary:
 			"haptics_enabled": true,
 			"hints_enabled": true,
 		},
-		"ftue_flags": {
-			"saw_occlusion_tip": false,
-			"saw_zoom_tip": false,
-			"saw_tray_tip": false,
-			"saw_booster_tip": false,
-		},
 	}
 
 

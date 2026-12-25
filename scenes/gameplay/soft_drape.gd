@@ -150,7 +150,8 @@ func _process(delta: float) -> void:
 
 func set_projection(offset: Vector2) -> void:
 	_projection = offset
-	shadow.position = offset
+	if is_instance_valid(shadow):
+		shadow.position = offset
 	_redraw_mesh()
 
 

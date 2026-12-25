@@ -15,7 +15,7 @@ func _ready() -> void:
 	# Luồng tối giản: chỉ có Gameplay + Cài đặt — mở game vào thẳng màn chơi hiện tại!
 	EconomyManager.refresh_life_regeneration()
 	if EconomyManager.lives <= 0:
-		EconomyManager.lives = EconomyManager.MAX_LIVES
+		EconomyManager.refill_all_lives_free()
 	_mount_game_screen(GameState.current_level)
 
 
@@ -59,6 +59,11 @@ func _mount_game_screen(level_number: int) -> void:
 
 
 func _on_return_home() -> void:
+	EconomyManager.refresh_life_regeneration()
+	if EconomyManager.lives <= 0:
+		if _game_instance != null and is_instance_valid(_game_instance):
+			_game_instance.show_out_of_lives_gate()
+		return
 	_run_fade_transition(func() -> void:
 		_mount_game_screen(GameState.current_level)
 	)

@@ -5,7 +5,6 @@ extends Control
 ## - Nút chính duy nhất "Next Level" viền trắng sắc nét.
 
 signal next_level_pressed()
-signal home_pressed()
 
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
 const TEX_MASCOT := preload("res://assets/icons/android/ic_launcher_192.png")

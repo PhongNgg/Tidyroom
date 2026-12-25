@@ -7,7 +7,6 @@ extends Control
 
 signal resume_pressed()
 signal restart_pressed()
-signal home_pressed()
 
 var _card_root: Control
 var _bgm_toggle: Button

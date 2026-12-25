@@ -47,7 +47,6 @@ var _active_hint_item_id: int = -1
 
 var _combo_count: int = 0
 var _combo_timer: float = 0.0
-var _undo_stack: Array[int] = []
 
 const COMBO_WINDOW_SEC := 2.6
 
@@ -55,10 +54,7 @@ const COMBO_WINDOW_SEC := 2.6
 func _ready() -> void:
 	_build_scene_tree()
 	EventBus.coins_changed.connect(_on_coins_changed)
-	EventBus.fill_tickets_changed.connect(func(_t: int) -> void:
-		if _baskets != null:
-			_refresh_baskets_ui()
-	)
+	EventBus.fill_tickets_changed.connect(_on_fill_tickets_changed)
 
 
 func _notification(what: int) -> void:
@@ -143,7 +139,6 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 	_active_hint_item_id = -1
 	_combo_count = 0
 	_combo_timer = 0.0
-	_undo_stack.clear()
 
 	for fx_child in _fx_layer.get_children():
 		fx_child.queue_free()
@@ -198,12 +193,6 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 				active_filter[-1] = true
 				_occlusion.build(active_placed, catalog.items)
 				_elapsed_time = maxf(0.0, float(saved.get("elapsed_time", 0.0)))
-				var raw_undo: Variant = saved.get("undo_stack", [])
-				if raw_undo is Array:
-					for u_id in (raw_undo as Array):
-						var uid := int(u_id)
-						if _tray.has_item(uid):
-							_undo_stack.append(uid)
 				_has_made_move = true
 				resumed = true
 
@@ -455,7 +444,6 @@ func _build_scene_tree() -> void:
 	_fail_popup.play_on_1_pressed.connect(_on_play_on_1)
 	_fail_popup.give_up_pressed.connect(_on_give_up)
 	_fail_popup.retry_pressed.connect(_on_retry_after_fail)
-	_fail_popup.home_after_fail_pressed.connect(_on_home_after_fail)
 	_fail_popup.shop_requested.connect(func() -> void:
 		_shop_popup.open_popup(1)
 	)
@@ -466,10 +454,6 @@ func _build_scene_tree() -> void:
 		AudioManager.play_sfx(&"click")
 		_transition_to_level(_level_data.level_number + 1)
 	)
-	_win_popup.home_pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"click")
-		EventBus.return_home_requested.emit()
-	)
 	_hud_layer.add_child(_win_popup)
 
 	_settings_popup = SettingsPopupUI.new()
@@ -478,7 +462,6 @@ func _build_scene_tree() -> void:
 			_room_world.camera.input_enabled = true
 	)
 	_settings_popup.restart_pressed.connect(_on_settings_restart_pressed)
-	_settings_popup.home_pressed.connect(_on_settings_home_pressed)
 	_hud_layer.add_child(_settings_popup)
 
 	_shop_popup = ShopPopupUI.new()
@@ -570,7 +553,6 @@ func _on_room_item_picked(instance_id: int) -> void:
 	_combo_count = 0
 	_combo_timer = 0.0
 	var tray_slot_idx := _tray.add_item(pi.instance_id, pi.item_id, pi.category_id)
-	_undo_stack.append(pi.instance_id)
 	_remove_item_from_graph_and_update_visuals(instance_id)
 	AudioManager.play_sfx(&"pop_tray")
 	AudioManager.trigger_haptic(12)
@@ -964,12 +946,7 @@ func _on_give_up() -> void:
 func _on_retry_after_fail() -> void:
 	AudioManager.play_sfx(&"click")
 	SaveManager.clear_active_session()
-	_try_start_or_out_of_lives(_level_data.level_number, false, false)
-
-
-func _on_home_after_fail() -> void:
-	AudioManager.play_sfx(&"click")
-	EventBus.return_home_requested.emit()
+	_try_start_or_out_of_lives(_level_data.level_number, false)
 
 
 func _on_settings_restart_pressed() -> void:
@@ -986,42 +963,29 @@ func _on_settings_restart_pressed() -> void:
 			SaveManager.clear_active_session()
 			GameState.reset_win_streak()
 			EconomyManager.consume_life()
-			_try_start_or_out_of_lives(_level_data.level_number, true, false),
+			_try_start_or_out_of_lives(_level_data.level_number, false),
 		func() -> void:
 			if not _is_session_ended and not _is_intro_locked:
 				_room_world.camera.input_enabled = true
 	)
 
 
-func _on_settings_home_pressed() -> void:
-	if not _has_made_move or _is_session_ended:
-		EventBus.return_home_requested.emit()
-		return
-	_confirm_dialog.show_lose_life_confirm(
-		"Leave Level?",
-		"Leaving mid-level will cost 1 Life and reset your Win Streak!",
-		"Quit (-1 Life)",
-		"Keep Playing",
-		func() -> void:
-			SaveManager.clear_active_session()
-			GameState.reset_win_streak()
-			EconomyManager.consume_life()
-			EventBus.return_home_requested.emit(),
-		func() -> void:
-			if not _is_session_ended and not _is_intro_locked:
-				_room_world.camera.input_enabled = true
-	)
+func show_out_of_lives_gate() -> void:
+	if _level_data != null:
+		_try_start_or_out_of_lives(_level_data.level_number, false)
 
 
-func _try_start_or_out_of_lives(level_number: int, return_home_on_close: bool, allow_resume: bool = false) -> void:
+func _try_start_or_out_of_lives(level_number: int, allow_resume: bool = false) -> void:
 	EconomyManager.refresh_life_regeneration()
 	if EconomyManager.lives <= 0:
+		_is_session_ended = true
+		_clear_active_hint()
+		_room_world.camera.input_enabled = false
 		_confirm_dialog.show_out_of_lives(
 			func() -> void:
 				_transition_to_level(level_number, allow_resume),
 			func() -> void:
-				if return_home_on_close:
-					EventBus.return_home_requested.emit()
+				_fail_popup.show_try_again(level_number)
 		)
 		return
 	_transition_to_level(level_number, allow_resume)
@@ -1148,10 +1112,6 @@ func _save_mid_level_session() -> void:
 			active_ids.append(pi.instance_id)
 	var total := maxi(1, _level_data.placed_items.size())
 	var progress_pct := clampf(float(total - active_ids.size()) / float(total) * 100.0, 0.0, 100.0)
-	var clean_undo: Array[int] = []
-	for uid in _undo_stack:
-		if _tray.has_item(uid):
-			clean_undo.append(uid)
 	SaveManager.save_active_session({
 		"version": EndlessLevelProvider.GENERATOR_VERSION,
 		"level_number": _level_data.level_number,
@@ -1161,7 +1121,6 @@ func _save_mid_level_session() -> void:
 		"active_item_ids": active_ids,
 		"baskets": _baskets.serialize_state(),
 		"tray": _tray.serialize_state(),
-		"undo_stack": clean_undo,
 	})
 
 
@@ -1212,6 +1171,11 @@ func _on_coins_changed(new_coins: int) -> void:
 		_coins_badge.text = "%d" % new_coins
 	if _coin_toast_pill != null and is_inside_tree() and not _is_session_ended:
 		UIMotion.toast(_coin_toast_pill, 1.9)
+
+
+func _on_fill_tickets_changed(_tickets: int) -> void:
+	if _baskets != null:
+		_refresh_baskets_ui()
 
 
 static func _make_pill(fill_col: Color, border_col: Color, bw: int, radius: int) -> StyleBoxFlat:

@@ -89,19 +89,21 @@ func extract_matching_items(category_id: StringName, max_count: int) -> Array[Di
 
 	# 2. Rút từ Holding Tray
 	var j := 0
+	var orig_idx := 0
 	while j < items.size() and extracted.size() < max_count:
 		if items[j].category_id == category_id:
 			var e := items[j]
 			items.remove_at(j)
 			extracted.append({
 				"source": "tray",
-				"source_index": j,
+				"source_index": orig_idx,
 				"instance_id": e.instance_id,
 				"item_id": e.item_id,
 				"category_id": e.category_id,
 			})
 		else:
 			j += 1
+		orig_idx += 1
 
 	return extracted
 

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Shared with the offline baker. Each surface holds its percentage and world-space x,y pairs.
 ## Floor first, followed by convex furniture quads. Keep the dictionary JSON-compatible.
