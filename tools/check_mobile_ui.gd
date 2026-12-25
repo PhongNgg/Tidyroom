@@ -240,6 +240,7 @@ func _run() -> void:
 	await _check_fill_race(game)
 	await _check_pause_during_fill(game)
 	await _check_retry_shop(game)
+	await _check_victory(game)
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)
 
@@ -343,3 +344,35 @@ func _check_retry_shop(game: Node) -> void:
 	await create_timer(0.24).timeout
 	_check(game._fail_popup._try_again_card.visible and not game._fail_popup._rescue_view.visible,
 		"Closing Shop offered a paid rescue after giving up")
+
+
+func _check_victory(game: Node) -> void:
+	var economy := root.get_node("EconomyManager")
+	var state := root.get_node("GameState")
+	state.win_streak = 2
+	var popup: WinPopupUI = game._win_popup
+	var center := root.get_visible_rect().get_center()
+	game.start_level(7, false)
+	await create_timer(0.45).timeout
+	for lv in [7, 8]:
+		var balance: int = economy.coins
+		var base: int = economy.get_reward_for_tier(game._level_data.difficulty_tier)
+		game._trigger_victory()
+		game._trigger_victory()
+		var reward := roundi(base * 1.20)
+		await create_timer(1.48).timeout
+		_check(popup.visible and not game._play_hud.visible, "Victory HUD should only show the reward")
+		_check(popup._title_label.text == "PERFECT" and popup._coin.texture != null, "Victory title or coin missing")
+		_check(popup._reward_label.text == "+%d" % reward and economy.coins == balance + reward, "Incorrect streak reward")
+		if lv == 7:
+			_touch(0, center, true)
+			_touch(0, center, false)
+			_click(center, true)
+			_click(center, false)
+			_check(game._is_transitioning, "Tapping the reward should start the transition")
+		else:
+			await create_timer(1.25).timeout
+		await create_timer(0.85).timeout
+		_check(game._level_data.level_number == lv + 1 and state.current_level == lv + 1, "Expected exactly one level advance")
+		_check(not game._is_transitioning and not popup.visible and game._play_hud.visible, "Victory overlay stayed up")
+		_check(game._room_world.camera.input_enabled and game._fade_rect.material == null, "Transition blocked gameplay")

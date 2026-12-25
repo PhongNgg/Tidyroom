@@ -64,4 +64,4 @@ Casual mobile puzzle game UI kit spritesheet on pure solid flat white background
 2. **Blocked Feedback:** Horizontal damped shake `±9px` (`0.21s`) + bold red `X` pop-in + blocker rim flash (`0.22s`).
 3. **Basket Complete & Swap:** Scale punch `1.16` → snap close `0.05` → next bin elastic pop `1.0` (`TRANS_BACK`) + Auto-Transfer burst.
 4. **Tray Warning:** Crimson breathing border pulse (`sin(TIME * 7.0)`) + `"One slot left!"` pill toast.
-5. **Victory Sheen:** Diagonal golden sunlight sweep (`room_sheen.gdshader`) across clean room → `"ALL CLEAR!"` → `"PERFECT!"`.
+5. **Victory** — The HUD slides away as the camera pulls back. A golden sweep crosses the room, then `PERFECT` appears above the coin and reward amount. A tap after the reveal or a 1.35 s hold starts the circular wipe into the next room.

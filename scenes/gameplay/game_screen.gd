@@ -6,6 +6,8 @@ extends Node
 
 var _room_world: RoomWorld
 var _hud_layer: CanvasLayer
+var _play_hud: Control
+var _victory_motion: Tween
 var _top_bar: HBoxContainer
 var _level_badge: Label
 var _tier_badge: Label
@@ -125,6 +127,11 @@ func _prepare_background(level_number: int) -> void:
 
 
 func start_level(level_number: int, allow_resume: bool = true) -> void:
+	if _victory_motion != null and _victory_motion.is_valid():
+		_victory_motion.kill()
+	_play_hud.position.y = 0.0
+	_play_hud.modulate.a = 1.0
+	_play_hud.show()
 	_prepare_background(level_number)
 	_session_generation += 1
 	var gen := _session_generation
@@ -237,12 +244,27 @@ func _transition_to_level(level_number: int, allow_resume: bool = true) -> void:
 	_room_world.camera.input_enabled = false
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
-	tw.tween_property(_fade_rect, "color:a", 1.0, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	var wipe: ShaderMaterial
+	if _win_popup.visible:
+		wipe = ShaderMaterial.new()
+		wipe.shader = preload("res://shaders/victory_wipe.gdshader")
+		_fade_rect.material = wipe
+		_fade_rect.color = Color.WHITE
+		tw.tween_method(func(t: float) -> void: wipe.set_shader_parameter("progress", t),
+			0.0, 1.0, 0.30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(_fade_rect, "color:a", 1.0, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void:
 		start_level(level_number, allow_resume)
 	)
-	tw.tween_property(_fade_rect, "color:a", 0.0, 0.17).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if wipe != null:
+		tw.tween_method(func(t: float) -> void: wipe.set_shader_parameter("progress", t),
+			1.0, 2.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(_fade_rect, "color:a", 0.0, 0.17).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func() -> void:
+		_fade_rect.material = null
+		_fade_rect.color = Color(0.08, 0.06, 0.14, 0.0)
 		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_is_transitioning = false
 	)
@@ -271,6 +293,11 @@ func _build_scene_tree() -> void:
 	_hud_layer.layer = 10
 	add_child(_hud_layer)
 
+	_play_hud = Control.new()
+	_play_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_play_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(_play_hud)
+
 	# Bố cục Responsive cho mọi tỷ lệ màn hình (9:20, 9:16, 3:4 Tablet) với Safe Area tự động
 	var safe := UIThemeHelper.get_safe_margins(get_viewport())
 	var safe_top := float(safe["top"])
@@ -288,7 +315,7 @@ func _build_scene_tree() -> void:
 	fade.gradient.offsets = PackedFloat32Array([0.0, 0.68, 1.0])
 	fade.gradient.colors = PackedColorArray([Color("#331C28AD"), Color("#341D2988"), Color("#341D2900")])
 	shade.texture = fade
-	_hud_layer.add_child(shade)
+	_play_hud.add_child(shade)
 
 	var top_panel := PanelContainer.new()
 	top_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -303,7 +330,7 @@ func _build_scene_tree() -> void:
 	top_sb.content_margin_top = 12 + int(safe_top)
 	top_sb.content_margin_bottom = 6
 	top_panel.add_theme_stylebox_override("panel", top_sb)
-	_hud_layer.add_child(top_panel)
+	_play_hud.add_child(top_panel)
 
 	var header_v := VBoxContainer.new()
 	header_v.add_theme_constant_override("separation", 6)
@@ -376,7 +403,7 @@ func _build_scene_tree() -> void:
 	_coin_toast_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_coin_toast_pill.add_theme_stylebox_override("panel", _make_pill(Color("#FFF8EB"), Color("#FF9800"), 3, 22))
 	_coin_toast_pill.visible = false
-	_hud_layer.add_child(_coin_toast_pill)
+	_play_hud.add_child(_coin_toast_pill)
 	var coin_h := HBoxContainer.new()
 	coin_h.alignment = BoxContainer.ALIGNMENT_CENTER
 	coin_h.add_theme_constant_override("separation", 8)
@@ -450,8 +477,7 @@ func _build_scene_tree() -> void:
 	_hud_layer.add_child(_fail_popup)
 
 	_win_popup = WinPopupUI.new()
-	_win_popup.next_level_pressed.connect(func() -> void:
-		AudioManager.play_sfx(&"click")
+	_win_popup.advance_requested.connect(func() -> void:
 		_transition_to_level(_level_data.level_number + 1)
 	)
 	_hud_layer.add_child(_win_popup)
@@ -992,8 +1018,9 @@ func _try_start_or_out_of_lives(level_number: int, allow_resume: bool = false) -
 
 
 func _trigger_victory() -> void:
+	if _is_session_ended:
+		return
 	_is_session_ended = true
-	var gen := _session_generation
 	_clear_active_hint()
 	_room_world.camera.input_enabled = false
 	_tutorial_ui.hide_all()
@@ -1018,17 +1045,13 @@ func _trigger_victory() -> void:
 	EndlessLevelProvider.ensure_lookahead(_level_data.level_number + 1)
 	_prepare_background(_level_data.level_number + 1)
 
-	var tw := create_tween()
-	tw.tween_interval(0.24)
-	tw.tween_callback(func() -> void:
-		if gen == _session_generation:
-			_room_world.play_victory_sheen()
-	)
-	tw.tween_interval(0.68)
-	tw.tween_callback(func() -> void:
-		if gen == _session_generation:
-			_win_popup.show_win(_level_data, reward, _elapsed_time, victory_meta)
-	)
+	_victory_motion = create_tween()
+	_victory_motion.tween_property(_play_hud, "position:y", -180.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_victory_motion.parallel().tween_property(_play_hud, "modulate:a", 0.0, 0.24)
+	_victory_motion.tween_callback(_play_hud.hide)
+	_victory_motion.tween_callback(_room_world.play_victory_sheen)
+	_victory_motion.tween_interval(0.46)
+	_victory_motion.tween_callback(_win_popup.show_win.bind(reward))
 
 
 func _setup_ftue_for_level() -> void:
