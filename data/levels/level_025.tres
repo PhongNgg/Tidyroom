@@ -333,7 +333,7 @@ script = ExtResource("3_placed")
 instance_id = 248
 item_id = &"laptop_v3"
 category_id = &"laptop"
-position = Vector2(-335.1, -91.7)
+position = Vector2(-313.6, -9.9)
 rotation_deg = -17.2
 scale = Vector2(0.974, 0.974)
 layer_index = 0
@@ -345,7 +345,7 @@ script = ExtResource("3_placed")
 instance_id = 252
 item_id = &"laptop_v3"
 category_id = &"laptop"
-position = Vector2(-44.1, 306.7)
+position = Vector2(-34.0, 267.5)
 rotation_deg = 10.0
 scale = Vector2(0.94, 0.94)
 layer_index = 0
@@ -357,7 +357,7 @@ script = ExtResource("3_placed")
 instance_id = 253
 item_id = &"laptop_v5"
 category_id = &"laptop"
-position = Vector2(36.4, 84.5)
+position = Vector2(149.8, 101.6)
 rotation_deg = -10.0
 scale = Vector2(0.92, 0.92)
 layer_index = 0
@@ -369,7 +369,7 @@ script = ExtResource("3_placed")
 instance_id = 22
 item_id = &"bottled_drink_v4"
 category_id = &"bottled_drink"
-position = Vector2(-595.5, -310.6)
+position = Vector2(-597.8, -304.8)
 rotation_deg = -5.5
 scale = Vector2(0.86, 0.86)
 layer_index = 5
@@ -381,7 +381,7 @@ script = ExtResource("3_placed")
 instance_id = 76
 item_id = &"night_lamp_v3"
 category_id = &"night_lamp"
-position = Vector2(-329.1, 363.0)
+position = Vector2(-546.9, 290.6)
 rotation_deg = -1.7
 scale = Vector2(0.924, 0.924)
 layer_index = 0
@@ -393,7 +393,7 @@ script = ExtResource("3_placed")
 instance_id = 120
 item_id = &"onion_rings_v5"
 category_id = &"onion_rings"
-position = Vector2(-130.5, 363.0)
+position = Vector2(23.0, 166.0)
 rotation_deg = -19.3
 scale = Vector2(0.98, 0.98)
 layer_index = 0
@@ -405,7 +405,7 @@ script = ExtResource("3_placed")
 instance_id = 173
 item_id = &"headphones_v4"
 category_id = &"headphones"
-position = Vector2(419.9, 292.8)
+position = Vector2(397.8, 385.8)
 rotation_deg = -8.2
 scale = Vector2(0.929, 0.929)
 layer_index = 0
@@ -417,7 +417,7 @@ script = ExtResource("3_placed")
 instance_id = 218
 item_id = &"paint_brush_v3"
 category_id = &"paint_brush"
-position = Vector2(6.7, 188.2)
+position = Vector2(82.8, 242.0)
 rotation_deg = 9.7
 scale = Vector2(0.909, 0.909)
 layer_index = 0
@@ -429,7 +429,7 @@ script = ExtResource("3_placed")
 instance_id = 268
 item_id = &"phone_v3"
 category_id = &"phone"
-position = Vector2(-162.9, 67.7)
+position = Vector2(-149.1, 67.1)
 rotation_deg = 8.9
 scale = Vector2(0.826, 0.826)
 layer_index = 0
@@ -441,7 +441,7 @@ script = ExtResource("3_placed")
 instance_id = 175
 item_id = &"sketch_frame_v4"
 category_id = &"sketch_frame"
-position = Vector2(359.4, 301.3)
+position = Vector2(387.5, 442.5)
 rotation_deg = -15.3
 scale = Vector2(0.976, 0.976)
 layer_index = 1
@@ -453,7 +453,7 @@ script = ExtResource("3_placed")
 instance_id = 177
 item_id = &"sketch_frame_v2"
 category_id = &"sketch_frame"
-position = Vector2(-245.5, -94.3)
+position = Vector2(-258.7, -44.5)
 rotation_deg = -1.5
 scale = Vector2(0.925, 0.925)
 layer_index = 1
@@ -465,11 +465,11 @@ script = ExtResource("3_placed")
 instance_id = 227
 item_id = &"pants_v1"
 category_id = &"pants"
-position = Vector2(-375.9, -48.2)
+position = Vector2(-420.4, -51.8)
 rotation_deg = 3.9
 scale = Vector2(0.953, 0.953)
 layer_index = 1
-z_order = 17
+z_order = 19
 target_wave_index = 30
 
 [sub_resource type="Resource" id="PlacedItemData_228"]
@@ -477,7 +477,7 @@ script = ExtResource("3_placed")
 instance_id = 228
 item_id = &"pants_v2"
 category_id = &"pants"
-position = Vector2(83.2, 122.6)
+position = Vector2(69.1, 171.0)
 rotation_deg = 23.5
 scale = Vector2(0.984, 0.984)
 layer_index = 1
@@ -489,11 +489,11 @@ script = ExtResource("3_placed")
 instance_id = 229
 item_id = &"pants_v4"
 category_id = &"pants"
-position = Vector2(-91.5, 414.0)
+position = Vector2(500.0, 352.0)
 rotation_deg = -21.3
 scale = Vector2(0.981, 0.981)
 layer_index = 1
-z_order = 25
+z_order = 24
 target_wave_index = 30
 
 [sub_resource type="Resource" id="PlacedItemData_230"]
@@ -501,11 +501,11 @@ script = ExtResource("3_placed")
 instance_id = 230
 item_id = &"pants_v5"
 category_id = &"pants"
-position = Vector2(-597.2, 388.6)
+position = Vector2(-380.9, 367.5)
 rotation_deg = -20.4
 scale = Vector2(0.906, 0.906)
 layer_index = 1
-z_order = 23
+z_order = 25
 target_wave_index = 30
 
 [sub_resource type="Resource" id="PlacedItemData_242"]
@@ -513,11 +513,11 @@ script = ExtResource("3_placed")
 instance_id = 242
 item_id = &"backpack_v3"
 category_id = &"backpack"
-position = Vector2(-471.2, -31.8)
+position = Vector2(-238.8, -168.8)
 rotation_deg = -5.6
 scale = Vector2(0.922, 0.922)
 layer_index = 1
-z_order = 18
+z_order = 15
 target_wave_index = 32
 
 [sub_resource type="Resource" id="PlacedItemData_244"]
@@ -525,11 +525,11 @@ script = ExtResource("3_placed")
 instance_id = 244
 item_id = &"backpack_v1"
 category_id = &"backpack"
-position = Vector2(12.3, 298.6)
+position = Vector2(103.8, 73.8)
 rotation_deg = 7.3
 scale = Vector2(0.978, 0.978)
 layer_index = 1
-z_order = 22
+z_order = 20
 target_wave_index = 32
 
 [sub_resource type="Resource" id="PlacedItemData_249"]
@@ -537,7 +537,7 @@ script = ExtResource("3_placed")
 instance_id = 249
 item_id = &"laptop_v5"
 category_id = &"laptop"
-position = Vector2(-149.1, -127.9)
+position = Vector2(-149.2, -167.5)
 rotation_deg = -15.5
 scale = Vector2(0.98, 0.98)
 layer_index = 1
@@ -549,11 +549,11 @@ script = ExtResource("3_placed")
 instance_id = 251
 item_id = &"laptop_v1"
 category_id = &"laptop"
-position = Vector2(-365.7, 388.8)
+position = Vector2(-32.7, 502.2)
 rotation_deg = -5.1
 scale = Vector2(0.939, 0.939)
 layer_index = 1
-z_order = 24
+z_order = 27
 target_wave_index = 33
 
 [sub_resource type="Resource" id="PlacedItemData_254"]
@@ -561,11 +561,11 @@ script = ExtResource("3_placed")
 instance_id = 254
 item_id = &"laptop_v4"
 category_id = &"laptop"
-position = Vector2(503.0, 463.4)
+position = Vector2(369.3, 325.2)
 rotation_deg = 12.4
 scale = Vector2(0.952, 0.952)
 layer_index = 1
-z_order = 26
+z_order = 23
 target_wave_index = 33
 
 [sub_resource type="Resource" id="PlacedItemData_21"]
@@ -573,7 +573,7 @@ script = ExtResource("3_placed")
 instance_id = 21
 item_id = &"bottled_drink_v5"
 category_id = &"bottled_drink"
-position = Vector2(-235.5, 336.0)
+position = Vector2(-547.4, 324.3)
 rotation_deg = -7.0
 scale = Vector2(0.928, 0.928)
 layer_index = 5
@@ -585,7 +585,7 @@ script = ExtResource("3_placed")
 instance_id = 75
 item_id = &"night_lamp_v5"
 category_id = &"night_lamp"
-position = Vector2(479.7, 310.1)
+position = Vector2(-19.2, 237.3)
 rotation_deg = 4.6
 scale = Vector2(0.912, 0.912)
 layer_index = 1
@@ -597,7 +597,7 @@ script = ExtResource("3_placed")
 instance_id = 119
 item_id = &"onion_rings_v3"
 category_id = &"onion_rings"
-position = Vector2(-191.0, 96.8)
+position = Vector2(-183.5, 60.3)
 rotation_deg = -17.7
 scale = Vector2(0.88, 0.88)
 layer_index = 1
@@ -609,7 +609,7 @@ script = ExtResource("3_placed")
 instance_id = 172
 item_id = &"headphones_v5"
 category_id = &"headphones"
-position = Vector2(23.2, 46.1)
+position = Vector2(309.8, 171.6)
 rotation_deg = 23.8
 scale = Vector2(0.965, 0.965)
 layer_index = 1
@@ -621,11 +621,11 @@ script = ExtResource("3_placed")
 instance_id = 191
 item_id = &"tissue_box_v2"
 category_id = &"tissue_box"
-position = Vector2(-327.8, -10.0)
+position = Vector2(-360.6, -1.0)
 rotation_deg = -2.5
 scale = Vector2(0.935, 0.935)
 layer_index = 1
-z_order = 48
+z_order = 47
 target_wave_index = 25
 
 [sub_resource type="Resource" id="PlacedItemData_192"]
@@ -633,11 +633,11 @@ script = ExtResource("3_placed")
 instance_id = 192
 item_id = &"tissue_box_v3"
 category_id = &"tissue_box"
-position = Vector2(-159.4, 283.2)
+position = Vector2(187.2, 150.1)
 rotation_deg = -0.2
 scale = Vector2(0.935, 0.935)
 layer_index = 1
-z_order = 51
+z_order = 49
 target_wave_index = 25
 
 [sub_resource type="Resource" id="PlacedItemData_197"]
@@ -645,11 +645,11 @@ script = ExtResource("3_placed")
 instance_id = 197
 item_id = &"tissue_box_v4"
 category_id = &"tissue_box"
-position = Vector2(53.4, 216.8)
+position = Vector2(-674.2, 368.3)
 rotation_deg = -0.3
 scale = Vector2(0.901, 0.901)
 layer_index = 1
-z_order = 50
+z_order = 55
 target_wave_index = 25
 
 [sub_resource type="Resource" id="PlacedItemData_204"]
@@ -657,11 +657,11 @@ script = ExtResource("3_placed")
 instance_id = 204
 item_id = &"cinema_glasses_v5"
 category_id = &"cinema_glasses"
-position = Vector2(403.0, 554.3)
+position = Vector2(112.1, 263.1)
 rotation_deg = -1.2
 scale = Vector2(0.935, 0.935)
 layer_index = 1
-z_order = 59
+z_order = 50
 target_wave_index = 26
 
 [sub_resource type="Resource" id="PlacedItemData_205"]
@@ -669,11 +669,11 @@ script = ExtResource("3_placed")
 instance_id = 205
 item_id = &"dino_toy_v5"
 category_id = &"dino_toy"
-position = Vector2(311.4, 413.8)
+position = Vector2(548.8, 418.1)
 rotation_deg = 4.0
 scale = Vector2(0.903, 0.903)
 layer_index = 1
-z_order = 56
+z_order = 58
 target_wave_index = 27
 
 [sub_resource type="Resource" id="PlacedItemData_207"]
@@ -681,11 +681,11 @@ script = ExtResource("3_placed")
 instance_id = 207
 item_id = &"dino_toy_v4"
 category_id = &"dino_toy"
-position = Vector2(39.3, 486.0)
+position = Vector2(2.8, 367.5)
 rotation_deg = 2.8
 scale = Vector2(0.91, 0.91)
 layer_index = 1
-z_order = 58
+z_order = 54
 target_wave_index = 27
 
 [sub_resource type="Resource" id="PlacedItemData_210"]
@@ -693,11 +693,11 @@ script = ExtResource("3_placed")
 instance_id = 210
 item_id = &"dino_toy_v3"
 category_id = &"dino_toy"
-position = Vector2(-452.3, 449.4)
+position = Vector2(-227.8, 312.2)
 rotation_deg = -1.5
 scale = Vector2(0.91, 0.91)
 layer_index = 1
-z_order = 57
+z_order = 52
 target_wave_index = 27
 
 [sub_resource type="Resource" id="PlacedItemData_212"]
@@ -705,11 +705,11 @@ script = ExtResource("3_placed")
 instance_id = 212
 item_id = &"paint_brush_v3"
 category_id = &"paint_brush"
-position = Vector2(-244.2, -158.4)
+position = Vector2(-409.3, 51.4)
 rotation_deg = -1.8
 scale = Vector2(0.971, 0.971)
 layer_index = 1
-z_order = 47
+z_order = 48
 target_wave_index = 28
 
 [sub_resource type="Resource" id="PlacedItemData_213"]
@@ -717,11 +717,11 @@ script = ExtResource("3_placed")
 instance_id = 213
 item_id = &"paint_brush_v1"
 category_id = &"paint_brush"
-position = Vector2(626.0, 400.6)
+position = Vector2(138.5, 641.0)
 rotation_deg = 22.1
 scale = Vector2(0.919, 0.919)
 layer_index = 1
-z_order = 54
+z_order = 59
 target_wave_index = 28
 
 [sub_resource type="Resource" id="PlacedItemData_217"]
@@ -729,11 +729,11 @@ script = ExtResource("3_placed")
 instance_id = 217
 item_id = &"paint_brush_v1"
 category_id = &"paint_brush"
-position = Vector2(86.2, 401.6)
+position = Vector2(-638.8, 313.0)
 rotation_deg = -7.8
 scale = Vector2(0.946, 0.946)
 layer_index = 1
-z_order = 55
+z_order = 53
 target_wave_index = 28
 
 [sub_resource type="Resource" id="PlacedItemData_219"]
@@ -741,7 +741,7 @@ script = ExtResource("3_placed")
 instance_id = 219
 item_id = &"coffee_cup_v3"
 category_id = &"coffee_cup"
-position = Vector2(-604.0, -165.3)
+position = Vector2(-603.9, -164.7)
 rotation_deg = 3.2
 scale = Vector2(0.863, 0.863)
 layer_index = 1
@@ -753,11 +753,11 @@ script = ExtResource("3_placed")
 instance_id = 220
 item_id = &"coffee_cup_v1"
 category_id = &"coffee_cup"
-position = Vector2(-6.1, 163.0)
+position = Vector2(-84.0, 382.4)
 rotation_deg = 6.2
 scale = Vector2(0.956, 0.956)
 layer_index = 1
-z_order = 49
+z_order = 56
 target_wave_index = 29
 
 [sub_resource type="Resource" id="PlacedItemData_222"]
@@ -765,11 +765,11 @@ script = ExtResource("3_placed")
 instance_id = 222
 item_id = &"coffee_cup_v2"
 category_id = &"coffee_cup"
-position = Vector2(172.5, 299.3)
+position = Vector2(451.1, 267.5)
 rotation_deg = 6.1
 scale = Vector2(0.991, 0.991)
 layer_index = 1
-z_order = 52
+z_order = 51
 target_wave_index = 29
 
 [sub_resource type="Resource" id="PlacedItemData_224"]
@@ -777,11 +777,11 @@ script = ExtResource("3_placed")
 instance_id = 224
 item_id = &"coffee_cup_v1"
 category_id = &"coffee_cup"
-position = Vector2(-159.5, 366.8)
+position = Vector2(165.3, 405.0)
 rotation_deg = 2.9
 scale = Vector2(0.922, 0.922)
 layer_index = 1
-z_order = 53
+z_order = 57
 target_wave_index = 29
 
 [sub_resource type="Resource" id="PlacedItemData_233"]
@@ -789,11 +789,11 @@ script = ExtResource("3_placed")
 instance_id = 233
 item_id = &"spray_can_v5"
 category_id = &"spray_can"
-position = Vector2(-386.8, 25.1)
+position = Vector2(-356.5, -75.9)
 rotation_deg = 5.4
 scale = Vector2(0.909, 0.909)
 layer_index = 1
-z_order = 19
+z_order = 18
 target_wave_index = 31
 
 [sub_resource type="Resource" id="PlacedItemData_255"]
@@ -801,11 +801,11 @@ script = ExtResource("3_placed")
 instance_id = 255
 item_id = &"wrench_v1"
 category_id = &"wrench"
-position = Vector2(-204.8, 521.0)
+position = Vector2(172.5, 299.3)
 rotation_deg = -11.8
 scale = Vector2(0.934, 0.934)
 layer_index = 1
-z_order = 27
+z_order = 22
 target_wave_index = 34
 
 [sub_resource type="Resource" id="PlacedItemData_258"]
@@ -813,11 +813,11 @@ script = ExtResource("3_placed")
 instance_id = 258
 item_id = &"wrench_v3"
 category_id = &"wrench"
-position = Vector2(-168.8, -217.8)
+position = Vector2(-156.4, -88.0)
 rotation_deg = 14.2
 scale = Vector2(0.909, 0.909)
 layer_index = 1
-z_order = 15
+z_order = 17
 target_wave_index = 34
 
 [sub_resource type="Resource" id="PlacedItemData_261"]
@@ -825,11 +825,11 @@ script = ExtResource("3_placed")
 instance_id = 261
 item_id = &"wrench_v2"
 category_id = &"wrench"
-position = Vector2(-191.8, 51.2)
+position = Vector2(-509.6, 425.2)
 rotation_deg = 13.9
-scale = Vector2(0.842, 0.842)
+scale = Vector2(0.936, 0.936)
 layer_index = 1
-z_order = 20
+z_order = 26
 target_wave_index = 34
 
 [sub_resource type="Resource" id="PlacedItemData_263"]
@@ -837,7 +837,7 @@ script = ExtResource("3_placed")
 instance_id = 263
 item_id = &"phone_v5"
 category_id = &"phone"
-position = Vector2(112.2, 262.7)
+position = Vector2(-204.5, 411.0)
 rotation_deg = 0.2
 scale = Vector2(0.982, 0.982)
 layer_index = 1
@@ -849,7 +849,7 @@ script = ExtResource("3_placed")
 instance_id = 264
 item_id = &"phone_v1"
 category_id = &"phone"
-position = Vector2(-296.6, 438.9)
+position = Vector2(-89.6, 667.9)
 rotation_deg = -22.0
 scale = Vector2(0.963, 0.963)
 layer_index = 1
@@ -861,11 +861,11 @@ script = ExtResource("3_placed")
 instance_id = 265
 item_id = &"phone_v2"
 category_id = &"phone"
-position = Vector2(-671.2, 373.1)
+position = Vector2(273.9, 347.8)
 rotation_deg = -5.6
 scale = Vector2(0.92, 0.92)
 layer_index = 1
-z_order = 5
+z_order = 3
 target_wave_index = 35
 
 [sub_resource type="Resource" id="PlacedItemData_267"]
@@ -873,9 +873,9 @@ script = ExtResource("3_placed")
 instance_id = 267
 item_id = &"phone_v5"
 category_id = &"phone"
-position = Vector2(-110.7, 69.5)
+position = Vector2(-505.8, 343.2)
 rotation_deg = 11.2
-scale = Vector2(0.821, 0.821)
+scale = Vector2(0.912, 0.912)
 layer_index = 1
 z_order = 2
 target_wave_index = 35
@@ -885,11 +885,11 @@ script = ExtResource("3_placed")
 instance_id = 269
 item_id = &"phone_v2"
 category_id = &"phone"
-position = Vector2(340.7, 171.5)
+position = Vector2(478.9, 446.3)
 rotation_deg = 19.6
 scale = Vector2(0.971, 0.971)
 layer_index = 1
-z_order = 3
+z_order = 5
 target_wave_index = 35
 
 [sub_resource type="Resource" id="PlacedItemData_40"]
@@ -897,7 +897,7 @@ script = ExtResource("3_placed")
 instance_id = 40
 item_id = &"pizza_box_v4"
 category_id = &"pizza_box"
-position = Vector2(272.7, 170.0)
+position = Vector2(354.5, 211.0)
 rotation_deg = 8.9
 scale = Vector2(0.903, 0.903)
 layer_index = 5
@@ -909,7 +909,7 @@ script = ExtResource("3_placed")
 instance_id = 43
 item_id = &"pizza_box_v5"
 category_id = &"pizza_box"
-position = Vector2(50.9, 525.1)
+position = Vector2(346.6, 452.0)
 rotation_deg = 18.1
 scale = Vector2(0.924, 0.924)
 layer_index = 5
@@ -921,7 +921,7 @@ script = ExtResource("3_placed")
 instance_id = 54
 item_id = &"tshirt_v3"
 category_id = &"tshirt"
-position = Vector2(-424.0, 10.8)
+position = Vector2(-406.6, 14.2)
 rotation_deg = 10.4
 scale = Vector2(0.996, 0.996)
 layer_index = 2
@@ -933,7 +933,7 @@ script = ExtResource("3_placed")
 instance_id = 56
 item_id = &"tshirt_v4"
 category_id = &"tshirt"
-position = Vector2(131.6, 449.3)
+position = Vector2(174.4, 257.3)
 rotation_deg = -0.9
 scale = Vector2(0.919, 0.919)
 layer_index = 2
@@ -945,7 +945,7 @@ script = ExtResource("3_placed")
 instance_id = 58
 item_id = &"tshirt_v5"
 category_id = &"tshirt"
-position = Vector2(-248.1, 504.9)
+position = Vector2(-155.4, 495.5)
 rotation_deg = -16.7
 scale = Vector2(0.958, 0.958)
 layer_index = 2
@@ -957,11 +957,11 @@ script = ExtResource("3_placed")
 instance_id = 84
 item_id = &"shirt_v6"
 category_id = &"shirt"
-position = Vector2(-57.5, 548.7)
+position = Vector2(-318.6, 331.4)
 rotation_deg = -19.3
 scale = Vector2(0.933, 0.933)
 layer_index = 2
-z_order = 160
+z_order = 159
 target_wave_index = 11
 
 [sub_resource type="Resource" id="PlacedItemData_87"]
@@ -969,11 +969,11 @@ script = ExtResource("3_placed")
 instance_id = 87
 item_id = &"shirt_v10"
 category_id = &"shirt"
-position = Vector2(349.6, 453.3)
+position = Vector2(239.8, 182.1)
 rotation_deg = -9.6
 scale = Vector2(0.986, 0.986)
 layer_index = 2
-z_order = 159
+z_order = 158
 target_wave_index = 11
 
 [sub_resource type="Resource" id="PlacedItemData_90"]
@@ -981,11 +981,11 @@ script = ExtResource("3_placed")
 instance_id = 90
 item_id = &"shirt_v7"
 category_id = &"shirt"
-position = Vector2(-12.0, 400.0)
+position = Vector2(-31.0, 413.9)
 rotation_deg = 16.6
 scale = Vector2(0.967, 0.967)
 layer_index = 2
-z_order = 158
+z_order = 160
 target_wave_index = 11
 
 [sub_resource type="Resource" id="PlacedItemData_91"]
@@ -993,7 +993,7 @@ script = ExtResource("3_placed")
 instance_id = 91
 item_id = &"shirt_v9"
 category_id = &"shirt"
-position = Vector2(-294.0, -56.8)
+position = Vector2(-94.3, -150.9)
 rotation_deg = -19.5
 scale = Vector2(0.989, 0.989)
 layer_index = 2
@@ -1005,11 +1005,11 @@ script = ExtResource("3_placed")
 instance_id = 159
 item_id = &"pillow_v2"
 category_id = &"pillow"
-position = Vector2(-167.7, 601.2)
+position = Vector2(-41.7, 628.2)
 rotation_deg = -1.8
 scale = Vector2(0.975, 0.975)
 layer_index = 2
-z_order = 101
+z_order = 103
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_161"]
@@ -1017,11 +1017,11 @@ script = ExtResource("3_placed")
 instance_id = 161
 item_id = &"pillow_v4"
 category_id = &"pillow"
-position = Vector2(-114.4, -151.9)
+position = Vector2(-274.8, -142.1)
 rotation_deg = -7.6
 scale = Vector2(0.967, 0.967)
 layer_index = 2
-z_order = 88
+z_order = 86
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_162"]
@@ -1029,11 +1029,11 @@ script = ExtResource("3_placed")
 instance_id = 162
 item_id = &"pillow_v1"
 category_id = &"pillow"
-position = Vector2(256.9, 487.6)
+position = Vector2(55.6, 47.7)
 rotation_deg = 4.9
 scale = Vector2(0.949, 0.949)
 layer_index = 2
-z_order = 99
+z_order = 90
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_163"]
@@ -1041,11 +1041,11 @@ script = ExtResource("3_placed")
 instance_id = 163
 item_id = &"pillow_v2"
 category_id = &"pillow"
-position = Vector2(-485.7, 398.0)
+position = Vector2(113.5, 444.6)
 rotation_deg = 15.6
 scale = Vector2(0.935, 0.935)
 layer_index = 2
-z_order = 98
+z_order = 96
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_164"]
@@ -1053,11 +1053,11 @@ script = ExtResource("3_placed")
 instance_id = 164
 item_id = &"pillow_v5"
 category_id = &"pillow"
-position = Vector2(284.8, 265.1)
+position = Vector2(-415.3, 491.7)
 rotation_deg = 10.4
 scale = Vector2(0.961, 0.961)
 layer_index = 2
-z_order = 94
+z_order = 99
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_176"]
@@ -1065,11 +1065,11 @@ script = ExtResource("3_placed")
 instance_id = 176
 item_id = &"sketch_frame_v5"
 category_id = &"sketch_frame"
-position = Vector2(-400.2, 358.9)
+position = Vector2(-240.8, 358.7)
 rotation_deg = 23.7
 scale = Vector2(0.931, 0.931)
 layer_index = 2
-z_order = 96
+z_order = 94
 target_wave_index = 23
 
 [sub_resource type="Resource" id="PlacedItemData_178"]
@@ -1077,11 +1077,11 @@ script = ExtResource("3_placed")
 instance_id = 178
 item_id = &"sketch_frame_v1"
 category_id = &"sketch_frame"
-position = Vector2(346.9, 566.3)
+position = Vector2(95.6, 580.6)
 rotation_deg = -17.0
 scale = Vector2(0.932, 0.932)
 layer_index = 2
-z_order = 100
+z_order = 102
 target_wave_index = 23
 
 [sub_resource type="Resource" id="PlacedItemData_179"]
@@ -1089,7 +1089,7 @@ script = ExtResource("3_placed")
 instance_id = 179
 item_id = &"sketch_frame_v2"
 category_id = &"sketch_frame"
-position = Vector2(-437.5, -48.5)
+position = Vector2(-503.6, -1.0)
 rotation_deg = 5.1
 scale = Vector2(0.99, 0.99)
 layer_index = 2
@@ -1101,11 +1101,11 @@ script = ExtResource("3_placed")
 instance_id = 181
 item_id = &"sketch_frame_v5"
 category_id = &"sketch_frame"
-position = Vector2(-249.0, -163.1)
+position = Vector2(-25.5, 290.6)
 rotation_deg = -15.6
 scale = Vector2(0.983, 0.983)
 layer_index = 2
-z_order = 87
+z_order = 92
 target_wave_index = 23
 
 [sub_resource type="Resource" id="PlacedItemData_231"]
@@ -1113,11 +1113,11 @@ script = ExtResource("3_placed")
 instance_id = 231
 item_id = &"pants_v4"
 category_id = &"pants"
-position = Vector2(-325.4, -115.0)
+position = Vector2(248.8, 307.3)
 rotation_deg = 17.7
 scale = Vector2(0.914, 0.914)
 layer_index = 2
-z_order = 29
+z_order = 31
 target_wave_index = 30
 
 [sub_resource type="Resource" id="PlacedItemData_232"]
@@ -1125,11 +1125,11 @@ script = ExtResource("3_placed")
 instance_id = 232
 item_id = &"pants_v2"
 category_id = &"pants"
-position = Vector2(-75.5, -150.5)
+position = Vector2(-163.3, 603.7)
 rotation_deg = -2.1
 scale = Vector2(0.958, 0.958)
 layer_index = 2
-z_order = 28
+z_order = 39
 target_wave_index = 30
 
 [sub_resource type="Resource" id="PlacedItemData_240"]
@@ -1137,11 +1137,11 @@ script = ExtResource("3_placed")
 instance_id = 240
 item_id = &"backpack_v4"
 category_id = &"backpack"
-position = Vector2(-484.0, -9.5)
+position = Vector2(-442.2, -12.1)
 rotation_deg = -1.8
 scale = Vector2(0.947, 0.947)
 layer_index = 2
-z_order = 30
+z_order = 28
 target_wave_index = 32
 
 [sub_resource type="Resource" id="PlacedItemData_243"]
@@ -1149,11 +1149,11 @@ script = ExtResource("3_placed")
 instance_id = 243
 item_id = &"backpack_v2"
 category_id = &"backpack"
-position = Vector2(108.9, 316.9)
+position = Vector2(29.4, 499.4)
 rotation_deg = 5.3
 scale = Vector2(0.931, 0.931)
 layer_index = 2
-z_order = 33
+z_order = 36
 target_wave_index = 32
 
 [sub_resource type="Resource" id="PlacedItemData_246"]
@@ -1161,11 +1161,11 @@ script = ExtResource("3_placed")
 instance_id = 246
 item_id = &"backpack_v3"
 category_id = &"backpack"
-position = Vector2(-402.2, 500.4)
+position = Vector2(-347.9, 394.1)
 rotation_deg = -6.1
 scale = Vector2(0.913, 0.913)
 layer_index = 2
-z_order = 35
+z_order = 34
 target_wave_index = 32
 
 [sub_resource type="Resource" id="PlacedItemData_247"]
@@ -1173,7 +1173,7 @@ script = ExtResource("3_placed")
 instance_id = 247
 item_id = &"laptop_v4"
 category_id = &"laptop"
-position = Vector2(232.8, 599.1)
+position = Vector2(174.8, 576.3)
 rotation_deg = -15.1
 scale = Vector2(0.937, 0.937)
 layer_index = 2
@@ -1185,11 +1185,11 @@ script = ExtResource("3_placed")
 instance_id = 250
 item_id = &"laptop_v2"
 category_id = &"laptop"
-position = Vector2(141.6, 154.4)
+position = Vector2(-510.3, 378.9)
 rotation_deg = -6.6
 scale = Vector2(0.908, 0.908)
 layer_index = 2
-z_order = 31
+z_order = 33
 target_wave_index = 33
 
 [sub_resource type="Resource" id="PlacedItemData_114"]
@@ -1197,11 +1197,11 @@ script = ExtResource("3_placed")
 instance_id = 114
 item_id = &"onion_rings_v1"
 category_id = &"onion_rings"
-position = Vector2(-115.1, 451.4)
+position = Vector2(-303.0, 538.2)
 rotation_deg = 14.9
 scale = Vector2(0.991, 0.991)
 layer_index = 2
-z_order = 130
+z_order = 132
 target_wave_index = 15
 
 [sub_resource type="Resource" id="PlacedItemData_118"]
@@ -1209,7 +1209,7 @@ script = ExtResource("3_placed")
 instance_id = 118
 item_id = &"onion_rings_v4"
 category_id = &"onion_rings"
-position = Vector2(375.6, 363.4)
+position = Vector2(-124.4, 380.7)
 rotation_deg = 21.4
 scale = Vector2(0.914, 0.914)
 layer_index = 2
@@ -1221,7 +1221,7 @@ script = ExtResource("3_placed")
 instance_id = 123
 item_id = &"textbook_v1"
 category_id = &"textbook"
-position = Vector2(-216.4, 118.7)
+position = Vector2(-217.6, 72.2)
 rotation_deg = -5.5
 scale = Vector2(0.819, 0.819)
 layer_index = 2
@@ -1233,7 +1233,7 @@ script = ExtResource("3_placed")
 instance_id = 124
 item_id = &"textbook_v5"
 category_id = &"textbook"
-position = Vector2(-218.5, -82.3)
+position = Vector2(-523.5, -11.4)
 rotation_deg = 5.2
 scale = Vector2(0.93, 0.93)
 layer_index = 2
@@ -1245,7 +1245,7 @@ script = ExtResource("3_placed")
 instance_id = 126
 item_id = &"textbook_v4"
 category_id = &"textbook"
-position = Vector2(473.0, 503.0)
+position = Vector2(209.4, 471.2)
 rotation_deg = -17.4
 scale = Vector2(0.903, 0.903)
 layer_index = 2
@@ -1257,11 +1257,11 @@ script = ExtResource("3_placed")
 instance_id = 129
 item_id = &"scissors_v4"
 category_id = &"scissors"
-position = Vector2(-181.6, 303.0)
+position = Vector2(-245.7, 470.2)
 rotation_deg = -12.1
 scale = Vector2(0.984, 0.984)
 layer_index = 2
-z_order = 127
+z_order = 130
 target_wave_index = 17
 
 [sub_resource type="Resource" id="PlacedItemData_130"]
@@ -1269,11 +1269,11 @@ script = ExtResource("3_placed")
 instance_id = 130
 item_id = &"scissors_v1"
 category_id = &"scissors"
-position = Vector2(-50.1, 241.7)
+position = Vector2(205.2, 384.0)
 rotation_deg = 1.5
 scale = Vector2(0.916, 0.916)
 layer_index = 2
-z_order = 126
+z_order = 129
 target_wave_index = 17
 
 [sub_resource type="Resource" id="PlacedItemData_141"]
@@ -1281,11 +1281,11 @@ script = ExtResource("3_placed")
 instance_id = 141
 item_id = &"shampoo_bottle_v5"
 category_id = &"shampoo_bottle"
-position = Vector2(556.4, 443.6)
+position = Vector2(340.1, 329.5)
 rotation_deg = -4.0
 scale = Vector2(0.993, 0.993)
 layer_index = 2
-z_order = 129
+z_order = 127
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_143"]
@@ -1293,11 +1293,11 @@ script = ExtResource("3_placed")
 instance_id = 143
 item_id = &"comic_book_v2"
 category_id = &"comic_book"
-position = Vector2(-39.9, 634.8)
+position = Vector2(465.0, 305.8)
 rotation_deg = 23.7
 scale = Vector2(0.915, 0.915)
 layer_index = 2
-z_order = 132
+z_order = 126
 target_wave_index = 19
 
 [sub_resource type="Resource" id="PlacedItemData_149"]
@@ -1305,7 +1305,7 @@ script = ExtResource("3_placed")
 instance_id = 149
 item_id = &"comic_book_v4"
 category_id = &"comic_book"
-position = Vector2(-634.3, -146.0)
+position = Vector2(-615.8, -136.6)
 rotation_deg = -4.6
 scale = Vector2(0.848, 0.848)
 layer_index = 2
@@ -1317,11 +1317,11 @@ script = ExtResource("3_placed")
 instance_id = 151
 item_id = &"toothbrush_v3"
 category_id = &"toothbrush"
-position = Vector2(-454.3, 47.6)
+position = Vector2(-204.3, -112.6)
 rotation_deg = 13.9
 scale = Vector2(0.913, 0.913)
 layer_index = 2
-z_order = 91
+z_order = 87
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_152"]
@@ -1329,11 +1329,11 @@ script = ExtResource("3_placed")
 instance_id = 152
 item_id = &"toothbrush_v1"
 category_id = &"toothbrush"
-position = Vector2(-533.2, -167.9)
+position = Vector2(-547.4, -167.9)
 rotation_deg = 9.0
 scale = Vector2(0.833, 0.833)
 layer_index = 2
-z_order = 86
+z_order = 85
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_153"]
@@ -1341,11 +1341,11 @@ script = ExtResource("3_placed")
 instance_id = 153
 item_id = &"toothbrush_v4"
 category_id = &"toothbrush"
-position = Vector2(45.1, 211.9)
+position = Vector2(-434.1, 372.6)
 rotation_deg = -18.6
 scale = Vector2(0.961, 0.961)
 layer_index = 2
-z_order = 92
+z_order = 95
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_154"]
@@ -1353,11 +1353,11 @@ script = ExtResource("3_placed")
 instance_id = 154
 item_id = &"toothbrush_v2"
 category_id = &"toothbrush"
-position = Vector2(-562.4, -344.6)
+position = Vector2(530.6, 452.0)
 rotation_deg = 14.5
-scale = Vector2(0.891, 0.891)
+scale = Vector2(0.99, 0.99)
 layer_index = 2
-z_order = 85
+z_order = 97
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_157"]
@@ -1365,11 +1365,11 @@ script = ExtResource("3_placed")
 instance_id = 157
 item_id = &"toothbrush_v4"
 category_id = &"toothbrush"
-position = Vector2(190.6, 255.4)
+position = Vector2(269.6, 484.1)
 rotation_deg = -11.1
 scale = Vector2(0.921, 0.921)
 layer_index = 2
-z_order = 93
+z_order = 98
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_167"]
@@ -1377,11 +1377,11 @@ script = ExtResource("3_placed")
 instance_id = 167
 item_id = &"headphones_v2"
 category_id = &"headphones"
-position = Vector2(-356.8, 10.8)
+position = Vector2(-318.7, -73.0)
 rotation_deg = 9.7
 scale = Vector2(0.981, 0.981)
 layer_index = 2
-z_order = 90
+z_order = 88
 target_wave_index = 22
 
 [sub_resource type="Resource" id="PlacedItemData_169"]
@@ -1389,11 +1389,11 @@ script = ExtResource("3_placed")
 instance_id = 169
 item_id = &"headphones_v4"
 category_id = &"headphones"
-position = Vector2(-10.9, 733.5)
+position = Vector2(-226.4, 569.4)
 rotation_deg = -1.7
 scale = Vector2(0.904, 0.904)
 layer_index = 2
-z_order = 103
+z_order = 101
 target_wave_index = 22
 
 [sub_resource type="Resource" id="PlacedItemData_184"]
@@ -1401,11 +1401,11 @@ script = ExtResource("3_placed")
 instance_id = 184
 item_id = &"ceramic_mug_v3"
 category_id = &"ceramic_mug"
-position = Vector2(-566.1, 337.7)
+position = Vector2(449.5, 504.0)
 rotation_deg = 7.1
 scale = Vector2(0.944, 0.944)
 layer_index = 2
-z_order = 95
+z_order = 100
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_186"]
@@ -1413,11 +1413,11 @@ script = ExtResource("3_placed")
 instance_id = 186
 item_id = &"ceramic_mug_v1"
 category_id = &"ceramic_mug"
-position = Vector2(-230.4, 387.8)
+position = Vector2(-8.3, 166.5)
 rotation_deg = 3.4
 scale = Vector2(0.956, 0.956)
 layer_index = 2
-z_order = 97
+z_order = 91
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_188"]
@@ -1425,11 +1425,11 @@ script = ExtResource("3_placed")
 instance_id = 188
 item_id = &"ceramic_mug_v5"
 category_id = &"ceramic_mug"
-position = Vector2(50.2, 627.8)
+position = Vector2(-584.6, 328.3)
 rotation_deg = 7.6
 scale = Vector2(0.913, 0.913)
 layer_index = 2
-z_order = 102
+z_order = 93
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_193"]
@@ -1437,11 +1437,11 @@ script = ExtResource("3_placed")
 instance_id = 193
 item_id = &"tissue_box_v5"
 category_id = &"tissue_box"
-position = Vector2(-289.3, 319.7)
+position = Vector2(-160.1, 339.5)
 rotation_deg = -3.4
 scale = Vector2(0.982, 0.982)
 layer_index = 2
-z_order = 65
+z_order = 62
 target_wave_index = 25
 
 [sub_resource type="Resource" id="PlacedItemData_195"]
@@ -1449,7 +1449,7 @@ script = ExtResource("3_placed")
 instance_id = 195
 item_id = &"tissue_box_v2"
 category_id = &"tissue_box"
-position = Vector2(133.0, 582.7)
+position = Vector2(-43.7, 715.2)
 rotation_deg = 1.0
 scale = Vector2(0.974, 0.974)
 layer_index = 2
@@ -1461,11 +1461,11 @@ script = ExtResource("3_placed")
 instance_id = 199
 item_id = &"cinema_glasses_v5"
 category_id = &"cinema_glasses"
-position = Vector2(664.4, 412.7)
+position = Vector2(-548.8, 429.0)
 rotation_deg = -2.0
 scale = Vector2(0.924, 0.924)
 layer_index = 2
-z_order = 68
+z_order = 65
 target_wave_index = 26
 
 [sub_resource type="Resource" id="PlacedItemData_200"]
@@ -1473,11 +1473,11 @@ script = ExtResource("3_placed")
 instance_id = 200
 item_id = &"cinema_glasses_v4"
 category_id = &"cinema_glasses"
-position = Vector2(-329.0, 451.8)
+position = Vector2(307.8, 571.3)
 rotation_deg = -7.9
 scale = Vector2(0.961, 0.961)
 layer_index = 2
-z_order = 71
+z_order = 68
 target_wave_index = 26
 
 [sub_resource type="Resource" id="PlacedItemData_202"]
@@ -1485,7 +1485,7 @@ script = ExtResource("3_placed")
 instance_id = 202
 item_id = &"cinema_glasses_v1"
 category_id = &"cinema_glasses"
-position = Vector2(269.5, 395.9)
+position = Vector2(-62.4, 539.3)
 rotation_deg = 13.6
 scale = Vector2(0.951, 0.951)
 layer_index = 2
@@ -1497,11 +1497,11 @@ script = ExtResource("3_placed")
 instance_id = 206
 item_id = &"dino_toy_v2"
 category_id = &"dino_toy"
-position = Vector2(457.5, 270.7)
+position = Vector2(92.6, 133.4)
 rotation_deg = -4.7
 scale = Vector2(0.954, 0.954)
 layer_index = 2
-z_order = 62
+z_order = 60
 target_wave_index = 27
 
 [sub_resource type="Resource" id="PlacedItemData_208"]
@@ -1509,11 +1509,11 @@ script = ExtResource("3_placed")
 instance_id = 208
 item_id = &"dino_toy_v3"
 category_id = &"dino_toy"
-position = Vector2(-105.4, 273.8)
+position = Vector2(35.2, 668.7)
 rotation_deg = -5.6
 scale = Vector2(0.95, 0.95)
 layer_index = 2
-z_order = 63
+z_order = 71
 target_wave_index = 27
 
 [sub_resource type="Resource" id="PlacedItemData_209"]
@@ -1521,11 +1521,11 @@ script = ExtResource("3_placed")
 instance_id = 209
 item_id = &"dino_toy_v1"
 category_id = &"dino_toy"
-position = Vector2(457.3, 438.4)
+position = Vector2(296.6, 404.9)
 rotation_deg = -4.8
 scale = Vector2(0.97, 0.97)
 layer_index = 2
-z_order = 70
+z_order = 64
 target_wave_index = 27
 
 [sub_resource type="Resource" id="PlacedItemData_214"]
@@ -1533,11 +1533,11 @@ script = ExtResource("3_placed")
 instance_id = 214
 item_id = &"paint_brush_v5"
 category_id = &"paint_brush"
-position = Vector2(136.3, 71.6)
+position = Vector2(602.6, 391.4)
 rotation_deg = 4.3
 scale = Vector2(0.991, 0.991)
 layer_index = 2
-z_order = 60
+z_order = 63
 target_wave_index = 28
 
 [sub_resource type="Resource" id="PlacedItemData_215"]
@@ -1545,11 +1545,11 @@ script = ExtResource("3_placed")
 instance_id = 215
 item_id = &"paint_brush_v2"
 category_id = &"paint_brush"
-position = Vector2(217.7, 380.7)
+position = Vector2(-265.9, 302.1)
 rotation_deg = 20.6
 scale = Vector2(0.953, 0.953)
 layer_index = 2
-z_order = 66
+z_order = 61
 target_wave_index = 28
 
 [sub_resource type="Resource" id="PlacedItemData_216"]
@@ -1557,11 +1557,11 @@ script = ExtResource("3_placed")
 instance_id = 216
 item_id = &"paint_brush_v4"
 category_id = &"paint_brush"
-position = Vector2(-66.4, 477.3)
+position = Vector2(347.9, 571.5)
 rotation_deg = -16.2
 scale = Vector2(0.994, 0.994)
 layer_index = 2
-z_order = 72
+z_order = 69
 target_wave_index = 28
 
 [sub_resource type="Resource" id="PlacedItemData_221"]
@@ -1569,11 +1569,11 @@ script = ExtResource("3_placed")
 instance_id = 221
 item_id = &"coffee_cup_v4"
 category_id = &"coffee_cup"
-position = Vector2(362.5, 269.4)
+position = Vector2(214.1, 629.4)
 rotation_deg = -4.4
 scale = Vector2(0.97, 0.97)
 layer_index = 2
-z_order = 61
+z_order = 70
 target_wave_index = 29
 
 [sub_resource type="Resource" id="PlacedItemData_223"]
@@ -1581,11 +1581,11 @@ script = ExtResource("3_placed")
 instance_id = 223
 item_id = &"coffee_cup_v5"
 category_id = &"coffee_cup"
-position = Vector2(-495.4, 317.2)
+position = Vector2(-117.1, 673.3)
 rotation_deg = -1.0
 scale = Vector2(0.965, 0.965)
 layer_index = 2
-z_order = 64
+z_order = 72
 target_wave_index = 29
 
 [sub_resource type="Resource" id="PlacedItemData_225"]
@@ -1593,11 +1593,11 @@ script = ExtResource("3_placed")
 instance_id = 225
 item_id = &"coffee_cup_v3"
 category_id = &"coffee_cup"
-position = Vector2(596.5, 433.8)
+position = Vector2(-308.1, 463.1)
 rotation_deg = 2.7
 scale = Vector2(0.959, 0.959)
 layer_index = 2
-z_order = 69
+z_order = 66
 target_wave_index = 29
 
 [sub_resource type="Resource" id="PlacedItemData_236"]
@@ -1605,11 +1605,11 @@ script = ExtResource("3_placed")
 instance_id = 236
 item_id = &"spray_can_v1"
 category_id = &"spray_can"
-position = Vector2(-166.1, 501.5)
+position = Vector2(542.2, 371.0)
 rotation_deg = -2.7
 scale = Vector2(0.903, 0.903)
 layer_index = 2
-z_order = 36
+z_order = 32
 target_wave_index = 31
 
 [sub_resource type="Resource" id="PlacedItemData_237"]
@@ -1617,11 +1617,11 @@ script = ExtResource("3_placed")
 instance_id = 237
 item_id = &"spray_can_v3"
 category_id = &"spray_can"
-position = Vector2(40.2, 349.2)
+position = Vector2(128.4, 193.2)
 rotation_deg = 5.0
 scale = Vector2(0.979, 0.979)
 layer_index = 2
-z_order = 34
+z_order = 29
 target_wave_index = 31
 
 [sub_resource type="Resource" id="PlacedItemData_239"]
@@ -1629,11 +1629,11 @@ script = ExtResource("3_placed")
 instance_id = 239
 item_id = &"spray_can_v3"
 category_id = &"spray_can"
-position = Vector2(-97.0, 693.3)
+position = Vector2(36.1, 564.2)
 rotation_deg = 1.9
 scale = Vector2(0.988, 0.988)
 layer_index = 2
-z_order = 39
+z_order = 37
 target_wave_index = 31
 
 [sub_resource type="Resource" id="PlacedItemData_256"]
@@ -1641,11 +1641,11 @@ script = ExtResource("3_placed")
 instance_id = 256
 item_id = &"wrench_v2"
 category_id = &"wrench"
-position = Vector2(375.7, 192.4)
+position = Vector2(399.6, 282.1)
 rotation_deg = 21.1
 scale = Vector2(0.937, 0.937)
 layer_index = 2
-z_order = 32
+z_order = 30
 target_wave_index = 34
 
 [sub_resource type="Resource" id="PlacedItemData_259"]
@@ -1653,11 +1653,11 @@ script = ExtResource("3_placed")
 instance_id = 259
 item_id = &"wrench_v4"
 category_id = &"wrench"
-position = Vector2(242.6, 563.0)
+position = Vector2(-171.6, 429.4)
 rotation_deg = -15.3
 scale = Vector2(0.968, 0.968)
 layer_index = 2
-z_order = 37
+z_order = 35
 target_wave_index = 34
 
 [sub_resource type="Resource" id="PlacedItemData_262"]
@@ -1665,7 +1665,7 @@ script = ExtResource("3_placed")
 instance_id = 262
 item_id = &"phone_v4"
 category_id = &"phone"
-position = Vector2(-174.7, -191.1)
+position = Vector2(-397.6, -85.4)
 rotation_deg = -19.7
 scale = Vector2(0.944, 0.944)
 layer_index = 2
@@ -1677,7 +1677,7 @@ script = ExtResource("3_placed")
 instance_id = 266
 item_id = &"phone_v3"
 category_id = &"phone"
-position = Vector2(67.4, 241.8)
+position = Vector2(182.9, 618.4)
 rotation_deg = 7.9
 scale = Vector2(0.905, 0.905)
 layer_index = 2
@@ -1689,11 +1689,11 @@ script = ExtResource("3_placed")
 instance_id = 39
 item_id = &"pizza_box_v2"
 category_id = &"pizza_box"
-position = Vector2(219.5, 517.8)
+position = Vector2(-339.3, 451.2)
 rotation_deg = 11.6
 scale = Vector2(0.987, 0.987)
 layer_index = 3
-z_order = 206
+z_order = 202
 target_wave_index = 5
 
 [sub_resource type="Resource" id="PlacedItemData_46"]
@@ -1701,11 +1701,11 @@ script = ExtResource("3_placed")
 instance_id = 46
 item_id = &"pizza_box_v4"
 category_id = &"pizza_box"
-position = Vector2(-12.1, 539.4)
+position = Vector2(117.7, 566.7)
 rotation_deg = -13.5
 scale = Vector2(0.943, 0.943)
 layer_index = 3
-z_order = 207
+z_order = 208
 target_wave_index = 5
 
 [sub_resource type="Resource" id="PlacedItemData_55"]
@@ -1713,11 +1713,11 @@ script = ExtResource("3_placed")
 instance_id = 55
 item_id = &"tshirt_v2"
 category_id = &"tshirt"
-position = Vector2(-70.0, 670.4)
+position = Vector2(-430.1, 453.9)
 rotation_deg = 13.3
 scale = Vector2(0.935, 0.935)
 layer_index = 3
-z_order = 209
+z_order = 203
 target_wave_index = 7
 
 [sub_resource type="Resource" id="PlacedItemData_57"]
@@ -1725,11 +1725,11 @@ script = ExtResource("3_placed")
 instance_id = 57
 item_id = &"tshirt_v1"
 category_id = &"tshirt"
-position = Vector2(-114.1, -117.4)
+position = Vector2(-228.9, -178.6)
 rotation_deg = -22.9
 scale = Vector2(0.935, 0.935)
 layer_index = 3
-z_order = 201
+z_order = 200
 target_wave_index = 7
 
 [sub_resource type="Resource" id="PlacedItemData_60"]
@@ -1737,11 +1737,11 @@ script = ExtResource("3_placed")
 instance_id = 60
 item_id = &"tshirt_v5"
 category_id = &"tshirt"
-position = Vector2(-207.7, 436.9)
+position = Vector2(74.4, 695.1)
 rotation_deg = 23.1
 scale = Vector2(0.972, 0.972)
 layer_index = 3
-z_order = 204
+z_order = 209
 target_wave_index = 7
 
 [sub_resource type="Resource" id="PlacedItemData_85"]
@@ -1749,11 +1749,11 @@ script = ExtResource("3_placed")
 instance_id = 85
 item_id = &"shirt_v9"
 category_id = &"shirt"
-position = Vector2(-542.6, 396.3)
+position = Vector2(190.6, 572.4)
 rotation_deg = -21.0
 scale = Vector2(0.949, 0.949)
 layer_index = 3
-z_order = 168
+z_order = 171
 target_wave_index = 11
 
 [sub_resource type="Resource" id="PlacedItemData_88"]
@@ -1761,7 +1761,7 @@ script = ExtResource("3_placed")
 instance_id = 88
 item_id = &"shirt_v8"
 category_id = &"shirt"
-position = Vector2(24.3, 669.4)
+position = Vector2(-19.5, 699.8)
 rotation_deg = 8.2
 scale = Vector2(0.968, 0.968)
 layer_index = 3
@@ -1773,11 +1773,11 @@ script = ExtResource("3_placed")
 instance_id = 89
 item_id = &"shirt_v6"
 category_id = &"shirt"
-position = Vector2(177.7, 638.9)
+position = Vector2(584.1, 408.5)
 rotation_deg = 9.9
 scale = Vector2(0.952, 0.952)
 layer_index = 3
-z_order = 171
+z_order = 168
 target_wave_index = 11
 
 [sub_resource type="Resource" id="PlacedItemData_158"]
@@ -1785,11 +1785,11 @@ script = ExtResource("3_placed")
 instance_id = 158
 item_id = &"pillow_v5"
 category_id = &"pillow"
-position = Vector2(-303.2, -25.4)
+position = Vector2(250.5, 233.3)
 rotation_deg = -6.1
 scale = Vector2(0.92, 0.92)
 layer_index = 3
-z_order = 106
+z_order = 107
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_160"]
@@ -1797,11 +1797,11 @@ script = ExtResource("3_placed")
 instance_id = 160
 item_id = &"pillow_v3"
 category_id = &"pillow"
-position = Vector2(235.9, 344.1)
+position = Vector2(347.0, 530.1)
 rotation_deg = -16.5
 scale = Vector2(0.923, 0.923)
 layer_index = 3
-z_order = 111
+z_order = 113
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_165"]
@@ -1809,11 +1809,11 @@ script = ExtResource("3_placed")
 instance_id = 165
 item_id = &"pillow_v1"
 category_id = &"pillow"
-position = Vector2(-211.7, 590.4)
+position = Vector2(-139.1, 308.7)
 rotation_deg = -6.4
 scale = Vector2(0.958, 0.958)
 layer_index = 3
-z_order = 115
+z_order = 108
 target_wave_index = 21
 
 [sub_resource type="Resource" id="PlacedItemData_174"]
@@ -1821,11 +1821,11 @@ script = ExtResource("3_placed")
 instance_id = 174
 item_id = &"sketch_frame_v3"
 category_id = &"sketch_frame"
-position = Vector2(-4.0, 366.4)
+position = Vector2(203.1, 310.4)
 rotation_deg = -3.5
 scale = Vector2(0.907, 0.907)
 layer_index = 3
-z_order = 112
+z_order = 109
 target_wave_index = 23
 
 [sub_resource type="Resource" id="PlacedItemData_180"]
@@ -1833,11 +1833,11 @@ script = ExtResource("3_placed")
 instance_id = 180
 item_id = &"sketch_frame_v3"
 category_id = &"sketch_frame"
-position = Vector2(-114.1, 518.0)
+position = Vector2(-183.2, 594.2)
 rotation_deg = 15.3
 scale = Vector2(0.979, 0.979)
 layer_index = 3
-z_order = 114
+z_order = 115
 target_wave_index = 23
 
 [sub_resource type="Resource" id="PlacedItemData_47"]
@@ -1845,11 +1845,11 @@ script = ExtResource("3_placed")
 instance_id = 47
 item_id = &"towel_v3"
 category_id = &"towel"
-position = Vector2(134.0, 551.0)
+position = Vector2(243.0, 402.1)
 rotation_deg = 5.9
 scale = Vector2(0.947, 0.947)
 layer_index = 3
-z_order = 208
+z_order = 201
 target_wave_index = 6
 
 [sub_resource type="Resource" id="PlacedItemData_48"]
@@ -1857,11 +1857,11 @@ script = ExtResource("3_placed")
 instance_id = 48
 item_id = &"towel_v5"
 category_id = &"towel"
-position = Vector2(-374.4, 489.3)
+position = Vector2(-272.7, 542.7)
 rotation_deg = -14.0
 scale = Vector2(0.911, 0.911)
 layer_index = 3
-z_order = 205
+z_order = 207
 target_wave_index = 6
 
 [sub_resource type="Resource" id="PlacedItemData_49"]
@@ -1869,7 +1869,7 @@ script = ExtResource("3_placed")
 instance_id = 49
 item_id = &"towel_v1"
 category_id = &"towel"
-position = Vector2(-452.8, -1.1)
+position = Vector2(-285.9, -45.4)
 rotation_deg = -17.1
 scale = Vector2(0.927, 0.927)
 layer_index = 5
@@ -1881,11 +1881,11 @@ script = ExtResource("3_placed")
 instance_id = 50
 item_id = &"towel_v4"
 category_id = &"towel"
-position = Vector2(-539.2, 302.8)
+position = Vector2(0.5, 535.0)
 rotation_deg = -5.5
 scale = Vector2(0.955, 0.955)
 layer_index = 3
-z_order = 202
+z_order = 206
 target_wave_index = 6
 
 [sub_resource type="Resource" id="PlacedItemData_51"]
@@ -1893,7 +1893,7 @@ script = ExtResource("3_placed")
 instance_id = 51
 item_id = &"towel_v2"
 category_id = &"towel"
-position = Vector2(242.8, 143.5)
+position = Vector2(377.5, 205.3)
 rotation_deg = -8.8
 scale = Vector2(0.916, 0.916)
 layer_index = 5
@@ -1905,11 +1905,11 @@ script = ExtResource("3_placed")
 instance_id = 52
 item_id = &"towel_v5"
 category_id = &"towel"
-position = Vector2(-257.2, -159.7)
+position = Vector2(461.2, 504.0)
 rotation_deg = -9.4
 scale = Vector2(0.936, 0.936)
 layer_index = 3
-z_order = 200
+z_order = 205
 target_wave_index = 6
 
 [sub_resource type="Resource" id="PlacedItemData_61"]
@@ -1917,11 +1917,11 @@ script = ExtResource("3_placed")
 instance_id = 61
 item_id = &"milkshake_v4"
 category_id = &"milkshake"
-position = Vector2(372.9, 397.2)
+position = Vector2(244.3, 491.0)
 rotation_deg = -1.5
 scale = Vector2(0.917, 0.917)
 layer_index = 3
-z_order = 203
+z_order = 204
 target_wave_index = 8
 
 [sub_resource type="Resource" id="PlacedItemData_74"]
@@ -1929,7 +1929,7 @@ script = ExtResource("3_placed")
 instance_id = 74
 item_id = &"night_lamp_v1"
 category_id = &"night_lamp"
-position = Vector2(-668.2, -268.6)
+position = Vector2(-622.9, -317.3)
 rotation_deg = 6.1
 scale = Vector2(0.828, 0.828)
 layer_index = 3
@@ -1941,7 +1941,7 @@ script = ExtResource("3_placed")
 instance_id = 78
 item_id = &"sauce_bottle_v5"
 category_id = &"sauce_bottle"
-position = Vector2(391.6, 493.2)
+position = Vector2(-118.1, 538.8)
 rotation_deg = -2.0
 scale = Vector2(0.93, 0.93)
 layer_index = 3
@@ -1953,11 +1953,11 @@ script = ExtResource("3_placed")
 instance_id = 79
 item_id = &"sauce_bottle_v3"
 category_id = &"sauce_bottle"
-position = Vector2(109.4, 350.6)
+position = Vector2(20.5, 55.3)
 rotation_deg = 4.0
 scale = Vector2(0.992, 0.992)
 layer_index = 3
-z_order = 167
+z_order = 165
 target_wave_index = 10
 
 [sub_resource type="Resource" id="PlacedItemData_80"]
@@ -1965,11 +1965,11 @@ script = ExtResource("3_placed")
 instance_id = 80
 item_id = &"sauce_bottle_v1"
 category_id = &"sauce_bottle"
-position = Vector2(-226.4, -48.8)
+position = Vector2(-493.6, 11.6)
 rotation_deg = 7.6
 scale = Vector2(0.902, 0.902)
 layer_index = 3
-z_order = 163
+z_order = 164
 target_wave_index = 10
 
 [sub_resource type="Resource" id="PlacedItemData_92"]
@@ -1977,7 +1977,7 @@ script = ExtResource("3_placed")
 instance_id = 92
 item_id = &"burger_v3"
 category_id = &"burger"
-position = Vector2(152.1, 478.5)
+position = Vector2(80.4, 477.6)
 rotation_deg = -1.8
 scale = Vector2(0.976, 0.976)
 layer_index = 3
@@ -1989,11 +1989,11 @@ script = ExtResource("3_placed")
 instance_id = 98
 item_id = &"burger_v3"
 category_id = &"burger"
-position = Vector2(-383.8, -72.0)
+position = Vector2(-333.9, -117.5)
 rotation_deg = 7.4
 scale = Vector2(0.976, 0.976)
 layer_index = 3
-z_order = 162
+z_order = 163
 target_wave_index = 12
 
 [sub_resource type="Resource" id="PlacedItemData_104"]
@@ -2001,7 +2001,7 @@ script = ExtResource("3_placed")
 instance_id = 104
 item_id = &"pencil_v4"
 category_id = &"pencil"
-position = Vector2(-512.9, -198.6)
+position = Vector2(-505.3, -186.6)
 rotation_deg = 0.8
 scale = Vector2(0.85, 0.85)
 layer_index = 3
@@ -2013,11 +2013,11 @@ script = ExtResource("3_placed")
 instance_id = 107
 item_id = &"eyeglasses_v1"
 category_id = &"eyeglasses"
-position = Vector2(237.8, 215.9)
+position = Vector2(-444.4, 336.7)
 rotation_deg = -6.8
 scale = Vector2(0.981, 0.981)
 layer_index = 3
-z_order = 166
+z_order = 167
 target_wave_index = 14
 
 [sub_resource type="Resource" id="PlacedItemData_108"]
@@ -2025,11 +2025,11 @@ script = ExtResource("3_placed")
 instance_id = 108
 item_id = &"eyeglasses_v2"
 category_id = &"eyeglasses"
-position = Vector2(-423.2, 50.0)
+position = Vector2(-104.4, -133.6)
 rotation_deg = -13.3
 scale = Vector2(0.946, 0.946)
 layer_index = 3
-z_order = 164
+z_order = 162
 target_wave_index = 14
 
 [sub_resource type="Resource" id="PlacedItemData_110"]
@@ -2037,11 +2037,11 @@ script = ExtResource("3_placed")
 instance_id = 110
 item_id = &"eyeglasses_v3"
 category_id = &"eyeglasses"
-position = Vector2(127.8, 185.3)
+position = Vector2(162.6, 171.8)
 rotation_deg = 7.6
 scale = Vector2(0.928, 0.928)
 layer_index = 3
-z_order = 165
+z_order = 166
 target_wave_index = 14
 
 [sub_resource type="Resource" id="PlacedItemData_115"]
@@ -2049,11 +2049,11 @@ script = ExtResource("3_placed")
 instance_id = 115
 item_id = &"onion_rings_v2"
 category_id = &"onion_rings"
-position = Vector2(279.4, 605.9)
+position = Vector2(320.0, 445.5)
 rotation_deg = -1.6
 scale = Vector2(0.984, 0.984)
 layer_index = 3
-z_order = 144
+z_order = 142
 target_wave_index = 15
 
 [sub_resource type="Resource" id="PlacedItemData_121"]
@@ -2061,11 +2061,11 @@ script = ExtResource("3_placed")
 instance_id = 121
 item_id = &"textbook_v4"
 category_id = &"textbook"
-position = Vector2(292.4, 483.1)
+position = Vector2(-4.7, 404.1)
 rotation_deg = -16.3
 scale = Vector2(0.991, 0.991)
 layer_index = 3
-z_order = 142
+z_order = 140
 target_wave_index = 16
 
 [sub_resource type="Resource" id="PlacedItemData_122"]
@@ -2073,11 +2073,11 @@ script = ExtResource("3_placed")
 instance_id = 122
 item_id = &"textbook_v3"
 category_id = &"textbook"
-position = Vector2(-666.3, -123.4)
+position = Vector2(-702.6, -144.3)
 rotation_deg = -15.4
 scale = Vector2(0.867, 0.867)
 layer_index = 3
-z_order = 135
+z_order = 133
 target_wave_index = 16
 
 [sub_resource type="Resource" id="PlacedItemData_131"]
@@ -2085,11 +2085,11 @@ script = ExtResource("3_placed")
 instance_id = 131
 item_id = &"scissors_v3"
 category_id = &"scissors"
-position = Vector2(520.0, 335.8)
+position = Vector2(91.5, 92.1)
 rotation_deg = 19.5
 scale = Vector2(0.989, 0.989)
 layer_index = 3
-z_order = 140
+z_order = 137
 target_wave_index = 17
 
 [sub_resource type="Resource" id="PlacedItemData_132"]
@@ -2097,7 +2097,7 @@ script = ExtResource("3_placed")
 instance_id = 132
 item_id = &"scissors_v5"
 category_id = &"scissors"
-position = Vector2(292.4, 255.8)
+position = Vector2(491.5, 286.4)
 rotation_deg = -11.1
 scale = Vector2(0.932, 0.932)
 layer_index = 3
@@ -2109,7 +2109,7 @@ script = ExtResource("3_placed")
 instance_id = 134
 item_id = &"scissors_v4"
 category_id = &"scissors"
-position = Vector2(-496.6, -21.3)
+position = Vector2(-519.5, -19.1)
 rotation_deg = 8.4
 scale = Vector2(0.988, 0.988)
 layer_index = 3
@@ -2121,11 +2121,11 @@ script = ExtResource("3_placed")
 instance_id = 135
 item_id = &"scissors_v3"
 category_id = &"scissors"
-position = Vector2(-119.7, -184.3)
+position = Vector2(-178.6, -74.3)
 rotation_deg = -16.0
 scale = Vector2(0.925, 0.925)
 layer_index = 3
-z_order = 134
+z_order = 135
 target_wave_index = 17
 
 [sub_resource type="Resource" id="PlacedItemData_137"]
@@ -2133,11 +2133,11 @@ script = ExtResource("3_placed")
 instance_id = 137
 item_id = &"shampoo_bottle_v4"
 category_id = &"shampoo_bottle"
-position = Vector2(-589.5, -198.2)
+position = Vector2(-646.2, -113.9)
 rotation_deg = -5.3
 scale = Vector2(0.894, 0.894)
 layer_index = 3
-z_order = 133
+z_order = 134
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_139"]
@@ -2145,11 +2145,11 @@ script = ExtResource("3_placed")
 instance_id = 139
 item_id = &"shampoo_bottle_v2"
 category_id = &"shampoo_bottle"
-position = Vector2(116.0, 96.1)
+position = Vector2(100.4, 406.9)
 rotation_deg = 4.4
 scale = Vector2(0.99, 0.99)
 layer_index = 3
-z_order = 137
+z_order = 141
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_144"]
@@ -2157,11 +2157,11 @@ script = ExtResource("3_placed")
 instance_id = 144
 item_id = &"comic_book_v1"
 category_id = &"comic_book"
-position = Vector2(-422.7, 396.9)
+position = Vector2(-81.9, 454.9)
 rotation_deg = 21.6
 scale = Vector2(0.903, 0.903)
 layer_index = 3
-z_order = 141
+z_order = 143
 target_wave_index = 19
 
 [sub_resource type="Resource" id="PlacedItemData_145"]
@@ -2169,7 +2169,7 @@ script = ExtResource("3_placed")
 instance_id = 145
 item_id = &"comic_book_v3"
 category_id = &"comic_book"
-position = Vector2(376.5, 205.1)
+position = Vector2(100.9, 220.9)
 rotation_deg = 1.8
 scale = Vector2(0.931, 0.931)
 layer_index = 3
@@ -2181,11 +2181,11 @@ script = ExtResource("3_placed")
 instance_id = 148
 item_id = &"comic_book_v2"
 category_id = &"comic_book"
-position = Vector2(-261.2, 484.9)
+position = Vector2(164.6, 473.9)
 rotation_deg = 13.6
 scale = Vector2(0.905, 0.905)
 layer_index = 3
-z_order = 143
+z_order = 144
 target_wave_index = 19
 
 [sub_resource type="Resource" id="PlacedItemData_155"]
@@ -2193,11 +2193,11 @@ script = ExtResource("3_placed")
 instance_id = 155
 item_id = &"toothbrush_v5"
 category_id = &"toothbrush"
-position = Vector2(466.6, 212.3)
+position = Vector2(435.2, 223.7)
 rotation_deg = 22.4
 scale = Vector2(0.983, 0.983)
 layer_index = 3
-z_order = 108
+z_order = 106
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_156"]
@@ -2205,11 +2205,11 @@ script = ExtResource("3_placed")
 instance_id = 156
 item_id = &"toothbrush_v1"
 category_id = &"toothbrush"
-position = Vector2(-260.7, 290.5)
+position = Vector2(-140.0, 463.9)
 rotation_deg = -22.0
 scale = Vector2(0.92, 0.92)
 layer_index = 3
-z_order = 109
+z_order = 112
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_166"]
@@ -2217,11 +2217,11 @@ script = ExtResource("3_placed")
 instance_id = 166
 item_id = &"headphones_v5"
 category_id = &"headphones"
-position = Vector2(56.3, 322.1)
+position = Vector2(-326.3, 359.8)
 rotation_deg = -7.3
 scale = Vector2(0.91, 0.91)
 layer_index = 3
-z_order = 110
+z_order = 111
 target_wave_index = 22
 
 [sub_resource type="Resource" id="PlacedItemData_168"]
@@ -2229,11 +2229,11 @@ script = ExtResource("3_placed")
 instance_id = 168
 item_id = &"headphones_v1"
 category_id = &"headphones"
-position = Vector2(-176.3, -153.5)
+position = Vector2(-611.2, 323.5)
 rotation_deg = -8.8
 scale = Vector2(0.916, 0.916)
 layer_index = 3
-z_order = 104
+z_order = 110
 target_wave_index = 22
 
 [sub_resource type="Resource" id="PlacedItemData_171"]
@@ -2241,11 +2241,11 @@ script = ExtResource("3_placed")
 instance_id = 171
 item_id = &"headphones_v2"
 category_id = &"headphones"
-position = Vector2(584.3, 426.4)
+position = Vector2(35.5, 590.1)
 rotation_deg = -19.4
 scale = Vector2(0.915, 0.915)
 layer_index = 3
-z_order = 113
+z_order = 114
 target_wave_index = 22
 
 [sub_resource type="Resource" id="PlacedItemData_187"]
@@ -2253,11 +2253,11 @@ script = ExtResource("3_placed")
 instance_id = 187
 item_id = &"ceramic_mug_v4"
 category_id = &"ceramic_mug"
-position = Vector2(-718.9, -131.5)
+position = Vector2(-575.6, -207.3)
 rotation_deg = 0.9
 scale = Vector2(0.888, 0.888)
 layer_index = 3
-z_order = 105
+z_order = 104
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_189"]
@@ -2265,11 +2265,11 @@ script = ExtResource("3_placed")
 instance_id = 189
 item_id = &"ceramic_mug_v3"
 category_id = &"ceramic_mug"
-position = Vector2(-268.7, 89.3)
+position = Vector2(-250.2, 88.8)
 rotation_deg = 1.6
 scale = Vector2(0.847, 0.847)
 layer_index = 3
-z_order = 107
+z_order = 105
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_190"]
@@ -2277,7 +2277,7 @@ script = ExtResource("3_placed")
 instance_id = 190
 item_id = &"tissue_box_v1"
 category_id = &"tissue_box"
-position = Vector2(92.3, 649.7)
+position = Vector2(-241.8, 588.4)
 rotation_deg = -3.4
 scale = Vector2(0.936, 0.936)
 layer_index = 3
@@ -2289,7 +2289,7 @@ script = ExtResource("3_placed")
 instance_id = 194
 item_id = &"tissue_box_v4"
 category_id = &"tissue_box"
-position = Vector2(-211.4, 333.4)
+position = Vector2(-392.9, 391.5)
 rotation_deg = -0.9
 scale = Vector2(0.924, 0.924)
 layer_index = 3
@@ -2301,7 +2301,7 @@ script = ExtResource("3_placed")
 instance_id = 196
 item_id = &"tissue_box_v5"
 category_id = &"tissue_box"
-position = Vector2(-366.6, -97.3)
+position = Vector2(-107.9, -120.4)
 rotation_deg = 7.8
 scale = Vector2(0.924, 0.924)
 layer_index = 3
@@ -2313,7 +2313,7 @@ script = ExtResource("3_placed")
 instance_id = 198
 item_id = &"cinema_glasses_v3"
 category_id = &"cinema_glasses"
-position = Vector2(-511.4, -344.5)
+position = Vector2(-673.2, -271.6)
 rotation_deg = 8.5
 scale = Vector2(0.818, 0.818)
 layer_index = 3
@@ -2325,11 +2325,11 @@ script = ExtResource("3_placed")
 instance_id = 201
 item_id = &"cinema_glasses_v2"
 category_id = &"cinema_glasses"
-position = Vector2(-72.7, 435.9)
+position = Vector2(-289.0, 309.6)
 rotation_deg = -12.6
 scale = Vector2(0.961, 0.961)
 layer_index = 3
-z_order = 79
+z_order = 76
 target_wave_index = 26
 
 [sub_resource type="Resource" id="PlacedItemData_203"]
@@ -2337,11 +2337,11 @@ script = ExtResource("3_placed")
 instance_id = 203
 item_id = &"cinema_glasses_v3"
 category_id = &"cinema_glasses"
-position = Vector2(162.6, 240.9)
+position = Vector2(-332.6, 535.8)
 rotation_deg = -4.4
 scale = Vector2(0.948, 0.948)
 layer_index = 3
-z_order = 76
+z_order = 79
 target_wave_index = 26
 
 [sub_resource type="Resource" id="PlacedItemData_211"]
@@ -2349,7 +2349,7 @@ script = ExtResource("3_placed")
 instance_id = 211
 item_id = &"dino_toy_v1"
 category_id = &"dino_toy"
-position = Vector2(-474.8, 344.2)
+position = Vector2(-487.9, 439.2)
 rotation_deg = 2.1
 scale = Vector2(0.946, 0.946)
 layer_index = 3
@@ -2361,7 +2361,7 @@ script = ExtResource("3_placed")
 instance_id = 234
 item_id = &"spray_can_v4"
 category_id = &"spray_can"
-position = Vector2(304.8, 332.8)
+position = Vector2(342.4, 267.3)
 rotation_deg = -7.5
 scale = Vector2(0.97, 0.97)
 layer_index = 3
@@ -2373,11 +2373,11 @@ script = ExtResource("3_placed")
 instance_id = 235
 item_id = &"spray_can_v2"
 category_id = &"spray_can"
-position = Vector2(5.3, -6.8)
+position = Vector2(-417.4, 497.2)
 rotation_deg = 3.0
 scale = Vector2(0.914, 0.914)
 layer_index = 3
-z_order = 40
+z_order = 43
 target_wave_index = 31
 
 [sub_resource type="Resource" id="PlacedItemData_238"]
@@ -2385,11 +2385,11 @@ script = ExtResource("3_placed")
 instance_id = 238
 item_id = &"spray_can_v4"
 category_id = &"spray_can"
-position = Vector2(427.5, 520.5)
+position = Vector2(-73.2, 361.3)
 rotation_deg = 3.9
 scale = Vector2(0.92, 0.92)
 layer_index = 3
-z_order = 43
+z_order = 42
 target_wave_index = 31
 
 [sub_resource type="Resource" id="PlacedItemData_257"]
@@ -2397,11 +2397,11 @@ script = ExtResource("3_placed")
 instance_id = 257
 item_id = &"wrench_v5"
 category_id = &"wrench"
-position = Vector2(7.4, 445.7)
+position = Vector2(11.4, 124.3)
 rotation_deg = 12.5
 scale = Vector2(0.935, 0.935)
 layer_index = 3
-z_order = 42
+z_order = 40
 target_wave_index = 34
 
 [sub_resource type="Resource" id="PlacedItemData_260"]
@@ -2409,7 +2409,7 @@ script = ExtResource("3_placed")
 instance_id = 260
 item_id = &"wrench_v5"
 category_id = &"wrench"
-position = Vector2(33.9, 756.6)
+position = Vector2(-2.2, 679.0)
 rotation_deg = -21.5
 scale = Vector2(0.988, 0.988)
 layer_index = 3
@@ -2421,7 +2421,7 @@ script = ExtResource("3_placed")
 instance_id = 41
 item_id = &"pizza_box_v1"
 category_id = &"pizza_box"
-position = Vector2(-23.5, 715.7)
+position = Vector2(-128.9, 600.8)
 rotation_deg = 21.8
 scale = Vector2(0.993, 0.993)
 layer_index = 4
@@ -2433,11 +2433,11 @@ script = ExtResource("3_placed")
 instance_id = 42
 item_id = &"pizza_box_v3"
 category_id = &"pizza_box"
-position = Vector2(68.4, 692.3)
+position = Vector2(-25.9, 356.3)
 rotation_deg = 18.9
 scale = Vector2(0.921, 0.921)
 layer_index = 4
-z_order = 218
+z_order = 215
 target_wave_index = 5
 
 [sub_resource type="Resource" id="PlacedItemData_44"]
@@ -2445,7 +2445,7 @@ script = ExtResource("3_placed")
 instance_id = 44
 item_id = &"pizza_box_v2"
 category_id = &"pizza_box"
-position = Vector2(-83.4, -154.9)
+position = Vector2(-447.0, -52.6)
 rotation_deg = -13.3
 scale = Vector2(0.993, 0.993)
 layer_index = 4
@@ -2457,7 +2457,7 @@ script = ExtResource("3_placed")
 instance_id = 45
 item_id = &"pizza_box_v5"
 category_id = &"pizza_box"
-position = Vector2(210.4, 353.0)
+position = Vector2(-571.0, 355.1)
 rotation_deg = -15.4
 scale = Vector2(0.971, 0.971)
 layer_index = 4
@@ -2469,7 +2469,7 @@ script = ExtResource("3_placed")
 instance_id = 59
 item_id = &"tshirt_v4"
 category_id = &"tshirt"
-position = Vector2(78.1, 493.5)
+position = Vector2(320.9, 425.2)
 rotation_deg = 10.2
 scale = Vector2(0.99, 0.99)
 layer_index = 4
@@ -2481,11 +2481,11 @@ script = ExtResource("3_placed")
 instance_id = 86
 item_id = &"shirt_v7"
 category_id = &"shirt"
-position = Vector2(322.7, 515.7)
+position = Vector2(37.7, 74.3)
 rotation_deg = 2.2
 scale = Vector2(0.963, 0.963)
 layer_index = 4
-z_order = 178
+z_order = 175
 target_wave_index = 11
 
 [sub_resource type="Resource" id="PlacedItemData_16"]
@@ -2493,11 +2493,11 @@ script = ExtResource("3_placed")
 instance_id = 16
 item_id = &"bottled_drink_v1"
 category_id = &"bottled_drink"
-position = Vector2(253.0, 236.6)
+position = Vector2(402.5, 230.1)
 rotation_deg = 2.4
 scale = Vector2(0.989, 0.989)
-layer_index = 4
-z_order = 235
+layer_index = 5
+z_order = 269
 target_wave_index = 2
 
 [sub_resource type="Resource" id="PlacedItemData_17"]
@@ -2505,11 +2505,11 @@ script = ExtResource("3_placed")
 instance_id = 17
 item_id = &"bottled_drink_v5"
 category_id = &"bottled_drink"
-position = Vector2(-352.1, 488.7)
+position = Vector2(142.4, 481.6)
 rotation_deg = -1.2
 scale = Vector2(0.928, 0.928)
 layer_index = 4
-z_order = 238
+z_order = 236
 target_wave_index = 2
 
 [sub_resource type="Resource" id="PlacedItemData_18"]
@@ -2517,11 +2517,11 @@ script = ExtResource("3_placed")
 instance_id = 18
 item_id = &"bottled_drink_v3"
 category_id = &"bottled_drink"
-position = Vector2(-276.9, 313.8)
+position = Vector2(-281.3, 364.5)
 rotation_deg = -2.8
 scale = Vector2(0.93, 0.93)
 layer_index = 4
-z_order = 237
+z_order = 234
 target_wave_index = 2
 
 [sub_resource type="Resource" id="PlacedItemData_23"]
@@ -2529,11 +2529,11 @@ script = ExtResource("3_placed")
 instance_id = 23
 item_id = &"notebook_v4"
 category_id = &"notebook"
-position = Vector2(-536.1, -9.5)
+position = Vector2(-249.2, -45.3)
 rotation_deg = 23.8
 scale = Vector2(0.942, 0.942)
 layer_index = 4
-z_order = 233
+z_order = 232
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_25"]
@@ -2541,11 +2541,11 @@ script = ExtResource("3_placed")
 instance_id = 25
 item_id = &"notebook_v2"
 category_id = &"notebook"
-position = Vector2(-505.2, 422.1)
+position = Vector2(-233.1, 411.5)
 rotation_deg = -21.2
 scale = Vector2(0.914, 0.914)
-layer_index = 5
-z_order = 268
+layer_index = 4
+z_order = 235
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_26"]
@@ -2553,11 +2553,11 @@ script = ExtResource("3_placed")
 instance_id = 26
 item_id = &"notebook_v5"
 category_id = &"notebook"
-position = Vector2(-236.4, -177.1)
+position = Vector2(-35.3, 604.1)
 rotation_deg = -16.1
 scale = Vector2(0.901, 0.901)
 layer_index = 4
-z_order = 232
+z_order = 238
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_28"]
@@ -2565,11 +2565,11 @@ script = ExtResource("3_placed")
 instance_id = 28
 item_id = &"notebook_v5"
 category_id = &"notebook"
-position = Vector2(-231.6, 78.7)
+position = Vector2(275.7, 150.1)
 rotation_deg = -15.0
-scale = Vector2(0.832, 0.832)
-layer_index = 4
-z_order = 234
+scale = Vector2(0.924, 0.924)
+layer_index = 5
+z_order = 268
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_34"]
@@ -2577,11 +2577,11 @@ script = ExtResource("3_placed")
 instance_id = 34
 item_id = &"mirror_v4"
 category_id = &"mirror"
-position = Vector2(-140.8, 620.0)
+position = Vector2(61.0, 336.5)
 rotation_deg = 6.7
 scale = Vector2(0.968, 0.968)
 layer_index = 4
-z_order = 239
+z_order = 233
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_36"]
@@ -2589,11 +2589,11 @@ script = ExtResource("3_placed")
 instance_id = 36
 item_id = &"mirror_v5"
 category_id = &"mirror"
-position = Vector2(-85.7, 303.1)
+position = Vector2(290.0, 562.9)
 rotation_deg = -2.4
 scale = Vector2(0.983, 0.983)
 layer_index = 4
-z_order = 236
+z_order = 237
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_53"]
@@ -2601,7 +2601,7 @@ script = ExtResource("3_placed")
 instance_id = 53
 item_id = &"towel_v4"
 category_id = &"towel"
-position = Vector2(-639.7, -263.8)
+position = Vector2(-720.3, -263.0)
 rotation_deg = 8.2
 scale = Vector2(0.82, 0.82)
 layer_index = 4
@@ -2613,7 +2613,7 @@ script = ExtResource("3_placed")
 instance_id = 62
 item_id = &"milkshake_v5"
 category_id = &"milkshake"
-position = Vector2(-308.0, 550.0)
+position = Vector2(-365.2, 524.4)
 rotation_deg = 5.9
 scale = Vector2(0.923, 0.923)
 layer_index = 4
@@ -2625,7 +2625,7 @@ script = ExtResource("3_placed")
 instance_id = 64
 item_id = &"milkshake_v3"
 category_id = &"milkshake"
-position = Vector2(138.4, 241.4)
+position = Vector2(489.3, 315.7)
 rotation_deg = -1.2
 scale = Vector2(0.934, 0.934)
 layer_index = 4
@@ -2637,7 +2637,7 @@ script = ExtResource("3_placed")
 instance_id = 70
 item_id = &"night_lamp_v5"
 category_id = &"night_lamp"
-position = Vector2(60.0, 63.5)
+position = Vector2(277.5, 297.0)
 rotation_deg = 4.6
 scale = Vector2(0.974, 0.974)
 layer_index = 4
@@ -2649,11 +2649,11 @@ script = ExtResource("3_placed")
 instance_id = 73
 item_id = &"night_lamp_v2"
 category_id = &"night_lamp"
-position = Vector2(-175.6, 418.5)
+position = Vector2(-242.4, 552.5)
 rotation_deg = -4.2
 scale = Vector2(0.923, 0.923)
 layer_index = 4
-z_order = 215
+z_order = 218
 target_wave_index = 9
 
 [sub_resource type="Resource" id="PlacedItemData_77"]
@@ -2661,11 +2661,11 @@ script = ExtResource("3_placed")
 instance_id = 77
 item_id = &"sauce_bottle_v4"
 category_id = &"sauce_bottle"
-position = Vector2(-646.0, 364.8)
+position = Vector2(375.5, 546.7)
 rotation_deg = -2.2
 scale = Vector2(0.954, 0.954)
 layer_index = 4
-z_order = 176
+z_order = 180
 target_wave_index = 10
 
 [sub_resource type="Resource" id="PlacedItemData_81"]
@@ -2673,7 +2673,7 @@ script = ExtResource("3_placed")
 instance_id = 81
 item_id = &"sauce_bottle_v2"
 category_id = &"sauce_bottle"
-position = Vector2(-560.7, -319.2)
+position = Vector2(-547.8, -345.5)
 rotation_deg = 1.1
 scale = Vector2(0.828, 0.828)
 layer_index = 4
@@ -2685,7 +2685,7 @@ script = ExtResource("3_placed")
 instance_id = 82
 item_id = &"sauce_bottle_v3"
 category_id = &"sauce_bottle"
-position = Vector2(-441.5, -35.9)
+position = Vector2(-128.6, -170.6)
 rotation_deg = -0.6
 scale = Vector2(0.973, 0.973)
 layer_index = 4
@@ -2697,11 +2697,11 @@ script = ExtResource("3_placed")
 instance_id = 83
 item_id = &"sauce_bottle_v1"
 category_id = &"sauce_bottle"
-position = Vector2(174.2, 114.8)
+position = Vector2(-426.0, 469.8)
 rotation_deg = 4.8
 scale = Vector2(0.97, 0.97)
 layer_index = 4
-z_order = 175
+z_order = 179
 target_wave_index = 10
 
 [sub_resource type="Resource" id="PlacedItemData_93"]
@@ -2709,11 +2709,11 @@ script = ExtResource("3_placed")
 instance_id = 93
 item_id = &"burger_v1"
 category_id = &"burger"
-position = Vector2(-257.5, 606.3)
+position = Vector2(27.2, 721.5)
 rotation_deg = -7.4
 scale = Vector2(0.946, 0.946)
 layer_index = 4
-z_order = 180
+z_order = 181
 target_wave_index = 12
 
 [sub_resource type="Resource" id="PlacedItemData_97"]
@@ -2721,11 +2721,11 @@ script = ExtResource("3_placed")
 instance_id = 97
 item_id = &"burger_v5"
 category_id = &"burger"
-position = Vector2(300.2, 593.3)
+position = Vector2(400.0, 352.9)
 rotation_deg = 7.2
 scale = Vector2(0.987, 0.987)
 layer_index = 4
-z_order = 179
+z_order = 178
 target_wave_index = 12
 
 [sub_resource type="Resource" id="PlacedItemData_99"]
@@ -2733,11 +2733,11 @@ script = ExtResource("3_placed")
 instance_id = 99
 item_id = &"pencil_v1"
 category_id = &"pencil"
-position = Vector2(131.1, 630.1)
+position = Vector2(-162.9, 252.4)
 rotation_deg = -5.2
 scale = Vector2(0.937, 0.937)
 layer_index = 4
-z_order = 181
+z_order = 177
 target_wave_index = 13
 
 [sub_resource type="Resource" id="PlacedItemData_102"]
@@ -2745,11 +2745,11 @@ script = ExtResource("3_placed")
 instance_id = 102
 item_id = &"pencil_v3"
 category_id = &"pencil"
-position = Vector2(703.8, 411.5)
+position = Vector2(81.3, 199.3)
 rotation_deg = -16.1
 scale = Vector2(0.966, 0.966)
 layer_index = 4
-z_order = 177
+z_order = 176
 target_wave_index = 13
 
 [sub_resource type="Resource" id="PlacedItemData_116"]
@@ -2757,11 +2757,11 @@ script = ExtResource("3_placed")
 instance_id = 116
 item_id = &"onion_rings_v5"
 category_id = &"onion_rings"
-position = Vector2(-388.9, -79.5)
+position = Vector2(-468.8, 15.5)
 rotation_deg = -12.1
 scale = Vector2(0.97, 0.97)
 layer_index = 4
-z_order = 146
+z_order = 145
 target_wave_index = 15
 
 [sub_resource type="Resource" id="PlacedItemData_117"]
@@ -2769,11 +2769,11 @@ script = ExtResource("3_placed")
 instance_id = 117
 item_id = &"onion_rings_v3"
 category_id = &"onion_rings"
-position = Vector2(258.2, 124.1)
+position = Vector2(83.1, 607.7)
 rotation_deg = 18.2
 scale = Vector2(0.965, 0.965)
 layer_index = 4
-z_order = 149
+z_order = 154
 target_wave_index = 15
 
 [sub_resource type="Resource" id="PlacedItemData_125"]
@@ -2781,11 +2781,11 @@ script = ExtResource("3_placed")
 instance_id = 125
 item_id = &"textbook_v2"
 category_id = &"textbook"
-position = Vector2(-690.1, -144.9)
+position = Vector2(-439.7, 393.2)
 rotation_deg = -22.2
-scale = Vector2(0.83, 0.83)
+scale = Vector2(0.922, 0.922)
 layer_index = 4
-z_order = 145
+z_order = 152
 target_wave_index = 16
 
 [sub_resource type="Resource" id="PlacedItemData_127"]
@@ -2793,7 +2793,7 @@ script = ExtResource("3_placed")
 instance_id = 127
 item_id = &"textbook_v5"
 category_id = &"textbook"
-position = Vector2(414.1, 239.4)
+position = Vector2(521.1, 385.6)
 rotation_deg = 1.8
 scale = Vector2(0.976, 0.976)
 layer_index = 4
@@ -2805,11 +2805,11 @@ script = ExtResource("3_placed")
 instance_id = 128
 item_id = &"textbook_v2"
 category_id = &"textbook"
-position = Vector2(432.0, 394.7)
+position = Vector2(59.3, 676.4)
 rotation_deg = 4.9
 scale = Vector2(0.988, 0.988)
 layer_index = 4
-z_order = 152
+z_order = 155
 target_wave_index = 16
 
 [sub_resource type="Resource" id="PlacedItemData_133"]
@@ -2817,11 +2817,11 @@ script = ExtResource("3_placed")
 instance_id = 133
 item_id = &"scissors_v2"
 category_id = &"scissors"
-position = Vector2(-30.4, 570.6)
+position = Vector2(-126.8, 275.4)
 rotation_deg = 2.1
 scale = Vector2(0.917, 0.917)
 layer_index = 4
-z_order = 155
+z_order = 148
 target_wave_index = 17
 
 [sub_resource type="Resource" id="PlacedItemData_136"]
@@ -2829,11 +2829,11 @@ script = ExtResource("3_placed")
 instance_id = 136
 item_id = &"shampoo_bottle_v5"
 category_id = &"shampoo_bottle"
-position = Vector2(-130.3, 79.5)
+position = Vector2(-213.1, 117.6)
 rotation_deg = -3.6
 scale = Vector2(0.835, 0.835)
 layer_index = 4
-z_order = 147
+z_order = 146
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_138"]
@@ -2841,11 +2841,11 @@ script = ExtResource("3_placed")
 instance_id = 138
 item_id = &"shampoo_bottle_v3"
 category_id = &"shampoo_bottle"
-position = Vector2(-198.0, 295.9)
+position = Vector2(-120.5, 469.1)
 rotation_deg = -0.9
 scale = Vector2(0.923, 0.923)
 layer_index = 4
-z_order = 151
+z_order = 153
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_140"]
@@ -2853,11 +2853,11 @@ script = ExtResource("3_placed")
 instance_id = 140
 item_id = &"shampoo_bottle_v1"
 category_id = &"shampoo_bottle"
-position = Vector2(-370.5, 408.3)
+position = Vector2(111.3, 677.9)
 rotation_deg = -1.8
 scale = Vector2(0.937, 0.937)
 layer_index = 4
-z_order = 153
+z_order = 156
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_142"]
@@ -2865,11 +2865,11 @@ script = ExtResource("3_placed")
 instance_id = 142
 item_id = &"shampoo_bottle_v1"
 category_id = &"shampoo_bottle"
-position = Vector2(-248.5, 100.0)
+position = Vector2(124.4, 134.9)
 rotation_deg = 8.0
-scale = Vector2(0.881, 0.881)
+scale = Vector2(0.979, 0.979)
 layer_index = 4
-z_order = 148
+z_order = 147
 target_wave_index = 18
 
 [sub_resource type="Resource" id="PlacedItemData_146"]
@@ -2877,11 +2877,11 @@ script = ExtResource("3_placed")
 instance_id = 146
 item_id = &"comic_book_v5"
 category_id = &"comic_book"
-position = Vector2(209.6, 627.0)
+position = Vector2(-297.9, 387.1)
 rotation_deg = 8.9
 scale = Vector2(0.947, 0.947)
 layer_index = 4
-z_order = 156
+z_order = 151
 target_wave_index = 19
 
 [sub_resource type="Resource" id="PlacedItemData_147"]
@@ -2889,11 +2889,11 @@ script = ExtResource("3_placed")
 instance_id = 147
 item_id = &"comic_book_v4"
 category_id = &"comic_book"
-position = Vector2(381.9, 467.3)
+position = Vector2(-662.6, 366.3)
 rotation_deg = 22.9
 scale = Vector2(0.969, 0.969)
 layer_index = 4
-z_order = 154
+z_order = 149
 target_wave_index = 19
 
 [sub_resource type="Resource" id="PlacedItemData_150"]
@@ -2901,11 +2901,11 @@ script = ExtResource("3_placed")
 instance_id = 150
 item_id = &"toothbrush_v5"
 category_id = &"toothbrush"
-position = Vector2(-401.5, 46.7)
+position = Vector2(-406.0, 48.1)
 rotation_deg = -18.7
 scale = Vector2(0.905, 0.905)
 layer_index = 4
-z_order = 117
+z_order = 116
 target_wave_index = 20
 
 [sub_resource type="Resource" id="PlacedItemData_170"]
@@ -2913,11 +2913,11 @@ script = ExtResource("3_placed")
 instance_id = 170
 item_id = &"headphones_v3"
 category_id = &"headphones"
-position = Vector2(237.2, 444.5)
+position = Vector2(94.4, 284.2)
 rotation_deg = 11.3
 scale = Vector2(0.992, 0.992)
 layer_index = 4
-z_order = 120
+z_order = 118
 target_wave_index = 22
 
 [sub_resource type="Resource" id="PlacedItemData_182"]
@@ -2925,11 +2925,11 @@ script = ExtResource("3_placed")
 instance_id = 182
 item_id = &"ceramic_mug_v5"
 category_id = &"ceramic_mug"
-position = Vector2(-709.7, -267.4)
+position = Vector2(224.3, 507.6)
 rotation_deg = 8.0
-scale = Vector2(0.884, 0.884)
+scale = Vector2(0.982, 0.982)
 layer_index = 4
-z_order = 116
+z_order = 120
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_183"]
@@ -2937,11 +2937,11 @@ script = ExtResource("3_placed")
 instance_id = 183
 item_id = &"ceramic_mug_v2"
 category_id = &"ceramic_mug"
-position = Vector2(317.8, 289.2)
+position = Vector2(255.9, 175.3)
 rotation_deg = 0.8
 scale = Vector2(0.989, 0.989)
 layer_index = 4
-z_order = 118
+z_order = 117
 target_wave_index = 24
 
 [sub_resource type="Resource" id="PlacedItemData_185"]
@@ -2949,7 +2949,7 @@ script = ExtResource("3_placed")
 instance_id = 185
 item_id = &"ceramic_mug_v4"
 category_id = &"ceramic_mug"
-position = Vector2(-517.9, 294.1)
+position = Vector2(-305.7, 453.7)
 rotation_deg = 1.7
 scale = Vector2(0.988, 0.988)
 layer_index = 4
@@ -2961,11 +2961,11 @@ script = ExtResource("3_placed")
 instance_id = 1
 item_id = &"paint_jar_v5"
 category_id = &"paint_jar"
-position = Vector2(-265.5, -55.4)
+position = Vector2(-311.3, -110.0)
 rotation_deg = -2.9
 scale = Vector2(0.922, 0.922)
 layer_index = 5
-z_order = 244
+z_order = 243
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_2"]
@@ -2973,11 +2973,11 @@ script = ExtResource("3_placed")
 instance_id = 2
 item_id = &"paint_jar_v1"
 category_id = &"paint_jar"
-position = Vector2(-517.7, -313.4)
+position = Vector2(-526.0, -366.0)
 rotation_deg = -0.4
 scale = Vector2(0.819, 0.819)
 layer_index = 5
-z_order = 240
+z_order = 239
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_3"]
@@ -2985,11 +2985,11 @@ script = ExtResource("3_placed")
 instance_id = 3
 item_id = &"paint_jar_v4"
 category_id = &"paint_jar"
-position = Vector2(176.2, 89.2)
+position = Vector2(79.9, 327.3)
 rotation_deg = -1.1
 scale = Vector2(0.942, 0.942)
 layer_index = 5
-z_order = 248
+z_order = 255
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_4"]
@@ -2997,11 +2997,11 @@ script = ExtResource("3_placed")
 instance_id = 4
 item_id = &"paint_jar_v2"
 category_id = &"paint_jar"
-position = Vector2(-319.6, 578.8)
+position = Vector2(-61.0, 572.7)
 rotation_deg = 0.2
 scale = Vector2(0.942, 0.942)
 layer_index = 5
-z_order = 264
+z_order = 263
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_5"]
@@ -3009,11 +3009,11 @@ script = ExtResource("3_placed")
 instance_id = 5
 item_id = &"paint_jar_v3"
 category_id = &"paint_jar"
-position = Vector2(-424.4, 327.3)
+position = Vector2(225.3, 541.2)
 rotation_deg = 4.4
 scale = Vector2(0.919, 0.919)
 layer_index = 5
-z_order = 253
+z_order = 262
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_6"]
@@ -3021,11 +3021,11 @@ script = ExtResource("3_placed")
 instance_id = 6
 item_id = &"paint_jar_v5"
 category_id = &"paint_jar"
-position = Vector2(-210.2, 67.6)
+position = Vector2(-211.3, 125.1)
 rotation_deg = -0.9
 scale = Vector2(0.858, 0.858)
 layer_index = 5
-z_order = 247
+z_order = 250
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_7"]
@@ -3033,11 +3033,11 @@ script = ExtResource("3_placed")
 instance_id = 7
 item_id = &"paint_jar_v2"
 category_id = &"paint_jar"
-position = Vector2(209.0, 315.4)
+position = Vector2(12.5, 14.0)
 rotation_deg = 3.4
 scale = Vector2(0.92, 0.92)
 layer_index = 5
-z_order = 252
+z_order = 246
 target_wave_index = 0
 
 [sub_resource type="Resource" id="PlacedItemData_8"]
@@ -3045,11 +3045,11 @@ script = ExtResource("3_placed")
 instance_id = 8
 item_id = &"fries_v4"
 category_id = &"fries"
-position = Vector2(-538.2, -217.8)
+position = Vector2(-684.3, -105.2)
 rotation_deg = 1.8
 scale = Vector2(0.855, 0.855)
 layer_index = 5
-z_order = 269
+z_order = 244
 target_wave_index = 1
 
 [sub_resource type="Resource" id="PlacedItemData_9"]
@@ -3057,11 +3057,11 @@ script = ExtResource("3_placed")
 instance_id = 9
 item_id = &"fries_v5"
 category_id = &"fries"
-position = Vector2(-30.9, 546.0)
+position = Vector2(286.0, 269.4)
 rotation_deg = 4.9
 scale = Vector2(0.947, 0.947)
 layer_index = 5
-z_order = 261
+z_order = 252
 target_wave_index = 1
 
 [sub_resource type="Resource" id="PlacedItemData_10"]
@@ -3069,11 +3069,11 @@ script = ExtResource("3_placed")
 instance_id = 10
 item_id = &"fries_v1"
 category_id = &"fries"
-position = Vector2(197.1, 487.2)
+position = Vector2(-102.5, 285.4)
 rotation_deg = 7.8
 scale = Vector2(0.992, 0.992)
 layer_index = 5
-z_order = 258
+z_order = 253
 target_wave_index = 1
 
 [sub_resource type="Resource" id="PlacedItemData_11"]
@@ -3081,11 +3081,11 @@ script = ExtResource("3_placed")
 instance_id = 11
 item_id = &"fries_v2"
 category_id = &"fries"
-position = Vector2(-86.5, -128.9)
+position = Vector2(-161.2, -207.3)
 rotation_deg = -4.6
 scale = Vector2(0.903, 0.903)
 layer_index = 5
-z_order = 242
+z_order = 241
 target_wave_index = 1
 
 [sub_resource type="Resource" id="PlacedItemData_12"]
@@ -3093,11 +3093,11 @@ script = ExtResource("3_placed")
 instance_id = 12
 item_id = &"fries_v3"
 category_id = &"fries"
-position = Vector2(-691.0, -86.6)
+position = Vector2(419.8, 529.8)
 rotation_deg = -3.8
-scale = Vector2(0.894, 0.894)
+scale = Vector2(0.993, 0.993)
 layer_index = 5
-z_order = 243
+z_order = 261
 target_wave_index = 1
 
 [sub_resource type="Resource" id="PlacedItemData_13"]
@@ -3105,7 +3105,7 @@ script = ExtResource("3_placed")
 instance_id = 13
 item_id = &"fries_v5"
 category_id = &"fries"
-position = Vector2(-317.7, 516.1)
+position = Vector2(-251.1, 459.7)
 rotation_deg = 0.7
 scale = Vector2(0.92, 0.92)
 layer_index = 5
@@ -3117,11 +3117,11 @@ script = ExtResource("3_placed")
 instance_id = 14
 item_id = &"fries_v1"
 category_id = &"fries"
-position = Vector2(-464.0, -46.2)
+position = Vector2(-424.9, 42.3)
 rotation_deg = 6.5
 scale = Vector2(0.907, 0.907)
 layer_index = 5
-z_order = 245
+z_order = 248
 target_wave_index = 1
 
 [sub_resource type="Resource" id="PlacedItemData_15"]
@@ -3129,11 +3129,11 @@ script = ExtResource("3_placed")
 instance_id = 15
 item_id = &"bottled_drink_v2"
 category_id = &"bottled_drink"
-position = Vector2(-0.5, 123.8)
+position = Vector2(-1.3, 160.2)
 rotation_deg = 1.4
 scale = Vector2(0.97, 0.97)
 layer_index = 5
-z_order = 249
+z_order = 251
 target_wave_index = 2
 
 [sub_resource type="Resource" id="PlacedItemData_19"]
@@ -3141,11 +3141,11 @@ script = ExtResource("3_placed")
 instance_id = 19
 item_id = &"bottled_drink_v4"
 category_id = &"bottled_drink"
-position = Vector2(154.9, 405.1)
+position = Vector2(-190.3, 621.5)
 rotation_deg = 1.6
 scale = Vector2(0.938, 0.938)
 layer_index = 5
-z_order = 256
+z_order = 264
 target_wave_index = 2
 
 [sub_resource type="Resource" id="PlacedItemData_20"]
@@ -3153,11 +3153,11 @@ script = ExtResource("3_placed")
 instance_id = 20
 item_id = &"bottled_drink_v3"
 category_id = &"bottled_drink"
-position = Vector2(-495.1, 15.3)
+position = Vector2(-519.4, -15.1)
 rotation_deg = -1.6
 scale = Vector2(0.96, 0.96)
 layer_index = 5
-z_order = 246
+z_order = 245
 target_wave_index = 2
 
 [sub_resource type="Resource" id="PlacedItemData_24"]
@@ -3165,11 +3165,11 @@ script = ExtResource("3_placed")
 instance_id = 24
 item_id = &"notebook_v1"
 category_id = &"notebook"
-position = Vector2(428.2, 364.3)
+position = Vector2(118.5, 380.5)
 rotation_deg = 1.7
 scale = Vector2(0.95, 0.95)
 layer_index = 5
-z_order = 255
+z_order = 256
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_27"]
@@ -3177,11 +3177,11 @@ script = ExtResource("3_placed")
 instance_id = 27
 item_id = &"notebook_v3"
 category_id = &"notebook"
-position = Vector2(-650.5, -303.7)
+position = Vector2(-645.0, -284.5)
 rotation_deg = -11.6
 scale = Vector2(0.886, 0.886)
 layer_index = 5
-z_order = 241
+z_order = 240
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_29"]
@@ -3189,11 +3189,11 @@ script = ExtResource("3_placed")
 instance_id = 29
 item_id = &"notebook_v4"
 category_id = &"notebook"
-position = Vector2(497.4, 356.6)
+position = Vector2(441.9, 413.6)
 rotation_deg = -14.4
 scale = Vector2(0.909, 0.909)
 layer_index = 5
-z_order = 254
+z_order = 257
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_30"]
@@ -3201,11 +3201,11 @@ script = ExtResource("3_placed")
 instance_id = 30
 item_id = &"notebook_v1"
 category_id = &"notebook"
-position = Vector2(167.4, 188.3)
+position = Vector2(63.9, 38.2)
 rotation_deg = -3.9
 scale = Vector2(0.925, 0.925)
 layer_index = 5
-z_order = 250
+z_order = 247
 target_wave_index = 3
 
 [sub_resource type="Resource" id="PlacedItemData_31"]
@@ -3213,11 +3213,11 @@ script = ExtResource("3_placed")
 instance_id = 31
 item_id = &"mirror_v5"
 category_id = &"mirror"
-position = Vector2(-112.5, 568.7)
+position = Vector2(434.3, 289.2)
 rotation_deg = -3.2
 scale = Vector2(0.951, 0.951)
 layer_index = 5
-z_order = 262
+z_order = 254
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_32"]
@@ -3225,7 +3225,7 @@ script = ExtResource("3_placed")
 instance_id = 32
 item_id = &"mirror_v3"
 category_id = &"mirror"
-position = Vector2(-361.1, 527.6)
+position = Vector2(-234.5, 474.3)
 rotation_deg = -7.9
 scale = Vector2(0.975, 0.975)
 layer_index = 5
@@ -3237,11 +3237,11 @@ script = ExtResource("3_placed")
 instance_id = 33
 item_id = &"mirror_v1"
 category_id = &"mirror"
-position = Vector2(-240.6, 448.6)
+position = Vector2(-521.7, 443.0)
 rotation_deg = 5.8
 scale = Vector2(0.989, 0.989)
 layer_index = 5
-z_order = 257
+z_order = 258
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_35"]
@@ -3249,11 +3249,11 @@ script = ExtResource("3_placed")
 instance_id = 35
 item_id = &"mirror_v2"
 category_id = &"mirror"
-position = Vector2(33.9, 255.6)
+position = Vector2(26.7, 670.6)
 rotation_deg = -4.7
 scale = Vector2(0.931, 0.931)
 layer_index = 5
-z_order = 251
+z_order = 265
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_37"]
@@ -3261,11 +3261,11 @@ script = ExtResource("3_placed")
 instance_id = 37
 item_id = &"mirror_v3"
 category_id = &"mirror"
-position = Vector2(142.9, 664.9)
+position = Vector2(118.6, 75.5)
 rotation_deg = 1.4
 scale = Vector2(0.943, 0.943)
 layer_index = 5
-z_order = 265
+z_order = 249
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_38"]
@@ -3273,11 +3273,11 @@ script = ExtResource("3_placed")
 instance_id = 38
 item_id = &"mirror_v4"
 category_id = &"mirror"
-position = Vector2(-286.6, 576.1)
+position = Vector2(-233.7, -167.2)
 rotation_deg = -4.7
 scale = Vector2(0.959, 0.959)
 layer_index = 5
-z_order = 263
+z_order = 242
 target_wave_index = 4
 
 [sub_resource type="Resource" id="PlacedItemData_63"]
@@ -3285,11 +3285,11 @@ script = ExtResource("3_placed")
 instance_id = 63
 item_id = &"milkshake_v1"
 category_id = &"milkshake"
-position = Vector2(230.8, 119.5)
+position = Vector2(-175.2, 287.9)
 rotation_deg = -4.3
 scale = Vector2(0.985, 0.985)
 layer_index = 5
-z_order = 225
+z_order = 224
 target_wave_index = 8
 
 [sub_resource type="Resource" id="PlacedItemData_65"]
@@ -3297,11 +3297,11 @@ script = ExtResource("3_placed")
 instance_id = 65
 item_id = &"milkshake_v2"
 category_id = &"milkshake"
-position = Vector2(-532.1, 435.3)
+position = Vector2(247.0, 187.2)
 rotation_deg = 1.7
 scale = Vector2(0.994, 0.994)
 layer_index = 5
-z_order = 226
+z_order = 223
 target_wave_index = 8
 
 [sub_resource type="Resource" id="PlacedItemData_66"]
@@ -3309,7 +3309,7 @@ script = ExtResource("3_placed")
 instance_id = 66
 item_id = &"milkshake_v3"
 category_id = &"milkshake"
-position = Vector2(-575.0, -337.5)
+position = Vector2(-581.6, -339.1)
 rotation_deg = 2.0
 scale = Vector2(0.829, 0.829)
 layer_index = 5
@@ -3321,11 +3321,11 @@ script = ExtResource("3_placed")
 instance_id = 67
 item_id = &"milkshake_v5"
 category_id = &"milkshake"
-position = Vector2(-127.0, 661.3)
+position = Vector2(-89.2, 520.6)
 rotation_deg = -5.9
 scale = Vector2(0.905, 0.905)
 layer_index = 5
-z_order = 227
+z_order = 226
 target_wave_index = 8
 
 [sub_resource type="Resource" id="PlacedItemData_68"]
@@ -3333,11 +3333,11 @@ script = ExtResource("3_placed")
 instance_id = 68
 item_id = &"milkshake_v1"
 category_id = &"milkshake"
-position = Vector2(-262.5, -152.9)
+position = Vector2(-391.7, -75.6)
 rotation_deg = -5.4
 scale = Vector2(0.945, 0.945)
 layer_index = 5
-z_order = 222
+z_order = 221
 target_wave_index = 8
 
 [sub_resource type="Resource" id="PlacedItemData_69"]
@@ -3345,11 +3345,11 @@ script = ExtResource("3_placed")
 instance_id = 69
 item_id = &"night_lamp_v4"
 category_id = &"night_lamp"
-position = Vector2(-116.2, 73.3)
+position = Vector2(-167.4, 43.2)
 rotation_deg = -0.3
 scale = Vector2(0.868, 0.868)
 layer_index = 5
-z_order = 223
+z_order = 222
 target_wave_index = 9
 
 [sub_resource type="Resource" id="PlacedItemData_71"]
@@ -3357,11 +3357,11 @@ script = ExtResource("3_placed")
 instance_id = 71
 item_id = &"night_lamp_v1"
 category_id = &"night_lamp"
-position = Vector2(-541.9, -175.2)
+position = Vector2(143.5, 575.7)
 rotation_deg = -2.7
-scale = Vector2(0.861, 0.861)
+scale = Vector2(0.957, 0.957)
 layer_index = 5
-z_order = 221
+z_order = 227
 target_wave_index = 9
 
 [sub_resource type="Resource" id="PlacedItemData_72"]
@@ -3369,11 +3369,11 @@ script = ExtResource("3_placed")
 instance_id = 72
 item_id = &"night_lamp_v3"
 category_id = &"night_lamp"
-position = Vector2(-247.5, 92.0)
+position = Vector2(423.0, 512.0)
 rotation_deg = -5.6
-scale = Vector2(0.815, 0.815)
+scale = Vector2(0.906, 0.906)
 layer_index = 5
-z_order = 224
+z_order = 225
 target_wave_index = 9
 
 [sub_resource type="Resource" id="PlacedItemData_94"]
@@ -3381,11 +3381,11 @@ script = ExtResource("3_placed")
 instance_id = 94
 item_id = &"burger_v2"
 category_id = &"burger"
-position = Vector2(-352.0, -108.2)
+position = Vector2(-525.7, 289.2)
 rotation_deg = -0.4
 scale = Vector2(0.907, 0.907)
 layer_index = 5
-z_order = 184
+z_order = 188
 target_wave_index = 12
 
 [sub_resource type="Resource" id="PlacedItemData_95"]
@@ -3393,11 +3393,11 @@ script = ExtResource("3_placed")
 instance_id = 95
 item_id = &"burger_v5"
 category_id = &"burger"
-position = Vector2(2.9, 603.7)
+position = Vector2(-165.9, 392.9)
 rotation_deg = -3.4
 scale = Vector2(0.948, 0.948)
 layer_index = 5
-z_order = 193
+z_order = 190
 target_wave_index = 12
 
 [sub_resource type="Resource" id="PlacedItemData_96"]
@@ -3405,7 +3405,7 @@ script = ExtResource("3_placed")
 instance_id = 96
 item_id = &"burger_v4"
 category_id = &"burger"
-position = Vector2(97.4, 560.4)
+position = Vector2(-397.3, 476.6)
 rotation_deg = 3.5
 scale = Vector2(0.91, 0.91)
 layer_index = 5
@@ -3417,11 +3417,11 @@ script = ExtResource("3_placed")
 instance_id = 100
 item_id = &"pencil_v4"
 category_id = &"pencil"
-position = Vector2(-549.7, 278.9)
+position = Vector2(359.0, 231.3)
 rotation_deg = -9.9
 scale = Vector2(0.985, 0.985)
 layer_index = 5
-z_order = 190
+z_order = 187
 target_wave_index = 13
 
 [sub_resource type="Resource" id="PlacedItemData_101"]
@@ -3429,11 +3429,11 @@ script = ExtResource("3_placed")
 instance_id = 101
 item_id = &"pencil_v5"
 category_id = &"pencil"
-position = Vector2(435.1, 214.3)
+position = Vector2(209.3, 460.8)
 rotation_deg = 19.2
 scale = Vector2(0.942, 0.942)
 layer_index = 5
-z_order = 188
+z_order = 191
 target_wave_index = 13
 
 [sub_resource type="Resource" id="PlacedItemData_103"]
@@ -3441,11 +3441,11 @@ script = ExtResource("3_placed")
 instance_id = 103
 item_id = &"pencil_v2"
 category_id = &"pencil"
-position = Vector2(-344.0, 415.4)
+position = Vector2(-719.2, 355.3)
 rotation_deg = 18.5
 scale = Vector2(0.937, 0.937)
 layer_index = 5
-z_order = 191
+z_order = 189
 target_wave_index = 13
 
 [sub_resource type="Resource" id="PlacedItemData_105"]
@@ -3453,7 +3453,7 @@ script = ExtResource("3_placed")
 instance_id = 105
 item_id = &"pencil_v2"
 category_id = &"pencil"
-position = Vector2(-145.9, -204.0)
+position = Vector2(-79.9, -130.5)
 rotation_deg = -8.7
 scale = Vector2(0.99, 0.99)
 layer_index = 5
@@ -3465,11 +3465,11 @@ script = ExtResource("3_placed")
 instance_id = 106
 item_id = &"pencil_v3"
 category_id = &"pencil"
-position = Vector2(-322.2, 4.3)
+position = Vector2(-298.8, -32.5)
 rotation_deg = -19.2
 scale = Vector2(0.916, 0.916)
 layer_index = 5
-z_order = 186
+z_order = 185
 target_wave_index = 13
 
 [sub_resource type="Resource" id="PlacedItemData_109"]
@@ -3477,11 +3477,11 @@ script = ExtResource("3_placed")
 instance_id = 109
 item_id = &"eyeglasses_v5"
 category_id = &"eyeglasses"
-position = Vector2(-182.1, 109.5)
+position = Vector2(-255.9, 96.7)
 rotation_deg = 10.7
 scale = Vector2(0.851, 0.851)
 layer_index = 5
-z_order = 187
+z_order = 186
 target_wave_index = 14
 
 [sub_resource type="Resource" id="PlacedItemData_111"]
@@ -3489,11 +3489,11 @@ script = ExtResource("3_placed")
 instance_id = 111
 item_id = &"eyeglasses_v4"
 category_id = &"eyeglasses"
-position = Vector2(-149.3, -91.7)
+position = Vector2(-351.6, -111.6)
 rotation_deg = 4.6
 scale = Vector2(0.936, 0.936)
 layer_index = 5
-z_order = 185
+z_order = 184
 target_wave_index = 14
 
 [sub_resource type="Resource" id="PlacedItemData_112"]
@@ -3501,11 +3501,11 @@ script = ExtResource("3_placed")
 instance_id = 112
 item_id = &"eyeglasses_v2"
 category_id = &"eyeglasses"
-position = Vector2(-103.0, 247.4)
+position = Vector2(-7.3, 741.9)
 rotation_deg = 2.4
 scale = Vector2(0.976, 0.976)
 layer_index = 5
-z_order = 189
+z_order = 193
 target_wave_index = 14
 
 [sub_resource type="Resource" id="PlacedItemData_113"]
@@ -3513,7 +3513,7 @@ script = ExtResource("3_placed")
 instance_id = 113
 item_id = &"eyeglasses_v3"
 category_id = &"eyeglasses"
-position = Vector2(-673.7, -233.4)
+position = Vector2(-496.7, -330.3)
 rotation_deg = -8.2
 scale = Vector2(0.84, 0.84)
 layer_index = 5
@@ -3536,6 +3536,6 @@ basket_queue = Array[ExtResource("2_order")]([SubResource("BasketOrderData_0"), 
 placed_items = Array[ExtResource("3_placed")]([SubResource("PlacedItemData_226"), SubResource("PlacedItemData_241"), SubResource("PlacedItemData_245"), SubResource("PlacedItemData_248"), SubResource("PlacedItemData_252"), SubResource("PlacedItemData_253"), SubResource("PlacedItemData_22"), SubResource("PlacedItemData_76"), SubResource("PlacedItemData_120"), SubResource("PlacedItemData_173"), SubResource("PlacedItemData_218"), SubResource("PlacedItemData_268"), SubResource("PlacedItemData_175"), SubResource("PlacedItemData_177"), SubResource("PlacedItemData_227"), SubResource("PlacedItemData_228"), SubResource("PlacedItemData_229"), SubResource("PlacedItemData_230"), SubResource("PlacedItemData_242"), SubResource("PlacedItemData_244"), SubResource("PlacedItemData_249"), SubResource("PlacedItemData_251"), SubResource("PlacedItemData_254"), SubResource("PlacedItemData_21"), SubResource("PlacedItemData_75"), SubResource("PlacedItemData_119"), SubResource("PlacedItemData_172"), SubResource("PlacedItemData_191"), SubResource("PlacedItemData_192"), SubResource("PlacedItemData_197"), SubResource("PlacedItemData_204"), SubResource("PlacedItemData_205"), SubResource("PlacedItemData_207"), SubResource("PlacedItemData_210"), SubResource("PlacedItemData_212"), SubResource("PlacedItemData_213"), SubResource("PlacedItemData_217"), SubResource("PlacedItemData_219"), SubResource("PlacedItemData_220"), SubResource("PlacedItemData_222"), SubResource("PlacedItemData_224"), SubResource("PlacedItemData_233"), SubResource("PlacedItemData_255"), SubResource("PlacedItemData_258"), SubResource("PlacedItemData_261"), SubResource("PlacedItemData_263"), SubResource("PlacedItemData_264"), SubResource("PlacedItemData_265"), SubResource("PlacedItemData_267"), SubResource("PlacedItemData_269"), SubResource("PlacedItemData_40"), SubResource("PlacedItemData_43"), SubResource("PlacedItemData_54"), SubResource("PlacedItemData_56"), SubResource("PlacedItemData_58"), SubResource("PlacedItemData_84"), SubResource("PlacedItemData_87"), SubResource("PlacedItemData_90"), SubResource("PlacedItemData_91"), SubResource("PlacedItemData_159"), SubResource("PlacedItemData_161"), SubResource("PlacedItemData_162"), SubResource("PlacedItemData_163"), SubResource("PlacedItemData_164"), SubResource("PlacedItemData_176"), SubResource("PlacedItemData_178"), SubResource("PlacedItemData_179"), SubResource("PlacedItemData_181"), SubResource("PlacedItemData_231"), SubResource("PlacedItemData_232"), SubResource("PlacedItemData_240"), SubResource("PlacedItemData_243"), SubResource("PlacedItemData_246"), SubResource("PlacedItemData_247"), SubResource("PlacedItemData_250"), SubResource("PlacedItemData_114"), SubResource("PlacedItemData_118"), SubResource("PlacedItemData_123"), SubResource("PlacedItemData_124"), SubResource("PlacedItemData_126"), SubResource("PlacedItemData_129"), SubResource("PlacedItemData_130"), SubResource("PlacedItemData_141"), SubResource("PlacedItemData_143"), SubResource("PlacedItemData_149"), SubResource("PlacedItemData_151"), SubResource("PlacedItemData_152"), SubResource("PlacedItemData_153"), SubResource("PlacedItemData_154"), SubResource("PlacedItemData_157"), SubResource("PlacedItemData_167"), SubResource("PlacedItemData_169"), SubResource("PlacedItemData_184"), SubResource("PlacedItemData_186"), SubResource("PlacedItemData_188"), SubResource("PlacedItemData_193"), SubResource("PlacedItemData_195"), SubResource("PlacedItemData_199"), SubResource("PlacedItemData_200"), SubResource("PlacedItemData_202"), SubResource("PlacedItemData_206"), SubResource("PlacedItemData_208"), SubResource("PlacedItemData_209"), SubResource("PlacedItemData_214"), SubResource("PlacedItemData_215"), SubResource("PlacedItemData_216"), SubResource("PlacedItemData_221"), SubResource("PlacedItemData_223"), SubResource("PlacedItemData_225"), SubResource("PlacedItemData_236"), SubResource("PlacedItemData_237"), SubResource("PlacedItemData_239"), SubResource("PlacedItemData_256"), SubResource("PlacedItemData_259"), SubResource("PlacedItemData_262"), SubResource("PlacedItemData_266"), SubResource("PlacedItemData_39"), SubResource("PlacedItemData_46"), SubResource("PlacedItemData_55"), SubResource("PlacedItemData_57"), SubResource("PlacedItemData_60"), SubResource("PlacedItemData_85"), SubResource("PlacedItemData_88"), SubResource("PlacedItemData_89"), SubResource("PlacedItemData_158"), SubResource("PlacedItemData_160"), SubResource("PlacedItemData_165"), SubResource("PlacedItemData_174"), SubResource("PlacedItemData_180"), SubResource("PlacedItemData_47"), SubResource("PlacedItemData_48"), SubResource("PlacedItemData_49"), SubResource("PlacedItemData_50"), SubResource("PlacedItemData_51"), SubResource("PlacedItemData_52"), SubResource("PlacedItemData_61"), SubResource("PlacedItemData_74"), SubResource("PlacedItemData_78"), SubResource("PlacedItemData_79"), SubResource("PlacedItemData_80"), SubResource("PlacedItemData_92"), SubResource("PlacedItemData_98"), SubResource("PlacedItemData_104"), SubResource("PlacedItemData_107"), SubResource("PlacedItemData_108"), SubResource("PlacedItemData_110"), SubResource("PlacedItemData_115"), SubResource("PlacedItemData_121"), SubResource("PlacedItemData_122"), SubResource("PlacedItemData_131"), SubResource("PlacedItemData_132"), SubResource("PlacedItemData_134"), SubResource("PlacedItemData_135"), SubResource("PlacedItemData_137"), SubResource("PlacedItemData_139"), SubResource("PlacedItemData_144"), SubResource("PlacedItemData_145"), SubResource("PlacedItemData_148"), SubResource("PlacedItemData_155"), SubResource("PlacedItemData_156"), SubResource("PlacedItemData_166"), SubResource("PlacedItemData_168"), SubResource("PlacedItemData_171"), SubResource("PlacedItemData_187"), SubResource("PlacedItemData_189"), SubResource("PlacedItemData_190"), SubResource("PlacedItemData_194"), SubResource("PlacedItemData_196"), SubResource("PlacedItemData_198"), SubResource("PlacedItemData_201"), SubResource("PlacedItemData_203"), SubResource("PlacedItemData_211"), SubResource("PlacedItemData_234"), SubResource("PlacedItemData_235"), SubResource("PlacedItemData_238"), SubResource("PlacedItemData_257"), SubResource("PlacedItemData_260"), SubResource("PlacedItemData_41"), SubResource("PlacedItemData_42"), SubResource("PlacedItemData_44"), SubResource("PlacedItemData_45"), SubResource("PlacedItemData_59"), SubResource("PlacedItemData_86"), SubResource("PlacedItemData_16"), SubResource("PlacedItemData_17"), SubResource("PlacedItemData_18"), SubResource("PlacedItemData_23"), SubResource("PlacedItemData_25"), SubResource("PlacedItemData_26"), SubResource("PlacedItemData_28"), SubResource("PlacedItemData_34"), SubResource("PlacedItemData_36"), SubResource("PlacedItemData_53"), SubResource("PlacedItemData_62"), SubResource("PlacedItemData_64"), SubResource("PlacedItemData_70"), SubResource("PlacedItemData_73"), SubResource("PlacedItemData_77"), SubResource("PlacedItemData_81"), SubResource("PlacedItemData_82"), SubResource("PlacedItemData_83"), SubResource("PlacedItemData_93"), SubResource("PlacedItemData_97"), SubResource("PlacedItemData_99"), SubResource("PlacedItemData_102"), SubResource("PlacedItemData_116"), SubResource("PlacedItemData_117"), SubResource("PlacedItemData_125"), SubResource("PlacedItemData_127"), SubResource("PlacedItemData_128"), SubResource("PlacedItemData_133"), SubResource("PlacedItemData_136"), SubResource("PlacedItemData_138"), SubResource("PlacedItemData_140"), SubResource("PlacedItemData_142"), SubResource("PlacedItemData_146"), SubResource("PlacedItemData_147"), SubResource("PlacedItemData_150"), SubResource("PlacedItemData_170"), SubResource("PlacedItemData_182"), SubResource("PlacedItemData_183"), SubResource("PlacedItemData_185"), SubResource("PlacedItemData_1"), SubResource("PlacedItemData_2"), SubResource("PlacedItemData_3"), SubResource("PlacedItemData_4"), SubResource("PlacedItemData_5"), SubResource("PlacedItemData_6"), SubResource("PlacedItemData_7"), SubResource("PlacedItemData_8"), SubResource("PlacedItemData_9"), SubResource("PlacedItemData_10"), SubResource("PlacedItemData_11"), SubResource("PlacedItemData_12"), SubResource("PlacedItemData_13"), SubResource("PlacedItemData_14"), SubResource("PlacedItemData_15"), SubResource("PlacedItemData_19"), SubResource("PlacedItemData_20"), SubResource("PlacedItemData_24"), SubResource("PlacedItemData_27"), SubResource("PlacedItemData_29"), SubResource("PlacedItemData_30"), SubResource("PlacedItemData_31"), SubResource("PlacedItemData_32"), SubResource("PlacedItemData_33"), SubResource("PlacedItemData_35"), SubResource("PlacedItemData_37"), SubResource("PlacedItemData_38"), SubResource("PlacedItemData_63"), SubResource("PlacedItemData_65"), SubResource("PlacedItemData_66"), SubResource("PlacedItemData_67"), SubResource("PlacedItemData_68"), SubResource("PlacedItemData_69"), SubResource("PlacedItemData_71"), SubResource("PlacedItemData_72"), SubResource("PlacedItemData_94"), SubResource("PlacedItemData_95"), SubResource("PlacedItemData_96"), SubResource("PlacedItemData_100"), SubResource("PlacedItemData_101"), SubResource("PlacedItemData_103"), SubResource("PlacedItemData_105"), SubResource("PlacedItemData_106"), SubResource("PlacedItemData_109"), SubResource("PlacedItemData_111"), SubResource("PlacedItemData_112"), SubResource("PlacedItemData_113")])
 solver_verified = true
 solver_peak_tray = 2
-difficulty_index = 80.2
-burial_ratio = 0.72
+difficulty_index = 80.3
+burial_ratio = 0.73
 max_layer_depth = 6

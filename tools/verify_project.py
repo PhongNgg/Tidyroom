@@ -7,6 +7,7 @@ Kiểm thử toàn diện dự án Godot 4.7 Tidy Room:
 4. Stress-test chế độ Endless Playliner từ Lv 31 -> Lv 100 (tổng 100 màn liên tiếp).
 """
 
+import math
 import os
 import re
 import sys
@@ -80,6 +81,20 @@ def check_gdscript_4_conventions() -> int:
     return errors
 
 
+def check_name_spacing(lv, positions) -> int:
+    by_name = {}
+    for cid, x, y in positions:
+        name = baker.CAT_MAP[cid][1]
+        previous = by_name.setdefault(name, [])
+        for point in previous:
+            distance = math.dist(point, (x, y))
+            if distance < baker.MIN_SAME_NAME_DISTANCE:
+                print(f"[ERROR] Lv {lv}: {name} centers only {distance:.2f} apart")
+                return 1
+        previous.append((x, y))
+    return 0
+
+
 def check_prebaked_tres_files() -> int:
     errors = 0
     levels_dir = os.path.join(PROJECT_ROOT, "data", "levels")
@@ -111,6 +126,11 @@ def check_prebaked_tres_files() -> int:
         for iid, cid in placed:
             pl_map[cid] = pl_map.get(cid, 0) + 1
             item_counts[iid] = item_counts.get(iid, 0) + 1
+        positions = re.findall(r'category_id = &"([^"]+)"\nposition = Vector2\(([-\d.]+), ([-\d.]+)\)', txt)
+        if len(positions) != len(placed):
+            print(f"[ERROR] {path}: missing item positions")
+            errors += 1
+        errors += check_name_spacing(lv, ((cid, float(x), float(y)) for cid, x, y in positions))
         if req_map != pl_map:
             print(f"[ERROR] {path}: Conservation violation!")
             errors += 1
@@ -131,6 +151,7 @@ def stress_test_endless_levels() -> int:
     errors = 0
     for lv in range(31, 101):
         data = baker.generate_level(lv)
+        errors += check_name_spacing(lv, ((p.category_id, p.x, p.y) for p in data["placed"]))
         max_peak = max(max_peak, data["peak_tray"])
         total_items += len(data["placed"])
         item_counts = {}

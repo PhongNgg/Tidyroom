@@ -2,6 +2,18 @@
 extends RefCounted
 ## Shared with the offline baker. Each surface holds its percentage and world-space x,y pairs.
 ## Floor first, followed by convex furniture quads. Keep the dictionary JSON-compatible.
+## Floor targets follow the exposed boards around the easel, desk and armchair,
+## then fill the interior. The generator still checks each rotated item.
+const FLOOR_TARGETS := {
+	"art_studio": [
+		[-817, 480], [-660, 588], [-485, 690], [-310, 790], [-140, 884],
+		[0, 950], [155, 880], [320, 782], [491, 685], [655, 592], [808, 488],
+		[730, 335], [555, 211], [387, 44], [230, -79], [70, 128],
+		[-126, 75], [-320, 88], [-481, 52], [-599, 153], [-583, 335],
+		[-386, 454], [-185, 281], [65, 433], [334, 305], [367, 543], [-100, 647]
+	]
+}
+
 const ZONES := {
 	"study_desk": {
 		"floor": [69, -807, 350, -553, 213, -417, 303, -67, 190, -30, 80, -23, -87, 513, 213, 600, 373, 723, 367, 800, 390, 0, 813],
@@ -41,7 +53,7 @@ const ZONES := {
 		"shelf": [4, 297, -330, 357, -373, 650, -227, 590, -180]
 	},
 	"art_studio": {
-		"floor": [76, -923, 477, -700, 353, -680, 130, -407, -30, -183, 13, 7, -3, 163, -133, 473, 17, 480, 80, 737, 213, 737, 357, 897, 467, 0, 970],
+		"floor": [76, -978, 475, -710, 330, -690, 85, -403, -95, -380, -25, -286, -9, -172, -25, -80, -72, 65, 2, 118, -60, 124, -218, 478, -36, 480, 66, 740, 205, 755, 380, 958, 485, 0, 1035],
 		"desk": [6, -907, 83, -847, 53, -693, 143, -850, 250],
 		"stool": [2, -33, -213, 47, -270, 140, -227, 53, -160],
 		"cabinet_top": [5, 477, -510, 573, -560, 850, -423, 750, -373],

@@ -22,6 +22,8 @@ OVERLAP_MAX = 0.48
 SAME_LAYER_MAX_OVERLAP = 0.11
 MAX_TOTAL_COVER_RATIO = 0.58
 MAX_SAME_ITEM_PER_LEVEL = 2
+MIN_SAME_NAME_DISTANCE = 220.0
+LARGE_ITEM_SURFACE_AREA = 55000.0
 
 # Đồng bộ 1-1 với UPRIGHT_CATEGORIES trong core/room_generator.gd
 UPRIGHT_CATEGORIES = {
@@ -170,15 +172,17 @@ ROOMS = [
 def _load_surfaces():
     path = os.path.join(os.path.dirname(OUT_DIR), "..", "core", "room_surfaces.gd")
     with open(path, encoding="utf-8") as src:
-        rooms = json.loads(src.read().split("const ZONES :=", 1)[1])
-    return {
+        targets, zones = src.read().split("const ZONES :=", 1)
+    floor_targets = json.loads(targets.split("const FLOOR_TARGETS :=", 1)[1])
+    rooms = json.loads(zones)
+    return floor_targets, {
         room: ([list(zip(row[1::2], row[2::2])) for row in surfaces.values()],
                [row[0] / 100.0 for row in surfaces.values()])
         for room, surfaces in rooms.items()
     }
 
 
-ROOM_ZONES = _load_surfaces()
+FLOOR_TARGETS, ROOM_ZONES = _load_surfaces()
 MAIN_FLOOR_POLY = ROOM_ZONES["study_desk"][0][0]
 ACTIVE_ZONES: List[List[Tuple[float, float]]] = [MAIN_FLOOR_POLY]
 ACTIVE_ZONE_WEIGHTS: List[float] = [1.0]
@@ -770,8 +774,13 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
         o.required_count = spawned_for_order
 
     zone_count = max(1, len(ACTIVE_ZONES))
-    pile_centers_by_zone = {zi: _build_pile_centers_for_zone(zi, total_planned, rng) for zi in range(zone_count)}
+    pile_centers_by_zone = {
+        zi: FLOOR_TARGETS[room_id] if zi == 0 and room_id in FLOOR_TARGETS
+        else _build_pile_centers_for_zone(zi, total_planned, rng)
+        for zi in range(zone_count)
+    }
     zone_areas = [poly_area(z) for z in ACTIVE_ZONES]
+    fallback_zones = sorted(range(zone_count), key=zone_areas.__getitem__, reverse=True)
     zone_counts = [0] * zone_count
     item_zone_map: Dict[int, int] = {}
     item_pile_map: Dict[int, int] = {}
@@ -782,11 +791,9 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     for it in assignment:
         is_large = CAT_MAP[it.category_id][4]
         chosen_z = min(
-            (zi for zi in range(zone_count) if zi == 0 or not is_large or zone_areas[zi] >= 55000.0),
+            (zi for zi in range(zone_count) if zi == 0 or not is_large or zone_areas[zi] >= LARGE_ITEM_SURFACE_AREA),
             key=lambda zi: (zone_counts[zi] + 0.5) / ACTIVE_ZONE_WEIGHTS[zi],
         )
-        if chosen_z > 0 and zone_areas[chosen_z] < 55000.0 and prof["level_number"] >= 3:
-            it.scale = round(it.scale * 0.90, 3)
         item_zone_map[it.instance_id] = chosen_z
         z_piles = pile_centers_by_zone[chosen_z]
         item_pile_map[it.instance_id] = zone_counts[chosen_z] % max(1, len(z_piles))
@@ -798,6 +805,7 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     placed_areas: Dict[int, float] = {}
     placed_aabbs: Dict[int, Tuple[float, float, float, float]] = {}
     covered_ratio: Dict[int, float] = {}
+    positions_by_name: Dict[str, List[Tuple[float, float]]] = {}
 
     for p in raw_items:
         same_l = by_layer[p.layer_index]
@@ -812,14 +820,30 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
                     anchor = tlist.pop(t_idx)
                     break
         target_zone = item_zone_map[p.instance_id]
-        z_piles = pile_centers_by_zone[target_zone]
-        pile_center = z_piles[item_pile_map[p.instance_id] % max(1, len(z_piles))]
-
-        px, py = _place_item(
-            p, target_zone, pile_center, same_l, low_l, all_low, anchor,
-            item_zone_map, placed_polys, placed_areas, placed_aabbs, covered_ratio, rng
-        )
-        p.x, p.y = round(px, 1), round(py, 1)
+        same_name = positions_by_name.setdefault(CAT_MAP[p.category_id][1], [])
+        base_scale = p.scale
+        # Retry on the largest surfaces first, including the kitchen counter.
+        for zone in [target_zone, *fallback_zones]:
+            small_surface = zone > 0 and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA
+            surface_scale = 0.90 if small_surface and prof["level_number"] >= 3 else 1.0
+            if small_surface and CAT_MAP[p.category_id][4] and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA * surface_scale**2:
+                continue
+            p.scale = round(base_scale * surface_scale, 3)
+            z_piles = pile_centers_by_zone[zone]
+            pile_center = z_piles[item_pile_map[p.instance_id] % len(z_piles)]
+            pos = _place_item(
+                p, zone, pile_center, same_name, same_l, low_l, all_low, anchor,
+                item_zone_map, placed_polys, placed_areas, placed_aabbs, covered_ratio, rng,
+                use_floor_targets=zone == 0 and room_id in FLOOR_TARGETS,
+            )
+            if pos is not None:
+                item_zone_map[p.instance_id] = zone
+                break
+            anchor = None
+        else:
+            return None
+        p.x, p.y = pos
+        same_name.append(pos)
         my_poly = compute_item_poly(p.x, p.y, p.w * p.scale, p.h * p.scale, p.rotation_deg, p.item_id, p.scale)
         my_aabb = poly_aabb(my_poly)
         placed_polys[p.instance_id] = my_poly
@@ -963,10 +987,15 @@ def _build_pile_centers_for_zone(zone_idx: int, total_items: int, rng: random.Ra
     return [(cx, cy)]
 
 
+def _has_name_spacing(x: float, y: float, same_name: List[Tuple[float, float]]) -> bool:
+    return all((x - px)**2 + (y - py)**2 >= MIN_SAME_NAME_DISTANCE**2 for px, py in same_name)
+
+
 def _place_item(
     p: Placed,
     target_zone: int,
     pile_center: Tuple[float, float],
+    same_name: List[Tuple[float, float]],
     same_l: List[Placed],
     low_l: List[Placed],
     all_low: List[Placed],
@@ -977,6 +1006,7 @@ def _place_item(
     placed_aabbs: Dict[int, Tuple[float, float, float, float]],
     covered_ratio: Dict[int, float],
     rng: random.Random,
+    use_floor_targets: bool,
 ):
     pw, ph = p.w * p.scale, p.h * p.scale
     if anchor is not None:
@@ -990,8 +1020,10 @@ def _place_item(
         for _ in range(24):
             ang = rng.uniform(0.0, math.tau)
             dist = rng.uniform(rad * 0.35, rad * 0.85)
-            cx = anchor.x + math.cos(ang) * dist
-            cy = anchor.y + math.sin(ang) * dist
+            cx = round(anchor.x + math.cos(ang) * dist, 1)
+            cy = round(anchor.y + math.sin(ang) * dist, 1)
+            if not _has_name_spacing(cx, cy, same_name):
+                continue
             if not is_item_in_zone(anchor_zone, cx, cy, pw, ph, p.rotation_deg, anchor_margin):
                 continue
             cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
@@ -1024,7 +1056,7 @@ def _place_item(
             return best_choke
 
     zone_margin = 0.42 if target_zone == 0 else 0.10
-    best_pos = sample_in_zone(target_zone, rng, pw, ph, p.rotation_deg, zone_margin)
+    best_pos = None
     best_pen = 1e9
     is_ground_layer = (len(low_l) == 0)
     min_dist = max(pw, ph) * (0.94 if is_ground_layer else 0.78)
@@ -1050,16 +1082,18 @@ def _place_item(
             valid = is_item_in_zone(target_zone, cx, cy, pw, ph, p.rotation_deg, zone_margin)
         if not valid:
             cx, cy = sample_in_zone(target_zone, rng, pw, ph, p.rotation_deg, zone_margin)
+        # Validate the coordinates that will actually be serialized.
+        cx, cy = round(cx, 1), round(cy, 1)
+        if not _has_name_spacing(cx, cy, same_name):
+            continue
 
         cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
         carea = max(1.0, poly_area(cpoly))
         caabb = poly_aabb(cpoly)
-        pen = math.hypot(cx - pile_center[0], cy - pile_center[1]) * 0.055
+        pen = math.hypot(cx - pile_center[0], cy - pile_center[1]) * (0.24 if use_floor_targets else 0.055)
 
         for o in same_l:
             d = math.hypot(cx - o.x, cy - o.y)
-            if o.category_id == p.category_id:
-                pen += max(0.0, 220.0 - d) * 0.22
             if d < min_dist:
                 pen += (min_dist - d) * 2.5
             if aabb_intersects(caabb, placed_aabbs[o.instance_id]):
