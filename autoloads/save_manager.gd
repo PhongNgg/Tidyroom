@@ -83,19 +83,9 @@ func load_active_session() -> Dictionary:
 	return {}
 
 
-func has_active_session() -> bool:
-	return FileAccess.file_exists(SESSION_PATH)
-
-
 func clear_active_session() -> void:
 	if FileAccess.file_exists(SESSION_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SESSION_PATH))
-
-
-func reset_progress() -> void:
-	data = get_default_data()
-	clear_active_session()
-	save()
 
 
 func _merge_dict(target: Dictionary, source: Dictionary) -> void:

@@ -116,11 +116,9 @@ func get_all_free_ids() -> Array[int]:
 	return result
 
 
-func remove_item(instance_id: int) -> Array[int]:
-	## Gỡ vật phẩm khỏi đồ thị và trả về danh sách các vật bên dưới vừa trở nên tự do.
-	var newly_freed: Array[int] = []
+func remove_item(instance_id: int) -> void:
 	if not is_active(instance_id):
-		return newly_freed
+		return
 	_active_ids[instance_id] = false
 
 	# Gỡ liên kết ở các vật nằm trên (nếu gọi Fill hút đồ đang chôn dưới sâu)
@@ -137,10 +135,7 @@ func remove_item(instance_id: int) -> Array[int]:
 			continue
 		var child_blockers: Array = _blocked_by[child_id]
 		child_blockers.erase(instance_id)
-		if child_blockers.is_empty():
-			newly_freed.append(int(child_id))
 	_blocking[instance_id] = [] as Array[int]
-	return newly_freed
 
 
 func get_burial_depth(instance_id: int) -> int:

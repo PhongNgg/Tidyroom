@@ -5,7 +5,6 @@ extends Control
 ## 2. Out of Lives (khi hết tim: hiển thị đếm ngược hồi tim + mua hồi 5 tim bằng Coins).
 
 const TEX_HEART := preload("res://assets/sprites/ui/icon_heart_red.webp")
-const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
 
 var _card: PanelContainer
 var _heart_badge_label: Label
@@ -219,16 +218,3 @@ func _on_close_pressed() -> void:
 	AudioManager.play_sfx(&"click")
 	var cb := _on_cancel
 	UIMotion.dismiss(self, _card, cb)
-
-
-static func _make_style(fill_col: Color, border_col: Color, bw: int, radius: int) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = fill_col
-	sb.border_color = border_col
-	sb.set_border_width_all(bw)
-	sb.set_corner_radius_all(radius)
-	sb.content_margin_left = 28
-	sb.content_margin_right = 28
-	sb.content_margin_top = 24
-	sb.content_margin_bottom = 24
-	return sb

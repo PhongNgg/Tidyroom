@@ -1,12 +1,11 @@
 extends Node
-## GameState quản lý trạng thái tiến độ hiện tại, settings và cờ FTUE.
+## GameState quản lý trạng thái tiến độ hiện tại và settings.
 
 var current_level: int = 1
 var highest_cleared_level: int = 0
 var win_streak: int = 0
 var best_win_streak: int = 0
 var room_album: Dictionary = {}
-var active_level_data: LevelData = null
 
 
 func _ready() -> void:
@@ -84,17 +83,6 @@ func get_streak_bonus_free_fills() -> int:
 	return 1 if win_streak >= 3 else 0
 
 
-func get_room_album_entry(room_id: StringName) -> Dictionary:
-	var key := String(room_id)
-	if room_album.has(key) and room_album[key] is Dictionary:
-		return room_album[key] as Dictionary
-	return {}
-
-
-func get_unlocked_room_count() -> int:
-	return room_album.size()
-
-
 func is_hints_enabled() -> bool:
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	return bool(settings.get("hints_enabled", true))
@@ -111,15 +99,3 @@ func set_setting(key: String, value: Variant) -> void:
 func get_setting(key: String, default_value: Variant = true) -> Variant:
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	return settings.get(key, default_value)
-
-
-func get_ftue_flag(flag_name: String) -> bool:
-	var flags: Dictionary = SaveManager.data.get("ftue_flags", {})
-	return bool(flags.get(flag_name, false))
-
-
-func set_ftue_flag(flag_name: String, value: bool = true) -> void:
-	if not SaveManager.data.has("ftue_flags"):
-		SaveManager.data["ftue_flags"] = {}
-	SaveManager.data["ftue_flags"][flag_name] = value
-	SaveManager.save()

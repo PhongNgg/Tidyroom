@@ -13,13 +13,9 @@ const CREAM := [Color("#AC570E"), Color("#E9A64C"), Color("#FFFEF4"), Color("#FF
 const HONEY := [Color("#B8400C"), Color("#F68218"), Color("#FFF8DC"), Color("#FFD46C")]
 
 const FONT_DISPLAY := preload("res://assets/fonts/LilitaOne-Regular.ttf")
-const FONT_BODY := preload("res://assets/fonts/Fredoka.ttf")
 
-const TEX_PANEL_CREAM := preload("res://assets/sprites/ui/panel_popup_cream.webp")
-const TEX_PANEL_HUD := preload("res://assets/sprites/ui/panel_hud_header.webp")
 const TEX_FRAME_AVATAR_GOLD := preload("res://assets/sprites/ui/frame_avatar_gold.webp")
 const TEX_FRAME_AVATAR_BLUE := preload("res://assets/sprites/ui/frame_avatar_blue.webp")
-const TEX_LOGO := preload("res://assets/sprites/ui/logo_tidy_room_badge.webp")
 
 # Bộ giỏ & khay chủ đạo màu vàng cam
 const TEX_BIN_OPEN_ORANGE := preload("res://assets/sprites/ui/bin_open_orange.webp")
@@ -39,43 +35,10 @@ const TEX_ICON_PAUSE_HINT := preload("res://assets/sprites/ui/icon_pause_hint_wh
 const POPUP_BTN_SIZE := Vector2(620.0, 138.0)
 const POPUP_BTN_FONT_SIZE := 46
 
-# Nút bổ trợ (giữ tương thích ngược)
-const TEX_BTN_GREEN := preload("res://assets/sprites/ui/btn_green_pill.webp")
-const TEX_BTN_BLUE := preload("res://assets/sprites/ui/btn_blue_pill.webp")
-const TEX_BTN_YELLOW := preload("res://assets/sprites/ui/btn_yellow_pill.webp")
-const TEX_BTN_RED := preload("res://assets/sprites/ui/btn_red_pill.webp")
-const TEX_BTN_PURPLE := preload("res://assets/sprites/ui/btn_purple_pill.webp")
-const TEX_BTN_TEAL := preload("res://assets/sprites/ui/btn_teal_pill.webp")
-const TEX_BTN_SQ_BLUE := preload("res://assets/sprites/ui/btn_square_blue.webp")
-const TEX_BTN_SQ_ACTIVE := preload("res://assets/sprites/ui/btn_square_cyan_active.webp")
-
-# Công tắc Settings chuẩn casual
-const TEX_TOGGLE_ON := preload("res://assets/sprites/ui/toggle_on_green.webp")
-const TEX_TOGGLE_OFF := preload("res://assets/sprites/ui/toggle_off_gray.webp")
-
-# Icon chuẩn 100% Tidy Room
-const TEX_ICON_SHOP_CART := preload("res://assets/sprites/ui/icon_shop_cart_tidy.webp")
-const TEX_ICON_HOME_TIDY := preload("res://assets/sprites/ui/icon_home_house_tidy.webp")
-const TEX_ICON_GEAR_WHITE := preload("res://assets/sprites/ui/icon_settings_gear_white.webp")
 const TEX_ARROW_CURVED_GREEN := preload("res://assets/sprites/ui/icon_arrow_curved_green.webp")
-
-# Icon mở rộng
-const TEX_ICON_GEAR := preload("res://assets/sprites/ui/icon_settings_gear.webp")
-const TEX_ICON_ALBUM := preload("res://assets/sprites/ui/icon_album_camera.webp")
-const TEX_ICON_UNDO := preload("res://assets/sprites/ui/icon_undo_arrow.webp")
-const TEX_ICON_HINT := preload("res://assets/sprites/ui/icon_hint_bulb.webp")
 const TEX_ICON_FILL := preload("res://assets/sprites/ui/icon_fill_magnet.webp")
-const TEX_ICON_STREAK := preload("res://assets/sprites/ui/icon_streak_flame.webp")
-const TEX_ICON_LOCK := preload("res://assets/sprites/ui/icon_lock_gold.webp")
-const TEX_ICON_SOUND := preload("res://assets/sprites/ui/icon_sound_on.webp")
-const TEX_ICON_MUSIC := preload("res://assets/sprites/ui/icon_music_note.webp")
 const TEX_ICON_HAND := preload("res://assets/sprites/ui/icon_hand_pointer.webp")
-const TEX_HEART := preload("res://assets/sprites/ui/icon_heart_red.webp")
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
-
-const TEX_MEDAL_BRONZE := preload("res://assets/sprites/ui/medal_bronze.webp")
-const TEX_MEDAL_SILVER := preload("res://assets/sprites/ui/medal_silver.webp")
-const TEX_MEDAL_GOLD := preload("res://assets/sprites/ui/medal_gold.webp")
 
 
 static var icon_filter := _make_icon_filter()
@@ -150,101 +113,6 @@ static func make_popup_button(txt: String, palette: Array, font_size: int = POPU
 	return b
 
 
-static func make_icon_badge_button(
-	palette: Array,
-	icon_tex: Texture2D,
-	btn_size: float = 98.0,
-	badge_text: String = "",
-	badge_fill: Color = Color("#2ECC40"),
-	badge_outline: Color = Color("#145A1F")
-) -> Dictionary:
-	## Tạo nút icon vuông bo tròn viền trắng chuẩn game casual (không chữ dài), kèm badge nhỏ ở góc trên phải.
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(btn_size, btn_size)
-	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-
-	var btn := UIMotion.TouchButton.new()
-	btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	style_rect_button(btn, palette, 20, 4, true)
-	holder.add_child(btn)
-
-	var ic := TextureRect.new()
-	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pad := btn_size * 0.21
-	ic.offset_left = pad
-	ic.offset_right = -pad
-	ic.offset_top = pad * 0.78
-	ic.offset_bottom = -pad * 1.25
-	ic.material = icon_filter
-	ic.texture = icon_tex
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(ic)
-
-	var badge_panel := PanelContainer.new()
-	badge_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	badge_panel.offset_left = -46.0
-	badge_panel.offset_right = 8.0
-	badge_panel.offset_top = -8.0
-	badge_panel.offset_bottom = 28.0
-	badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bsb := StyleBoxFlat.new()
-	bsb.bg_color = badge_fill
-	bsb.border_color = Color.WHITE
-	bsb.set_border_width_all(3)
-	bsb.set_corner_radius_all(16)
-	bsb.shadow_color = Color(0.0, 0.0, 0.0, 0.25)
-	bsb.shadow_size = 3
-	bsb.shadow_offset = Vector2(0.0, 2.0)
-	bsb.content_margin_left = 8
-	bsb.content_margin_right = 8
-	bsb.content_margin_top = 1
-	bsb.content_margin_bottom = 2
-	badge_panel.add_theme_stylebox_override("panel", bsb)
-	badge_panel.visible = badge_text != ""
-	holder.add_child(badge_panel)
-
-	var badge_lbl := Label.new()
-	badge_lbl.text = badge_text
-	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	apply_game_label_style(badge_lbl, 24, Color.WHITE, badge_outline, 5, false)
-	badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge_panel.add_child(badge_lbl)
-
-	return {
-		"root": holder,
-		"btn": btn,
-		"badge_panel": badge_panel,
-		"badge_label": badge_lbl,
-		"badge_style": bsb,
-	}
-
-
-static func make_pill_style(tex: Texture2D, pad_h: int = 22, pad_v: int = 6, tint: Color = Color.WHITE) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = tex
-	sb.content_margin_left = pad_h
-	sb.content_margin_right = pad_h
-	sb.content_margin_top = pad_v
-	sb.content_margin_bottom = pad_v + 10
-	sb.modulate_color = tint
-	return sb
-
-
-static func make_square_style(tex: Texture2D, pad: int = 10, tint: Color = Color.WHITE) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = tex
-	sb.content_margin_left = pad
-	sb.content_margin_right = pad
-	sb.content_margin_top = pad
-	sb.content_margin_bottom = pad
-	sb.modulate_color = tint
-	return sb
-
-
 static func apply_game_label_style(
 	lbl: Label,
 	font_size: int,
@@ -309,32 +177,6 @@ static func style_rect_button(btn: Button, palette: Array, font_size: int = 28,
 		btn.add_theme_color_override(key, Color.WHITE)
 	btn.add_theme_color_override("font_outline_color", OFF[0] if btn.disabled else palette[0])
 	btn.add_theme_constant_override("outline_size", maxi(6, roundi(font_size * 0.24)))
-
-
-static func style_pill_button(
-	btn: Button,
-	tex: Texture2D,
-	font_size: int = 26,
-	outline_col: Color = Color("#1B1424"),
-	outline_size: int = 6,
-	pad_h: int = 22,
-	pad_v: int = 6
-) -> void:
-	btn.add_theme_stylebox_override("normal", make_pill_style(tex, pad_h, pad_v, Color.WHITE))
-	btn.add_theme_stylebox_override("hover", make_pill_style(tex, pad_h, pad_v, Color(1.06, 1.06, 1.06, 1.0)))
-	btn.add_theme_stylebox_override("pressed", make_pill_style(tex, pad_h, pad_v, Color(0.88, 0.88, 0.88, 1.0)))
-	btn.add_theme_stylebox_override("disabled", make_pill_style(tex, pad_h, pad_v, Color(0.75, 0.75, 0.75, 0.65)))
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	btn.add_theme_font_override("font", FONT_DISPLAY)
-	btn.add_theme_font_size_override("font_size", font_size)
-	btn.add_theme_color_override("font_color", Color.WHITE)
-	btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	btn.add_theme_color_override("font_pressed_color", Color("#FFF8E1"))
-	btn.add_theme_color_override("font_outline_color", outline_col)
-	btn.add_theme_constant_override("outline_size", maxi(outline_size, roundi(font_size * 0.21)))
-	btn.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.30))
-	btn.add_theme_constant_override("shadow_offset_x", 0)
-	btn.add_theme_constant_override("shadow_offset_y", 3)
 
 
 static func make_close_button(btn_size: float = 104.0) -> Button:

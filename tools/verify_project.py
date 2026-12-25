@@ -17,11 +17,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bake_starter_levels as baker
 
 
+def project_directories():
+    # Godot's editor cache retains paths to previously opened scripts.
+    for root, dirs, files in os.walk(PROJECT_ROOT):
+        if root == PROJECT_ROOT:
+            dirs[:] = [name for name in dirs if name not in (".godot", ".git")]
+        yield root, files
+
+
 def check_res_references() -> int:
     errors = 0
     res_pattern = re.compile(r'res://([A-Za-z0-9_./%-]+)')
     ignore_prefixes = ("data/categories", "data/items", "data/rooms", "data/levels", "assets/")
-    for root, _dirs, files in os.walk(PROJECT_ROOT):
+    for root, files in project_directories():
         for fn in files:
             if not fn.endswith((".godot", ".gd", ".tscn", ".tres", ".cfg")):
                 continue
@@ -49,7 +57,7 @@ def check_gdscript_4_conventions() -> int:
         (r'\bOS\.get_unix_time\b', "Godot 3 'OS.get_unix_time' instead of 'Time.get_unix_time_from_system'"),
         (r'^tool\s*$', "Godot 3 'tool' instead of '@tool'"),
     ]
-    for root, _dirs, files in os.walk(PROJECT_ROOT):
+    for root, files in project_directories():
         for fn in files:
             if not fn.endswith(".gd"):
                 continue

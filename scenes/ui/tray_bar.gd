@@ -1,6 +1,6 @@
 class_name TrayBarUI
 extends HBoxContainer
-## Khay chứa tạm 7 ô dùng texture thật holding_tray_7slot.webp + hiển thị ảnh thật của vật phẩm
+## Khay chứa tạm 7 ô dùng texture thật holding_tray_7slot_orange.webp + hiển thị ảnh thật của vật phẩm
 ## trong từng ô + Hộp Vàng thật overflow_box_gold.webp khi có đồ cất tạm.
 
 signal unlock_slot_pressed()

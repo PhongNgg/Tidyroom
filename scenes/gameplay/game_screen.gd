@@ -59,10 +59,6 @@ func _ready() -> void:
 		if _baskets != null:
 			_refresh_baskets_ui()
 	)
-	EventBus.skin_changed.connect(func(_s: String) -> void:
-		if _baskets != null:
-			_refresh_baskets_ui()
-	)
 
 
 func _notification(what: int) -> void:
@@ -116,7 +112,6 @@ func trigger_auto_hint_now() -> bool:
 	_active_hint_item_id = best_iid
 	_room_world.focus_camera_on_world_pos(r_item.global_position)
 	_tutorial_ui.point_hand_at(_room_world.world_to_screen(r_item.global_position))
-	EventBus.item_hint_triggered.emit(best_iid)
 	return true
 
 
@@ -165,7 +160,6 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 	_toast_priority = 0
 
 	_level_data = EndlessLevelProvider.get_level(level_number)
-	GameState.active_level_data = _level_data
 
 	var catalog := EndlessLevelProvider.catalog
 	var blueprint := catalog.get_room(_level_data.room_blueprint_id)
@@ -245,8 +239,6 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 		_show_toast("Welcome back! Continuing Level %d" % level_number, Color("#315681"))
 	elif _level_data.difficulty_tier == LevelData.DifficultyTier.HARD or _level_data.difficulty_tier == LevelData.DifficultyTier.SUPER_HARD:
 		_show_difficulty_intro_banner(_level_data.difficulty_tier)
-
-	EventBus.level_loaded.emit(_level_data)
 
 
 func _transition_to_level(level_number: int, allow_resume: bool = true) -> void:
@@ -523,7 +515,6 @@ func _on_room_item_picked(instance_id: int) -> void:
 
 	_hints.reset_idle()
 	_clear_active_hint()
-	EventBus.item_tapped.emit(instance_id)
 
 	# 1. Kiểm tra che khuất (Occlusion Rule chuẩn Tidy Room)
 	if not _occlusion.is_free(instance_id):
@@ -535,7 +526,6 @@ func _on_room_item_picked(instance_id: int) -> void:
 				bnode.play_blocker_flash()
 		AudioManager.play_sfx(&"blocked")
 		AudioManager.trigger_haptic(24)
-		EventBus.item_blocked.emit(instance_id, blockers)
 		if _level_data.level_number <= 3:
 			_tutorial_ui.show_tip("Something is on top! Clear upper items first.", 2.6)
 		return
@@ -557,7 +547,6 @@ func _on_room_item_picked(instance_id: int) -> void:
 		AudioManager.trigger_haptic(14)
 		if _combo_count >= 3:
 			_show_combo_banner(_combo_count)
-		EventBus.item_sent_to_basket.emit(instance_id, match_slot, pi.category_id)
 
 		var target_screen := _basket_slots_ui[match_slot].get_drop_target_screen_pos()
 		_room_world.remove_room_item_ref(instance_id)
@@ -585,7 +574,6 @@ func _on_room_item_picked(instance_id: int) -> void:
 	_remove_item_from_graph_and_update_visuals(instance_id)
 	AudioManager.play_sfx(&"pop_tray")
 	AudioManager.trigger_haptic(12)
-	EventBus.item_sent_to_tray.emit(instance_id, tray_slot_idx, pi.item_id, pi.category_id)
 
 	var tray_screen := _tray_bar_ui.get_slot_screen_pos(tray_slot_idx)
 	_room_world.remove_room_item_ref(instance_id)
@@ -599,11 +587,9 @@ func _on_room_item_picked(instance_id: int) -> void:
 
 
 func _remove_item_from_graph_and_update_visuals(instance_id: int, defer_sync: bool = false) -> void:
-	var freed_ids := _occlusion.remove_item(instance_id)
+	_occlusion.remove_item(instance_id)
 	if not defer_sync:
 		_room_world.sync_occlusion_visuals(_occlusion)
-	for fid in freed_ids:
-		EventBus.item_freed.emit(fid)
 
 
 func _check_basket_completion(slot_index: int) -> void:
@@ -614,10 +600,7 @@ func _check_basket_completion(slot_index: int) -> void:
 	_swap_pending[slot_index] = true
 	_swapping_count += 1
 	var gen := _session_generation
-	var st := _baskets.get_slot_state(slot_index)
-	var done_cat := st.order.category_id if st != null and st.order != null else &""
 	AudioManager.play_sfx(&"basket_done")
-	EventBus.basket_completed.emit(slot_index, done_cat)
 
 	_basket_slots_ui[slot_index].play_complete_swap_anim(func() -> void:
 		if gen != _session_generation:
@@ -653,13 +636,6 @@ func _run_auto_transfer() -> void:
 			var src_idx := int(entry["source_index"])
 			var start_screen := _tray_bar_ui.get_overflow_screen_pos() if src_kind == "overflow" else _tray_bar_ui.get_slot_screen_pos(src_idx)
 			var item_id: StringName = entry.get("item_id", &"")
-
-			EventBus.item_auto_transferred.emit(
-				int(entry["instance_id"]),
-				src_kind,
-				src_idx,
-				target_slot_idx
-			)
 
 			var delay := float(stagger_idx) * 0.06
 			stagger_idx += 1
@@ -944,24 +920,23 @@ func _trigger_fail_popup() -> void:
 	_room_world.camera.input_enabled = false
 	AudioManager.play_sfx(&"fail")
 	_fail_popup.show_fail(_tray.get_snapshot(), EndlessLevelProvider.catalog)
-	EventBus.level_failed_tray_full.emit()
 
 
 func _on_play_on_3() -> void:
 	if _is_session_ended or not _tray.is_full() or not EconomyManager.spend_coins(EconomyManager.COST_PLAY_ON_3_SLOTS):
 		return
 	_tray.clear_slots_to_overflow(3)
-	_resume_after_play_on(3)
+	_resume_after_play_on()
 
 
 func _on_play_on_1() -> void:
 	if _is_session_ended or not _tray.is_full() or not EconomyManager.spend_coins(EconomyManager.COST_PLAY_ON_1_SLOT):
 		return
 	_tray.clear_slots_to_overflow(1)
-	_resume_after_play_on(1)
+	_resume_after_play_on()
 
 
-func _resume_after_play_on(cleared: int) -> void:
+func _resume_after_play_on() -> void:
 	_fail_popup.hide_popup()
 	_hints.reset_idle()
 	_room_world.camera.input_enabled = true
@@ -969,7 +944,6 @@ func _resume_after_play_on(cleared: int) -> void:
 	_refresh_tray_ui()
 	_run_auto_transfer()
 	_evaluate_post_move_state()
-	EventBus.level_resumed_after_rescue.emit(cleared)
 
 
 func _on_give_up() -> void:
@@ -1079,7 +1053,6 @@ func _trigger_victory() -> void:
 
 	EndlessLevelProvider.ensure_lookahead(_level_data.level_number + 1)
 	_prepare_background(_level_data.level_number + 1)
-	EventBus.level_completed.emit(_level_data.level_number, reward)
 
 	var tw := create_tween()
 	tw.tween_interval(0.24)
@@ -1194,7 +1167,6 @@ func _save_mid_level_session() -> void:
 
 func _show_one_slot_warning() -> void:
 	AudioManager.play_sfx(&"warning")
-	EventBus.tray_one_slot_warning.emit()
 	_show_toast("One slot left!")
 
 
@@ -1228,13 +1200,11 @@ func _refresh_baskets_ui() -> void:
 	var can_unlock := _baskets.can_unlock_extra_basket()
 	for i in range(mini(snap.size(), _basket_slots_ui.size())):
 		_basket_slots_ui[i].update_view(snap[i], _baskets.free_fills_remaining, can_unlock)
-	EventBus.basket_state_changed.emit(snap)
 
 
 func _refresh_tray_ui() -> void:
 	var snap := _tray.get_snapshot()
 	_tray_bar_ui.update_view(snap, EndlessLevelProvider.catalog)
-	EventBus.tray_state_changed.emit(snap)
 
 
 func _on_coins_changed(new_coins: int) -> void:

@@ -101,7 +101,6 @@ func _finish_task() -> void:
 	if _in_window(lv):
 		_mem_cache[lv] = _result
 	_result = null
-	EventBus.endless_cache_updated.emit(get_ready_buffer_end(_anchor))
 
 
 func _cache_path(lv: int) -> String:

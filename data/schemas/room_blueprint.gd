@@ -29,15 +29,6 @@ func load_background() -> Texture2D:
 	return ResourceLoader.load(background_path) as Texture2D
 
 
-func is_point_inside_spawn_zones(point: Vector2) -> bool:
-	if spawn_zones.is_empty():
-		return room_bounds.grow(-48.0).has_point(point)
-	for poly: PackedVector2Array in spawn_zones:
-		if poly.size() >= 3 and Geometry2D.is_point_in_polygon(point, poly):
-			return true
-	return false
-
-
 func is_item_inside_zone(zone_idx: int, center: Vector2, item_size: Vector2, rot_deg: float = 0.0, margin_ratio: float = 0.42) -> bool:
 	if zone_idx < 0 or zone_idx >= spawn_zones.size():
 		return false
@@ -62,19 +53,6 @@ func is_item_inside_zone(zone_idx: int, center: Vector2, item_size: Vector2, rot
 		if not Geometry2D.is_point_in_polygon(wp, poly):
 			return false
 	return true
-
-
-func is_item_inside_spawn_zones(center: Vector2, item_size: Vector2, rot_deg: float = 0.0, margin_ratio: float = 0.42) -> bool:
-	if item_size.x <= 0.0 or item_size.y <= 0.0:
-		return is_point_inside_spawn_zones(center)
-	if spawn_zones.is_empty():
-		var safe := room_bounds.grow(-48.0)
-		return safe.has_point(center)
-	for zi in range(spawn_zones.size()):
-		var m := margin_ratio if zi == 0 else minf(margin_ratio, 0.10)
-		if is_item_inside_zone(zi, center, item_size, rot_deg, m):
-			return true
-	return false
 
 
 func sample_point_in_zone(zone_idx: int, rng: RandomNumberGenerator, item_size: Vector2 = Vector2.ZERO, rot_deg: float = 0.0, margin_ratio: float = -1.0) -> Vector2:

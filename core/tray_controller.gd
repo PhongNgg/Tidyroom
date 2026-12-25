@@ -125,19 +125,6 @@ func has_item(instance_id: int) -> bool:
 	return false
 
 
-func remove_item_by_instance_id(instance_id: int) -> Dictionary:
-	for i in range(items.size()):
-		if items[i].instance_id == instance_id:
-			var e := items[i]
-			items.remove_at(i)
-			return {
-				"removed": true,
-				"slot_index": i,
-				"entry": e.to_dict(),
-			}
-	return {"removed": false}
-
-
 func serialize_state() -> Dictionary:
 	var item_arr: Array[Dictionary] = []
 	for e in items:
@@ -184,10 +171,6 @@ func restore_state(state: Dictionary) -> void:
 				e.item_id = StringName(String(d.get("item_id", "")))
 				e.category_id = StringName(String(d.get("category_id", "")))
 				overflow_items.append(e)
-
-
-func get_total_held_count() -> int:
-	return items.size() + overflow_items.size()
 
 
 func get_snapshot() -> Dictionary:

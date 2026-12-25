@@ -136,10 +136,6 @@ func move_drape_to_icon(icon: TextureRect) -> void:
 	_drape.lift()
 
 
-func set_occluded(occluded: bool, animate: bool = false) -> void:
-	set_occlusion_state(1 if occluded else 0, is_blocking_lower, animate)
-
-
 func set_occlusion_state(depth: int, blocking_lower: bool, animate: bool = false) -> void:
 	## Thể hiện rõ rệt chiều sâu Trên / Dưới chuẩn Tidy Room!:
 	## - Tự do (depth == 0): sáng rực 100%, màu gốc tươi; nếu đang đè vật khác thì đổ bóng sâu & đậm xuống vật dưới.
@@ -294,43 +290,6 @@ func set_hint_active(active: bool) -> void:
 				_highlight_mat.set_shader_parameter("highlight_strength", 0.0)
 			set_process(false)
 	queue_redraw()
-
-
-func play_fly_to_world_target(target_world_pos: Vector2, on_arrived: Callable) -> void:
-	## Đường bay cong Parabol Quadratic Bézier + squash & stretch chuẩn game casual mobile.
-	is_collected = true
-	set_hint_active(false)
-	_apply_depth_shader(1.0, 0.0)
-	if _shadow_sprite != null:
-		_shadow_sprite.visible = false
-	if _drape != null:
-		_drape.lift()
-	z_index = 3500
-	modulate = Color.WHITE
-
-	var start_pos := global_position
-	var mid_pos := (start_pos + target_world_pos) * 0.5 + Vector2(0.0, -140.0)
-	var tw := create_tween()
-	# Squash ngắn tạo lực bật
-	tw.tween_property(self, "scale", _base_scale * Vector2(1.14, 0.86), 0.05)
-	tw.parallel().tween_property(self, "rotation_degrees", rotation_degrees + 12.0, 0.05)
-	# Bay theo đường cong Bézier
-	tw.tween_method(
-		func(t: float) -> void:
-			var a := start_pos.lerp(mid_pos, t)
-			var b := mid_pos.lerp(target_world_pos, t)
-			global_position = a.lerp(b, t)
-			var s := lerpf(1.22, 0.42, t)
-			scale = _base_scale * s,
-		0.0,
-		1.0,
-		0.34
-	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_callback(func() -> void:
-		if on_arrived.is_valid():
-			on_arrived.call()
-		queue_free()
-	)
 
 
 func _draw() -> void:

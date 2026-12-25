@@ -14,7 +14,6 @@ var _bg_sprite: Sprite2D = null
 var _pending_background := ""
 var _sheen_rect: ColorRect = null
 var _sheen_mat: ShaderMaterial = null
-var _occlusion_ref: OcclusionGraph = null
 
 
 func _ready() -> void:
@@ -85,7 +84,6 @@ func load_room(
 ) -> void:
 	clear_room()
 	_blueprint = blueprint
-	_occlusion_ref = graph
 
 	var bg_world_rect := Rect2()
 	var background := _take_background(blueprint)
@@ -151,48 +149,6 @@ func load_room(
 	queue_redraw()
 
 
-func respawn_item_from_undo(pi: PlacedItemData, idef: ItemDef, from_world_pos: Vector2, graph: OcclusionGraph) -> RoomItem:
-	## Trả vật phẩm từ Holding Tray bay mượt trở lại đúng vị trí cũ trong phòng!
-	if idef == null:
-		return null
-	var node := RoomItem.new()
-	node.name = "Item_%d" % pi.instance_id
-	items_container.add_child(node)
-	node.setup(pi, idef, 0)
-	room_items[pi.instance_id] = node
-	_recompute_draw_ranks()
-	sync_occlusion_visuals(graph)
-
-	var dest_pos := pi.position
-	var dest_scale := pi.scale
-	node.position = from_world_pos
-	node.scale = dest_scale * 0.48
-	node.z_index = 3500
-	var tw := node.create_tween().set_parallel(true)
-	tw.tween_property(node, "position", dest_pos, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(node, "scale", dest_scale, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(node):
-			_recompute_draw_ranks()
-	)
-	return node
-
-
-func _recompute_draw_ranks() -> void:
-	var active_nodes: Array[RoomItem] = []
-	for iid in room_items.keys():
-		var n: RoomItem = room_items[iid]
-		if is_instance_valid(n) and not n.is_collected:
-			active_nodes.append(n)
-	active_nodes.sort_custom(func(a: RoomItem, b: RoomItem) -> bool:
-		if a.placed_data.z_order != b.placed_data.z_order:
-			return a.placed_data.z_order < b.placed_data.z_order
-		return a.placed_data.instance_id < b.placed_data.instance_id
-	)
-	for i in range(active_nodes.size()):
-		active_nodes[i].z_index = clampi(i, 0, 3400)
-
-
 func sync_occlusion_visuals(graph: OcclusionGraph) -> void:
 	for iid in room_items.keys():
 		var n: RoomItem = room_items[iid]
@@ -215,10 +171,6 @@ func clear_room() -> void:
 		_bg_sprite.queue_free()
 		_bg_sprite = null
 	_sheen_rect.visible = false
-
-
-func screen_to_world(screen_pos: Vector2) -> Vector2:
-	return get_canvas_transform().affine_inverse() * screen_pos
 
 
 func world_to_screen(world_pos: Vector2) -> Vector2:

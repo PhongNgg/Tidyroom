@@ -149,18 +149,6 @@ func get_upcoming_category_rank(category_id: StringName) -> int:
 	return 999
 
 
-func get_completed_order_count() -> int:
-	var active_count := 0
-	for st in slots:
-		if st.order != null:
-			active_count += 1
-	return _queue_cursor - active_count
-
-
-func get_total_order_count() -> int:
-	return _queue.size()
-
-
 func is_all_completed() -> bool:
 	if _queue_cursor < _queue.size():
 		return false

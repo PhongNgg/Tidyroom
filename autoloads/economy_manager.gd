@@ -10,8 +10,6 @@ const COST_REFILL_LIVES := 900
 const COST_FILL_BASKET := 250
 const COST_UNLOCK_BASKET_3 := 200
 const COST_UNLOCK_TRAY_SLOT := 150
-const COST_UNDO := 100
-const COST_HINT := 80
 
 const SKIN_CATALOG := [
 	{"id": "orange", "name": "Golden Orange", "cost": 0, "tint": Color(1.0, 1.0, 1.0, 1.0)},
@@ -80,7 +78,6 @@ func refresh_life_regeneration() -> void:
 	if next_life_regen_unix <= 0:
 		next_life_regen_unix = now + LIFE_REGEN_SECONDS
 		_persist()
-		EventBus.lives_changed.emit(lives, MAX_LIVES, next_life_regen_unix)
 		return
 	var changed := false
 	while lives < MAX_LIVES and now >= next_life_regen_unix:
@@ -92,7 +89,6 @@ func refresh_life_regeneration() -> void:
 			next_life_regen_unix = 0
 	if changed:
 		_persist()
-		EventBus.lives_changed.emit(lives, MAX_LIVES, next_life_regen_unix)
 
 
 func add_coins(amount: int) -> void:
@@ -135,43 +131,10 @@ func consume_fill_ticket() -> bool:
 	return true
 
 
-func buy_fill_pack(ticket_count: int, coin_cost: int) -> bool:
-	if ticket_count <= 0 or not spend_coins(coin_cost):
-		return false
-	add_fill_tickets(ticket_count)
-	return true
-
-
 func refill_all_lives_free() -> void:
 	lives = MAX_LIVES
 	next_life_regen_unix = 0
 	_persist()
-	EventBus.lives_changed.emit(lives, MAX_LIVES, next_life_regen_unix)
-
-
-func owns_skin(skin_id: String) -> bool:
-	return owned_skins.has(skin_id)
-
-
-func buy_or_equip_skin(skin_id: String) -> String:
-	## Trả về "equipped", "purchased", hoặc "insufficient_coins".
-	if owns_skin(skin_id):
-		selected_skin = skin_id
-		_persist()
-		EventBus.skin_changed.emit(selected_skin)
-		return "equipped"
-	var cost := 0
-	for entry in SKIN_CATALOG:
-		if String(entry["id"]) == skin_id:
-			cost = int(entry["cost"])
-			break
-	if not spend_coins(cost):
-		return "insufficient_coins"
-	owned_skins.append(skin_id)
-	selected_skin = skin_id
-	_persist()
-	EventBus.skin_changed.emit(selected_skin)
-	return "purchased"
 
 
 func get_selected_skin_tint() -> Color:
@@ -190,7 +153,6 @@ func consume_life() -> bool:
 	if was_full:
 		next_life_regen_unix = int(Time.get_unix_time_from_system()) + LIFE_REGEN_SECONDS
 	_persist()
-	EventBus.lives_changed.emit(lives, MAX_LIVES, next_life_regen_unix)
 	return true
 
 
@@ -202,7 +164,6 @@ func refill_all_lives_with_coins() -> bool:
 	lives = MAX_LIVES
 	next_life_regen_unix = 0
 	_persist()
-	EventBus.lives_changed.emit(lives, MAX_LIVES, next_life_regen_unix)
 	return true
 
 
