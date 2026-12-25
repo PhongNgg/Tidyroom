@@ -125,5 +125,22 @@ func _run() -> void:
 		await process_frame
 		_check(slot._cat_label.get_line_count() <= 2, "Basket label overflow: " + category.display_name)
 		_check(slot._cat_label.get_rect().end.y <= slot._count_label.position.y + 6, "Basket counter overlap: " + category.display_name)
+	game._shop_popup.open_popup()
+	await create_timer(0.28).timeout
+	_check(game._shop_popup.visible and game._shop_popup._grid.columns == 2, "Shop must be a 2-column grid")
+	var iap: Node = root.get_node("IAPManager")
+	_check(game._shop_popup._grid.get_child_count() == iap.REAL_MONEY_PACKS.size(), "Shop pack count mismatch")
+	for tile: Node in game._shop_popup._grid.get_children():
+		var vb: Node = tile.get_child(0)
+		var buy_btn := vb.get_child(vb.get_child_count() - 1) as Button
+		_check(buy_btn != null and buy_btn.size.y >= 120.0, "Shop button height must be >= 120px")
+	iap.request_purchase("com.ngpdroid.tidyroom.starter")
+	await create_timer(0.24).timeout
+	var card_rect: Rect2 = game._shop_popup._card_root.get_global_rect()
+	var toast_rect: Rect2 = game._shop_popup._toast_panel.get_global_rect()
+	_check(game._shop_popup._toast_panel.visible and toast_rect.position.y >= card_rect.end.y, "Shop toast overlaps popup card")
+	game._shop_popup.close_popup()
+	await create_timer(0.24).timeout
+	_check(not game._shop_popup.visible, "Shop did not close cleanly")
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)

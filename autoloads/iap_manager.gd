@@ -104,7 +104,7 @@ func request_purchase(sku_id: String) -> void:
 		return
 
 	if not IS_SANDBOX_MOCK:
-		purchase_unavailable.emit(sku_id, "Store payments coming soon! (IAP not connected yet)")
+		purchase_unavailable.emit(sku_id, "Store payments coming soon!")
 		return
 
 	# Sandbox Mock grant (chỉ chạy khi bật IS_SANDBOX_MOCK = true)
