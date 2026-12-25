@@ -2,7 +2,7 @@
 class_name ItemDef
 extends Resource
 ## Định nghĩa 1 biến thể vật phẩm cụ thể trong thư viện đồ vật.
-## Khi texture != null (120 sprite WebP thật trong res://assets/sprites/items/),
+## Khi texture != null (sprite WebP trong res://assets/sprites/items/),
 ## vật phẩm tự co giãn giữ đúng tỷ lệ gốc khớp size_px và dùng BitMap alpha hit-test chính xác từng pixel.
 
 enum PlaceholderShape {

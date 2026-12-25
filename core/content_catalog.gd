@@ -1,11 +1,11 @@
 @tool
 class_name ContentCatalog
 extends RefCounted
-## Thư viện trung tâm quản lý 40 Danh mục (CategoryDef), 120 Biến thể đồ vật (ItemDef)
+## Thư viện trung tâm quản lý danh mục (CategoryDef), biến thể đồ vật (ItemDef)
 ## và 10 Phòng mẫu (RoomBlueprint) với các vùng Polygon2D SpawnZones góc nhìn 45° oblique.
 ## Hỗ trợ tự động nạp ghi đè bằng file .tres/.webp thật trong res://data/ khi có asset cuối.
 
-const MAX_AUTO_VARIANTS := 8
+const MAX_AUTO_VARIANTS := 10
 
 ## Kích thước size_px riêng cho các biến thể v4/v5 khác biệt rõ với kích thước gốc của category.
 ## Bắt buộc đồng bộ 1-1 với VARIANT_SIZE_OVERRIDES trong tools/bake_starter_levels.py.
@@ -89,7 +89,12 @@ func _register_all_categories_and_items() -> void:
 		[&"dino_toy", "Dino Toy", CategoryDef.SilhouetteGroup.PLUSH_ORGANIC, [&"plush_toy", &"rubber_duck"], ItemDef.PlaceholderShape.PLUSH_ROUND, Vector2(104, 98), false, [Color("#4DB6AC"), Color("#81C784"), Color("#FFB74D")]],
 		[&"bowling_ball", "Bowling Ball", CategoryDef.SilhouetteGroup.ROUND, [&"rubber_duck", &"headphones"], ItemDef.PlaceholderShape.BALL_SPHERE, Vector2(96, 96), false, [Color("#00897B"), Color("#3949AB"), Color("#8E24AA")]],
 		[&"pillow", "Pillow", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"tshirt", &"backpack"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(138, 114), true, [Color("#FFCC80"), Color("#CE93D8"), Color("#80CBC4")]],
-		[&"tshirt", "T-Shirt", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"pillow", &"towel"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(126, 112), true, [Color("#4FC3F7"), Color("#FF8A65"), Color("#AED581")]],
+		[&"tshirt", "T-Shirt", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"shirt", &"towel"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(126, 112), true, [Color("#4FC3F7"), Color("#FF8A65"), Color("#AED581")]],
+		[&"shirt", "Shirt", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"tshirt", &"dress"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(126, 114), true, [Color("#499DE4"), Color("#F59F47"), Color("#FA8193")]],
+		[&"pants", "Pants", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"skirt", &"tshirt"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(112, 126), true, [Color("#4679A5"), Color("#D9B692"), Color("#98A4B2")]],
+		[&"dress", "Dress", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"skirt", &"shirt"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(132, 132), true, [Color("#FFD464"), Color("#FF9DC0"), Color("#91B4D9")]],
+		[&"skirt", "Skirt", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"dress", &"pants"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(116, 94), false, [Color("#F47795"), Color("#527EA8"), Color("#C33348")]],
+		[&"scarf", "Scarf", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"towel", &"tshirt"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(106, 102), false, [Color("#D8323C"), Color("#F6A936"), Color("#4EBABC")]],
 		[&"backpack", "Backpack", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"pillow", &"tshirt"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(132, 122), true, [Color("#EF5350"), Color("#5C6BC0"), Color("#26A69A")]],
 
 		# --- Nhóm 5: Nhà tắm & Dụng cụ xưởng (Bathroom / Garage) ---
@@ -117,29 +122,16 @@ func _register_all_categories_and_items() -> void:
 		cdef.accent_color = colors[0]
 		categories[cdef.id] = cdef
 
-		# 1. Luôn đăng ký 3 biến thể cơ sở v1..v3 từ mảng colors
-		for v in range(1, colors.size() + 1):
-			var idef := ItemDef.new()
-			idef.id = StringName("%s_v%d" % [String(cdef.id), v])
-			idef.category_id = cdef.id
-			idef.display_label = cdef.display_name
-			idef.shape_kind = spec[4]
-			idef.size_px = VARIANT_SIZE_OVERRIDES.get(idef.id, spec[5])
-			idef.is_large_blocker = spec[6]
-			var base_col: Color = colors[(v - 1) % colors.size()]
-			idef.base_color = base_col
-			idef.detail_color = base_col.lightened(0.42)
-			idef.accent_color = base_col.darkened(0.45)
-			var item_tex_path := "res://assets/sprites/items/%s.webp" % String(idef.id)
-			if ResourceLoader.exists(item_tex_path):
-				idef.texture = ResourceLoader.load(item_tex_path) as Texture2D
-			items[idef.id] = idef
+		# Có bộ ảnh bắt đầu từ v6 như shirt. Chỉ dùng hình tạm khi cả bộ chưa có ảnh.
+		var variants: Array[int] = []
+		for v in range(1, MAX_AUTO_VARIANTS + 1):
+			if ResourceLoader.exists("res://assets/sprites/items/%s_v%d.webp" % [cdef.id, v]):
+				variants.append(v)
+		var has_textures := not variants.is_empty()
+		if not has_textures:
+			variants.assign(range(1, colors.size() + 1))
 
-		# 2. Tự động đăng ký thêm các biến thể mở rộng v4..MAX_AUTO_VARIANTS khi texture tồn tại thật
-		for v in range(colors.size() + 1, MAX_AUTO_VARIANTS + 1):
-			var item_tex_path := "res://assets/sprites/items/%s_v%d.webp" % [String(cdef.id), v]
-			if not ResourceLoader.exists(item_tex_path):
-				continue
+		for v in variants:
 			var idef := ItemDef.new()
 			idef.id = StringName("%s_v%d" % [String(cdef.id), v])
 			idef.category_id = cdef.id
@@ -151,7 +143,9 @@ func _register_all_categories_and_items() -> void:
 			idef.base_color = base_col
 			idef.detail_color = base_col.lightened(0.42)
 			idef.accent_color = base_col.darkened(0.45)
-			idef.texture = ResourceLoader.load(item_tex_path) as Texture2D
+			if has_textures:
+				var item_tex_path := "res://assets/sprites/items/%s.webp" % String(idef.id)
+				idef.texture = ResourceLoader.load(item_tex_path) as Texture2D
 			items[idef.id] = idef
 
 
@@ -160,13 +154,13 @@ func _register_all_room_blueprints() -> void:
 	var room_specs: Array = [
 		[&"study_desk", "Study Desk", "study", Color("#D8B48A"), Color("#F2DFC8"), Color("#7B5A42"), [&"notebook", &"textbook", &"pencil", &"scissors", &"coffee_cup", &"eyeglasses", &"laptop", &"backpack"]],
 		[&"cozy_kitchen", "Cozy Kitchen", "kitchen", Color("#DFC49C"), Color("#F4E7D3"), Color("#8C5E3C"), [&"ceramic_mug", &"bottled_drink", &"sauce_bottle", &"croissant", &"sandwich", &"pizza_box", &"coffee_cup", &"burger"]],
-		[&"living_room", "Living Room", "living", Color("#C9A27E"), Color("#EED7C5"), Color("#6E503E"), [&"pillow", &"headphones", &"comic_book", &"ceramic_mug", &"plush_toy", &"laptop", &"eyeglasses", &"popcorn"]],
+		[&"living_room", "Living Room", "living", Color("#C9A27E"), Color("#EED7C5"), Color("#6E503E"), [&"pillow", &"headphones", &"comic_book", &"ceramic_mug", &"plush_toy", &"laptop", &"eyeglasses", &"popcorn", &"scarf"]],
 		[&"mini_cafe", "Coffee Bar", "cafe", Color("#BA8F68"), Color("#E8D3BD"), Color("#5C3D2E"), [&"coffee_cup", &"croissant", &"milkshake", &"sandwich", &"ceramic_mug", &"bottled_drink", &"burger", &"fries"]],
-		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EED4DE"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop"]],
+		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EED4DE"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop", &"shirt", &"pants", &"dress", &"skirt", &"scarf"]],
 		[&"art_studio", "Art Studio", "art", Color("#D8A670"), Color("#E6B8C8"), Color("#846249"), [&"paint_brush", &"paint_jar", &"sketch_frame", &"pencil", &"scissors", &"notebook", &"ceramic_mug", &"pillow", &"backpack", &"tshirt"]],
 		[&"cinema_lobby", "Cinema Lobby", "cinema", Color("#6E2440"), Color("#4A182D"), Color("#D4A238"), [&"bottled_drink", &"onion_rings", &"burger", &"fries", &"popcorn", &"clapperboard", &"cinema_glasses", &"plush_toy", &"dino_toy", &"laptop", &"speaker", &"bowling_ball", &"milkshake", &"pizza_box"]],
-		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#D9F0EE"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt"]],
-		[&"kids_playroom", "Kids Playroom", "kids", Color("#E4C389"), Color("#FCE4B8"), Color("#C97B4B"), [&"toy_block", &"dino_toy", &"plush_toy", &"comic_book", &"bowling_ball", &"pillow", &"backpack", &"pencil", &"rubber_duck", &"headphones"]],
+		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#D9F0EE"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt", &"shirt", &"pants"]],
+		[&"kids_playroom", "Kids Playroom", "kids", Color("#E4C389"), Color("#FCE4B8"), Color("#C97B4B"), [&"toy_block", &"dino_toy", &"plush_toy", &"comic_book", &"bowling_ball", &"pillow", &"backpack", &"pencil", &"rubber_duck", &"headphones", &"dress", &"skirt"]],
 		[&"retro_garage", "Retro Workshop", "garage", Color("#9CA3A8"), Color("#6F7880"), Color("#D97724"), [&"wrench", &"screwdriver", &"spray_can", &"scissors", &"paint_jar", &"speaker", &"backpack", &"bottled_drink", &"pizza_box", &"laptop"]],
 	]
 

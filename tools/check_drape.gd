@@ -13,7 +13,19 @@ func run() -> void:
 	room.spawn_zones = [PackedVector2Array(), PackedVector2Array([
 		Vector2(-200, -200), Vector2(10, -200), Vector2(10, 200), Vector2(-200, 200)
 	])]
-	for id in [&"tshirt_v1", &"towel_v2", &"headphones_v1"]:
+	var samples := [&"tshirt_v1", &"towel_v2", &"headphones_v1"]
+	for category in ["shirt", "pants", "dress", "skirt", "scarf"]:
+		var first := 6 if category == "shirt" else 1
+		for v in range(first, first + 5):
+			var id := StringName("%s_v%d" % [category, v])
+			var clothing := catalog.get_item(id)
+			if clothing == null or clothing.texture == null or clothing.category_id != category \
+					or ItemSilhouettes.get_local_hull(id).size() < 3:
+				push_error("Invalid clothing item %s" % id)
+				quit(1)
+				return
+			samples.append(id)
+	for id in samples:
 		var item := RoomItem.new()
 		root.add_child(item)
 		var data := PlacedItemData.new()

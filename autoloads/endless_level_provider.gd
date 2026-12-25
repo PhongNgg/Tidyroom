@@ -3,7 +3,7 @@ extends Node
 ## One background job at a time keeps the next level ahead of more distant work.
 
 const CACHE_DIR := "user://level_cache"
-const GENERATOR_VERSION := 13
+const GENERATOR_VERSION := 14
 const LOOKAHEAD_BUFFER := 3
 
 var catalog: ContentCatalog

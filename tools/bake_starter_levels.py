@@ -59,7 +59,7 @@ SAWTOOTH_CYCLE = [
     TIER_SUPER_HARD,
 ]
 
-# 40 Categories khớp 100% ContentCatalog.gd
+# Đồng bộ với core/content_catalog.gd
 CATEGORIES = [
     ("bottled_drink", "Bottled Drink", ["sauce_bottle", "shampoo_bottle"], (68, 114), False),
     ("sauce_bottle", "Sauce Bottle", ["bottled_drink"], (64, 108), False),
@@ -91,7 +91,12 @@ CATEGORIES = [
     ("dino_toy", "Dino Toy", ["plush_toy", "rubber_duck"], (104, 98), False),
     ("bowling_ball", "Bowling Ball", ["rubber_duck", "headphones"], (96, 96), False),
     ("pillow", "Pillow", ["tshirt", "backpack"], (138, 114), True),
-    ("tshirt", "T-Shirt", ["pillow", "towel"], (126, 112), True),
+    ("tshirt", "T-Shirt", ["shirt", "towel"], (126, 112), True),
+    ("shirt", "Shirt", ["tshirt", "dress"], (126, 114), True),
+    ("pants", "Pants", ["skirt", "tshirt"], (112, 126), True),
+    ("dress", "Dress", ["skirt", "shirt"], (132, 132), True),
+    ("skirt", "Skirt", ["dress", "pants"], (116, 94), False),
+    ("scarf", "Scarf", ["towel", "tshirt"], (106, 102), False),
     ("backpack", "Backpack", ["pillow", "tshirt"], (132, 122), True),
     ("shampoo_bottle", "Shampoo", ["bottled_drink", "spray_can"], (70, 114), False),
     ("towel", "Rolled Towel", ["tshirt", "pillow"], (106, 78), False),
@@ -125,25 +130,18 @@ ITEMS_SPRITES_DIR = os.path.join(
 )
 
 
+MAX_AUTO_VARIANTS = 10  # Matches ContentCatalog.
+
+
 def _scan_available_variants() -> Dict[str, List[int]]:
-    avail: Dict[str, List[int]] = {c[0]: [1, 2, 3] for c in CATEGORIES}
-    if not os.path.isdir(ITEMS_SPRITES_DIR):
-        return avail
-    for fname in os.listdir(ITEMS_SPRITES_DIR):
-        if not fname.endswith(".webp"):
-            continue
-        stem = fname[:-5]
-        idx = stem.rfind("_v")
-        if idx <= 0:
-            continue
-        cid = stem[:idx]
-        v_str = stem[idx + 2:]
-        if cid in avail and v_str.isdigit():
-            v_num = int(v_str)
-            if v_num >= 4 and v_num not in avail[cid]:
-                avail[cid].append(v_num)
-    for cid in avail:
-        avail[cid].sort()
+    avail = {}
+    for cid in CAT_MAP:
+        variants = [
+            v for v in range(1, MAX_AUTO_VARIANTS + 1)
+            if os.path.isfile(os.path.join(ITEMS_SPRITES_DIR, f"{cid}_v{v}.webp"))
+        ]
+        # RoomGenerator sorts by item ID, so v10 precedes v6.
+        avail[cid] = sorted(variants, key=str) or [1, 2, 3]
     return avail
 
 
@@ -152,13 +150,13 @@ AVAILABLE_VARIANTS: Dict[str, List[int]] = _scan_available_variants()
 ROOMS = [
     ("study_desk", "Study Desk", ["notebook", "textbook", "pencil", "scissors", "coffee_cup", "eyeglasses", "laptop", "backpack"]),
     ("cozy_kitchen", "Cozy Kitchen", ["ceramic_mug", "bottled_drink", "sauce_bottle", "croissant", "sandwich", "pizza_box", "coffee_cup", "burger"]),
-    ("living_room", "Living Room", ["pillow", "headphones", "comic_book", "ceramic_mug", "plush_toy", "laptop", "eyeglasses", "popcorn"]),
+    ("living_room", "Living Room", ["pillow", "headphones", "comic_book", "ceramic_mug", "plush_toy", "laptop", "eyeglasses", "popcorn", "scarf"]),
     ("mini_cafe", "Coffee Bar", ["coffee_cup", "croissant", "milkshake", "sandwich", "ceramic_mug", "bottled_drink", "burger", "fries"]),
-    ("bedroom_nook", "Cozy Bedroom", ["tshirt", "pillow", "backpack", "eyeglasses", "plush_toy", "notebook", "headphones", "laptop"]),
+    ("bedroom_nook", "Cozy Bedroom", ["tshirt", "pillow", "backpack", "eyeglasses", "plush_toy", "notebook", "headphones", "laptop", "shirt", "pants", "dress", "skirt", "scarf"]),
     ("art_studio", "Art Studio", ["paint_brush", "paint_jar", "sketch_frame", "pencil", "scissors", "notebook", "ceramic_mug", "pillow", "backpack", "tshirt"]),
     ("cinema_lobby", "Cinema Lobby", ["bottled_drink", "onion_rings", "burger", "fries", "popcorn", "clapperboard", "cinema_glasses", "plush_toy", "dino_toy", "laptop", "speaker", "bowling_ball", "milkshake", "pizza_box"]),
-    ("bathroom_vanity", "Bathroom Vanity", ["towel", "shampoo_bottle", "toothbrush", "rubber_duck", "spray_can", "ceramic_mug", "eyeglasses", "tshirt"]),
-    ("kids_playroom", "Kids Playroom", ["toy_block", "dino_toy", "plush_toy", "comic_book", "bowling_ball", "pillow", "backpack", "pencil", "rubber_duck", "headphones"]),
+    ("bathroom_vanity", "Bathroom Vanity", ["towel", "shampoo_bottle", "toothbrush", "rubber_duck", "spray_can", "ceramic_mug", "eyeglasses", "tshirt", "shirt", "pants"]),
+    ("kids_playroom", "Kids Playroom", ["toy_block", "dino_toy", "plush_toy", "comic_book", "bowling_ball", "pillow", "backpack", "pencil", "rubber_duck", "headphones", "dress", "skirt"]),
     ("retro_garage", "Retro Workshop", ["wrench", "screwdriver", "spray_can", "scissors", "paint_jar", "speaker", "backpack", "bottled_drink", "pizza_box", "laptop"]),
 ]
 

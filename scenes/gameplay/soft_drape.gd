@@ -4,7 +4,8 @@ extends Polygon2D
 
 const SEGMENTS := 12
 const FLEX := {
-	&"tshirt": 1.0, &"towel": 0.72, &"pillow": 0.48, &"plush_toy": 0.35,
+	&"tshirt": 1.0, &"shirt": 1.0, &"pants": 0.76, &"dress": 1.0, &"skirt": 0.9, &"scarf": 1.15,
+	&"towel": 0.72, &"pillow": 0.48, &"plush_toy": 0.35,
 	&"backpack": 0.24, &"headphones": 0.32,
 	&"rope": 1.35, &"cable": 1.35, &"cord": 1.35,
 }
