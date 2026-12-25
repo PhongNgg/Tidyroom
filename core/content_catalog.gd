@@ -164,10 +164,10 @@ func _register_all_room_blueprints() -> void:
 		[&"mini_cafe", "Coffee Bar", "cafe", Color("#BA8F68"), Color("#E9D4BB"), Color("#5C3D2E"), [&"coffee_cup", &"croissant", &"milkshake", &"sandwich", &"ceramic_mug", &"bottled_drink", &"burger", &"fries"]],
 		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EDD5DB"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop", &"shirt", &"pants", &"dress", &"skirt", &"scarf", &"alarm_clock", &"mirror", &"night_lamp", &"phone", &"tissue_box"]],
 		[&"art_studio", "Art Studio", "art", Color("#D8A670"), Color("#E5B8C5"), Color("#846249"), [&"paint_brush", &"paint_jar", &"sketch_frame", &"pencil", &"scissors", &"notebook", &"ceramic_mug", &"pillow", &"backpack", &"tshirt"]],
-		[&"cinema_lobby", "Cinema Lobby", "cinema", Color("#6E2440"), Color("#43172A"), Color("#D4A238"), [&"bottled_drink", &"onion_rings", &"burger", &"fries", &"popcorn", &"clapperboard", &"cinema_glasses", &"plush_toy", &"dino_toy", &"laptop", &"speaker", &"bowling_ball", &"milkshake", &"pizza_box"]],
+		[&"cinema_lobby", "Cinema Lobby", "cinema", Color("#6E2440"), Color("#43172A"), Color("#D4A238"), [&"bottled_drink", &"onion_rings", &"burger", &"fries", &"popcorn", &"clapperboard", &"cinema_glasses", &"plush_toy", &"dino_toy", &"laptop", &"speaker", &"bowling_ball", &"milkshake", &"pizza_box", &"tshirt", &"pants", &"pillow", &"scarf"]],
 		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#DAECEB"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt", &"shirt", &"pants", &"mirror", &"tissue_box"]],
 		[&"kids_playroom", "Kids Playroom", "kids", Color("#E4C389"), Color("#FAE4B7"), Color("#C97B4B"), [&"toy_block", &"dino_toy", &"plush_toy", &"comic_book", &"bowling_ball", &"pillow", &"backpack", &"pencil", &"rubber_duck", &"headphones", &"dress", &"skirt"]],
-		[&"retro_garage", "Retro Workshop", "garage", Color("#9CA3A8"), Color("#6C777F"), Color("#D97724"), [&"wrench", &"screwdriver", &"spray_can", &"scissors", &"paint_jar", &"speaker", &"backpack", &"bottled_drink", &"pizza_box", &"laptop"]],
+		[&"retro_garage", "Retro Workshop", "garage", Color("#9CA3A8"), Color("#6C777F"), Color("#D97724"), [&"wrench", &"screwdriver", &"spray_can", &"scissors", &"paint_jar", &"speaker", &"backpack", &"bottled_drink", &"pizza_box", &"laptop", &"tshirt", &"towel", &"scarf"]],
 	]
 
 	for r in room_specs:
@@ -185,8 +185,10 @@ func _register_all_room_blueprints() -> void:
 			bp.background_path = room_tex_path
 
 		var surfaces: Dictionary = preload("res://core/room_surfaces.gd").ZONES[String(bp.id)]
-		for row: Array in surfaces.values():
+		for zone_name: String in surfaces.keys():
+			var row: Array = surfaces[zone_name]
 			bp.spawn_zone_weights.append(float(row[0]) / 100.0)
+			bp.spawn_zone_is_drape.append(1 if zone_name.begins_with("drape_") else 0)
 			var polygon := PackedVector2Array()
 			for i in range(1, row.size(), 2):
 				polygon.append(Vector2(row[i], row[i + 1]))

@@ -34,6 +34,12 @@ UPRIGHT_CATEGORIES = {
     "shampoo_bottle", "rubber_duck", "spray_can", "toy_block",
 }
 
+# Đồng bộ 1-1 với DRAPE_CATEGORIES trong core/room_generator.gd và SoftDrape.FLEX
+DRAPE_CATEGORIES = {
+    "tshirt", "shirt", "pants", "dress", "skirt", "scarf",
+    "towel", "pillow", "plush_toy", "backpack", "headphones",
+}
+
 # Tier enum matching LevelData.DifficultyTier
 TIER_ONBOARDING = 0
 TIER_NORMAL = 1
@@ -162,10 +168,10 @@ ROOMS = [
     ("mini_cafe", "Coffee Bar", ["coffee_cup", "croissant", "milkshake", "sandwich", "ceramic_mug", "bottled_drink", "burger", "fries"]),
     ("bedroom_nook", "Cozy Bedroom", ["tshirt", "pillow", "backpack", "eyeglasses", "plush_toy", "notebook", "headphones", "laptop", "shirt", "pants", "dress", "skirt", "scarf", "alarm_clock", "mirror", "night_lamp", "phone", "tissue_box"]),
     ("art_studio", "Art Studio", ["paint_brush", "paint_jar", "sketch_frame", "pencil", "scissors", "notebook", "ceramic_mug", "pillow", "backpack", "tshirt"]),
-    ("cinema_lobby", "Cinema Lobby", ["bottled_drink", "onion_rings", "burger", "fries", "popcorn", "clapperboard", "cinema_glasses", "plush_toy", "dino_toy", "laptop", "speaker", "bowling_ball", "milkshake", "pizza_box"]),
+    ("cinema_lobby", "Cinema Lobby", ["bottled_drink", "onion_rings", "burger", "fries", "popcorn", "clapperboard", "cinema_glasses", "plush_toy", "dino_toy", "laptop", "speaker", "bowling_ball", "milkshake", "pizza_box", "tshirt", "pants", "pillow", "scarf"]),
     ("bathroom_vanity", "Bathroom Vanity", ["towel", "shampoo_bottle", "toothbrush", "rubber_duck", "spray_can", "ceramic_mug", "eyeglasses", "tshirt", "shirt", "pants", "mirror", "tissue_box"]),
     ("kids_playroom", "Kids Playroom", ["toy_block", "dino_toy", "plush_toy", "comic_book", "bowling_ball", "pillow", "backpack", "pencil", "rubber_duck", "headphones", "dress", "skirt"]),
-    ("retro_garage", "Retro Workshop", ["wrench", "screwdriver", "spray_can", "scissors", "paint_jar", "speaker", "backpack", "bottled_drink", "pizza_box", "laptop"]),
+    ("retro_garage", "Retro Workshop", ["wrench", "screwdriver", "spray_can", "scissors", "paint_jar", "speaker", "backpack", "bottled_drink", "pizza_box", "laptop", "tshirt", "towel", "scarf"]),
 ]
 
 # The game and baker use the same ordered surface polygons and weights.
@@ -177,7 +183,8 @@ def _load_surfaces():
     rooms = json.loads(zones)
     return floor_targets, {
         room: ([list(zip(row[1::2], row[2::2])) for row in surfaces.values()],
-               [row[0] / 100.0 for row in surfaces.values()])
+               [row[0] / 100.0 for row in surfaces.values()],
+               [name.startswith("drape_") for name in surfaces.keys()])
         for room, surfaces in rooms.items()
     }
 
@@ -186,7 +193,12 @@ FLOOR_TARGETS, ROOM_ZONES = _load_surfaces()
 MAIN_FLOOR_POLY = ROOM_ZONES["study_desk"][0][0]
 ACTIVE_ZONES: List[List[Tuple[float, float]]] = [MAIN_FLOOR_POLY]
 ACTIVE_ZONE_WEIGHTS: List[float] = [1.0]
+ACTIVE_ZONE_IS_DRAPE: List[bool] = [False]
 ACTIVE_FLOOR_POLY = MAIN_FLOOR_POLY
+
+
+def is_drape_zone(zone_idx: int) -> bool:
+    return 0 <= zone_idx < len(ACTIVE_ZONE_IS_DRAPE) and ACTIVE_ZONE_IS_DRAPE[zone_idx]
 
 
 def _load_item_hulls() -> Dict[str, List[Tuple[float, float]]]:
@@ -231,9 +243,9 @@ def is_item_in_zone(zone_idx: int, cx: float, cy: float, w: float, h: float, rot
     poly = ACTIVE_ZONES[zone_idx]
     if not point_in_poly(cx, cy, poly):
         return False
-    if w <= 0.0 or h <= 0.0:
+    m = margin_ratio if margin_ratio >= 0.0 else (0.42 if zone_idx == 0 else (0.0 if is_drape_zone(zone_idx) else 0.10))
+    if w <= 0.0 or h <= 0.0 or m <= 0.0:
         return True
-    m = margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.10)
     hw, hh = w * m, h * m
     rad = math.radians(rot_deg)
     ca, sa = math.cos(rad), math.sin(rad)
@@ -259,11 +271,13 @@ def sample_in_zone(zone_idx: int, rng: random.Random, w: float = 0.0, h: float =
     max_x = max(p[0] for p in poly)
     min_y = min(p[1] for p in poly)
     max_y = max(p[1] for p in poly)
-    m = margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.10)
-    check_fp = (w > 0.0 and h > 0.0)
+    drape = is_drape_zone(zone_idx)
+    m = margin_ratio if margin_ratio >= 0.0 else (0.42 if zone_idx == 0 else (0.0 if drape else 0.10))
+    check_fp = (w > 0.0 and h > 0.0 and m > 0.0)
     for _ in range(44):
         if zone_idx > 0 and len(poly) == 4:
-            u, v = rng.uniform(0.06, 0.94), rng.uniform(0.06, 0.94)
+            u = rng.uniform(0.08, 0.92) if drape else rng.uniform(0.06, 0.94)
+            v = rng.uniform(0.20, 0.80) if drape else rng.uniform(0.06, 0.94)
             cx, cy = ((1-v)*((1-u)*a+u*b) + v*((1-u)*d+u*c) for a,b,c,d in zip(*poly))
         else:
             cx = rng.uniform(min_x, max_x)
@@ -786,14 +800,30 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
     item_pile_map: Dict[int, int] = {}
 
     # Weighted fair distribution keeps narrow shelves populated even on short levels.
-    assignment = raw_items.copy()
-    rng.shuffle(assignment)
+    drape_zone_count = sum(1 for zi in range(zone_count) if is_drape_zone(zi))
+    non_drape_items = [it for it in raw_items if it.category_id not in DRAPE_CATEGORIES]
+    drape_items = [it for it in raw_items if it.category_id in DRAPE_CATEGORIES]
+    rng.shuffle(non_drape_items)
+    rng.shuffle(drape_items)
+    strict_drape = drape_zone_count > 0 and len(drape_items) >= drape_zone_count * 2
+    assignment = non_drape_items + drape_items
     for it in assignment:
         is_large = CAT_MAP[it.category_id][4]
+        is_drape_item = it.category_id in DRAPE_CATEGORIES
+        eligible = []
+        for zi in range(zone_count):
+            if is_drape_zone(zi):
+                if strict_drape and not is_drape_item:
+                    continue
+            elif zi > 0 and is_large and zone_areas[zi] < LARGE_ITEM_SURFACE_AREA:
+                continue
+            eligible.append(zi)
         chosen_z = min(
-            (zi for zi in range(zone_count) if zi == 0 or not is_large or zone_areas[zi] >= LARGE_ITEM_SURFACE_AREA),
+            eligible or [0],
             key=lambda zi: (zone_counts[zi] + 0.5) / ACTIVE_ZONE_WEIGHTS[zi],
         )
+        if is_drape_zone(chosen_z):
+            it.rotation_deg = max(-14.0, min(14.0, it.rotation_deg))
         item_zone_map[it.instance_id] = chosen_z
         z_piles = pile_centers_by_zone[chosen_z]
         item_pile_map[it.instance_id] = zone_counts[chosen_z] % max(1, len(z_piles))
@@ -824,8 +854,11 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
         base_scale = p.scale
         # Retry on the largest surfaces first, including the kitchen counter.
         for zone in [target_zone, *fallback_zones]:
-            small_surface = zone > 0 and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA
-            surface_scale = 0.90 if small_surface and prof["level_number"] >= 3 else 1.0
+            drape_z = is_drape_zone(zone)
+            if drape_z and strict_drape and p.category_id not in DRAPE_CATEGORIES:
+                continue
+            small_surface = zone > 0 and not drape_z and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA
+            surface_scale = 0.94 if drape_z else (0.90 if small_surface and prof["level_number"] >= 3 else 1.0)
             if small_surface and CAT_MAP[p.category_id][4] and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA * surface_scale**2:
                 continue
             p.scale = round(base_scale * surface_scale, 3)
@@ -912,13 +945,14 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
 
 
 def generate_level(lv: int):
-    global ACTIVE_FLOOR_POLY, ACTIVE_ZONES, ACTIVE_ZONE_WEIGHTS
+    global ACTIVE_FLOOR_POLY, ACTIVE_ZONES, ACTIVE_ZONE_WEIGHTS, ACTIVE_ZONE_IS_DRAPE
     prof = get_profile(lv)
     base_seed = ((MASTER_SEED * 1664525 + lv * 1013904223 + 374761393) & 0x7FFFFFFF)
     room_id, room_title, pref_cats = ROOMS[prof["room_index"] % len(ROOMS)]
-    z_polys, z_weights = ROOM_ZONES[room_id]
+    z_polys, z_weights, z_drapes = ROOM_ZONES[room_id]
     ACTIVE_ZONES = z_polys
     ACTIVE_ZONE_WEIGHTS = z_weights
+    ACTIVE_ZONE_IS_DRAPE = z_drapes
     ACTIVE_FLOOR_POLY = z_polys[0]
 
     for attempt in range(10):
@@ -1034,7 +1068,7 @@ def _place_item(
     pw, ph = p.w * p.scale, p.h * p.scale
     if anchor is not None:
         anchor_zone = item_zone_map.get(anchor.instance_id, 0)
-        anchor_margin = 0.42 if anchor_zone == 0 else 0.10
+        anchor_margin = 0.42 if anchor_zone == 0 else (0.0 if is_drape_zone(anchor_zone) else 0.10)
         tpoly = placed_polys[anchor.instance_id]
         tarea = max(1.0, placed_areas[anchor.instance_id])
         rad = (math.hypot(pw, ph) + math.hypot(anchor.w * anchor.scale, anchor.h * anchor.scale)) * 0.24
@@ -1078,7 +1112,7 @@ def _place_item(
         if best_choke_pen < 100.0:
             return best_choke
 
-    zone_margin = 0.42 if target_zone == 0 else 0.10
+    zone_margin = 0.42 if target_zone == 0 else (0.0 if is_drape_zone(target_zone) else 0.10)
     best_pos = None
     best_pen = 1e9
     is_ground_layer = (len(low_l) == 0)

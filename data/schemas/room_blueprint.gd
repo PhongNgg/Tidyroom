@@ -17,6 +17,8 @@ var background_path := ""
 @export var spawn_zones: Array[PackedVector2Array] = []
 ## Trọng số mật độ tương ứng từng spawn_zone.
 @export var spawn_zone_weights: PackedFloat32Array = PackedFloat32Array()
+## Đánh dấu vùng cột/thanh/dây chuyên vắt rủ đồ mềm (1 = drape rail, 0 = bề mặt thường).
+@export var spawn_zone_is_drape: PackedByteArray = PackedByteArray()
 ## Danh sách hình chữ nhật nội thất trang trí tĩnh cho chế độ placeholder.
 @export var static_furniture_rects: Array[Rect2] = []
 @export var preferred_categories: Array[StringName] = []
@@ -29,13 +31,17 @@ func load_background() -> Texture2D:
 	return ResourceLoader.load(background_path) as Texture2D
 
 
+func is_drape_zone(zone_idx: int) -> bool:
+	return zone_idx >= 0 and zone_idx < spawn_zone_is_drape.size() and spawn_zone_is_drape[zone_idx] != 0
+
+
 func is_item_inside_zone(zone_idx: int, center: Vector2, item_size: Vector2, rot_deg: float = 0.0, margin_ratio: float = 0.42) -> bool:
 	if zone_idx < 0 or zone_idx >= spawn_zones.size():
 		return false
 	var poly: PackedVector2Array = spawn_zones[zone_idx]
 	if poly.size() < 3 or not Geometry2D.is_point_in_polygon(center, poly):
 		return false
-	if item_size.x <= 0.0 or item_size.y <= 0.0:
+	if item_size.x <= 0.0 or item_size.y <= 0.0 or margin_ratio <= 0.0:
 		return true
 	var hw := item_size.x * margin_ratio
 	var hh := item_size.y * margin_ratio
@@ -60,14 +66,15 @@ func sample_point_in_zone(zone_idx: int, rng: RandomNumberGenerator, item_size: 
 		return sample_point_in_zones(rng, item_size, rot_deg)
 	var poly: PackedVector2Array = spawn_zones[zone_idx]
 	var aabb := _compute_polygon_aabb(poly)
-	var m := margin_ratio if margin_ratio > 0.0 else (0.42 if zone_idx == 0 else 0.10)
-	var check_fp := item_size.x > 0.0 and item_size.y > 0.0
+	var drape := is_drape_zone(zone_idx)
+	var m := margin_ratio if margin_ratio >= 0.0 else (0.42 if zone_idx == 0 else (0.0 if drape else 0.10))
+	var check_fp := item_size.x > 0.0 and item_size.y > 0.0 and m > 0.0
 	for _attempt in range(44):
 		var candidate: Vector2
 		if zone_idx > 0 and poly.size() == 4:
 			# Sample along the shelf, avoiding rejection across its mostly empty AABB.
-			var u := rng.randf_range(0.06, 0.94)
-			var v := rng.randf_range(0.06, 0.94)
+			var u := rng.randf_range(0.08, 0.92) if drape else rng.randf_range(0.06, 0.94)
+			var v := rng.randf_range(0.20, 0.80) if drape else rng.randf_range(0.06, 0.94)
 			candidate = poly[0].lerp(poly[1], u).lerp(poly[3].lerp(poly[2], u), v)
 		else:
 			candidate = Vector2(rng.randf_range(aabb.position.x, aabb.end.x), rng.randf_range(aabb.position.y, aabb.end.y))

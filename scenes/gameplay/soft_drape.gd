@@ -76,11 +76,15 @@ func update_supports(graph: OcclusionGraph, data: PlacedItemData, animate: bool,
 	var hulls: Array[PackedVector2Array] = []
 	for id in ids:
 		hulls.append(graph.get_item_polygon(id))
+	var drape_boost := 1.0
 	# Zone zero is the floor. Only furniture can have a hanging edge.
-	if ids.is_empty() and room != null:
+	if room != null:
 		for zone in range(1, room.spawn_zones.size()):
 			if Geometry2D.is_point_in_polygon(data.position, room.spawn_zones[zone]):
-				hulls.append(room.spawn_zones[zone])
+				if room.is_drape_zone(zone):
+					drape_boost = 1.9 if ids.is_empty() else 1.4
+				if ids.is_empty():
+					hulls.append(room.spawn_zones[zone])
 				break
 	if hulls.is_empty() and not animate:
 		return
@@ -94,7 +98,7 @@ func update_supports(graph: OcclusionGraph, data: PlacedItemData, animate: bool,
 					supported += 0.5
 			if supported >= 1.0:
 				break
-		_target[i] = 0.0 if hulls.is_empty() else _amplitude * (1.0 - minf(supported, 1.0))
+		_target[i] = 0.0 if hulls.is_empty() else _amplitude * drape_boost * (1.0 - minf(supported, 1.0))
 	# Round off contact edges before integration to avoid abrupt kinks.
 	for pass_idx in range(3):
 		var prev := _target.duplicate()

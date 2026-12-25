@@ -47,6 +47,22 @@ const UPRIGHT_CATEGORIES := {
 	&"toy_block": true,
 }
 
+## Các danh mục đồ mềm/vải ưu tiên vắt rủ trên cột, dây chắn, thành giường/sofa/bồn tắm.
+## Đồng bộ 1-1 với SoftDrape.FLEX và DRAPE_CATEGORIES trong tools/bake_starter_levels.py.
+const DRAPE_CATEGORIES := {
+	&"tshirt": true,
+	&"shirt": true,
+	&"pants": true,
+	&"dress": true,
+	&"skirt": true,
+	&"scarf": true,
+	&"towel": true,
+	&"pillow": true,
+	&"plush_toy": true,
+	&"backpack": true,
+	&"headphones": true,
+}
+
 
 static func generate_verified_level(
 	level_number: int,
@@ -263,20 +279,43 @@ static func _generate_single_attempt(
 	fallback_zones.sort_custom(func(a: int, b: int) -> bool: return zone_areas[a] > zone_areas[b])
 
 	# Assign by weighted usage so small shelves are never left to a lucky roll.
-	var assignment := raw_items.duplicate()
-	_shuffle_array_with_rng(assignment, rng)
+	# Phân bố đồ thường trước, đồ mềm sau để vùng drape_* (cột/dây/thành) luôn nhận đồ vắt rủ.
+	var drape_zone_count := 0
+	for zi in range(zone_count):
+		if blueprint.is_drape_zone(zi):
+			drape_zone_count += 1
+	var non_drape_items: Array = []
+	var drape_items: Array = []
+	for it: PlacedItemData in raw_items:
+		if DRAPE_CATEGORIES.has(it.category_id):
+			drape_items.append(it)
+		else:
+			non_drape_items.append(it)
+	_shuffle_array_with_rng(non_drape_items, rng)
+	_shuffle_array_with_rng(drape_items, rng)
+	var strict_drape := drape_zone_count > 0 and drape_items.size() >= drape_zone_count * 2
+	var assignment: Array = []
+	assignment.append_array(non_drape_items)
+	assignment.append_array(drape_items)
 	for it: PlacedItemData in assignment:
 		var idef_z: ItemDef = items[it.item_id]
+		var is_drape_item := DRAPE_CATEGORIES.has(it.category_id)
 		var chosen_z := 0
 		var best_usage := INF
 		for zi in range(zone_count):
-			if zi > 0 and idef_z.is_large_blocker and zone_areas[zi] < LARGE_ITEM_SURFACE_AREA:
+			var is_drape_z := blueprint.is_drape_zone(zi)
+			if is_drape_z:
+				if strict_drape and not is_drape_item:
+					continue
+			elif zi > 0 and idef_z.is_large_blocker and zone_areas[zi] < LARGE_ITEM_SURFACE_AREA:
 				continue
 			var weight := blueprint.spawn_zone_weights[zi] if zi < blueprint.spawn_zone_weights.size() else 1.0 / zone_count
 			var usage := (zone_counts[zi] + 0.5) / maxf(0.001, weight)
 			if usage < best_usage:
 				best_usage = usage
 				chosen_z = zi
+		if blueprint.is_drape_zone(chosen_z):
+			it.rotation_deg = clampf(it.rotation_deg, -14.0, 14.0)
 		item_zone_map[it.instance_id] = chosen_z
 		var z_piles: Array = pile_centers_by_zone[chosen_z]
 		item_pile_map[it.instance_id] = zone_counts[chosen_z] % maxi(1, z_piles.size())
@@ -331,8 +370,11 @@ static func _generate_single_attempt(
 
 		# Nếu hết chỗ, thử lại từ bề mặt rộng nhất, kể cả quầy bếp.
 		for zone: int in [target_zone] + fallback_zones:
-			var small_surface := zone > 0 and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA
-			var surface_scale := 0.90 if small_surface and level_num >= 3 else 1.0
+			var is_drape_z := blueprint.is_drape_zone(zone)
+			if is_drape_z and strict_drape and not DRAPE_CATEGORIES.has(pi.category_id):
+				continue
+			var small_surface := zone > 0 and not is_drape_z and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA
+			var surface_scale := 0.94 if is_drape_z else (0.90 if small_surface and level_num >= 3 else 1.0)
 			if small_surface and idef.is_large_blocker and zone_areas[zone] < LARGE_ITEM_SURFACE_AREA * surface_scale * surface_scale:
 				continue
 			pi.scale = base_scale * surface_scale
@@ -511,7 +553,7 @@ static func _find_best_position(
 	# 1. Nếu có mục tiêu Choke cần đè -> đặt đè rõ ràng (22%-50%) trong cùng bề mặt với anchor
 	if anchor_target != null:
 		var anchor_zone := int(item_zone_map.get(anchor_target.instance_id, 0))
-		var anchor_margin := 0.42 if anchor_zone == 0 else 0.10
+		var anchor_margin := 0.42 if anchor_zone == 0 else (0.0 if blueprint.is_drape_zone(anchor_zone) else 0.10)
 		var target_poly: PackedVector2Array = placed_polys.get(anchor_target.instance_id, PackedVector2Array())
 		var target_area: float = maxf(1.0, float(placed_areas.get(anchor_target.instance_id, 1.0)))
 		var target_def: ItemDef = items[anchor_target.item_id]
@@ -556,8 +598,8 @@ static func _find_best_position(
 		if best_choke_pen < 100.0:
 			return best_choke
 
-	# 2. Lập danh sách ứng viên trên đúng bề mặt mục tiêu (sàn hoặc bàn/kệ/ghế/giường/quầy)
-	var zone_margin := 0.42 if target_zone == 0 else 0.10
+	# 2. Lập danh sách ứng viên trên đúng bề mặt mục tiêu (sàn hoặc bàn/kệ/ghế/giường/quầy/cột vắt rủ)
+	var zone_margin := 0.42 if target_zone == 0 else (0.0 if blueprint.is_drape_zone(target_zone) else 0.10)
 	var best_pos := Vector2.INF
 	var best_penalty := INF
 	var is_ground_layer := lower_layer_items.is_empty()
