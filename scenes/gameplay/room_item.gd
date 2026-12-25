@@ -21,7 +21,7 @@ var _sprite: Node2D
 var _shadow_sprite: Node2D
 var _drape: SoftDrape
 var _unique_mat: ShaderMaterial = null
-var _blocked_cross: Label = null
+var _blocked_badge: BlockedBadge
 var _hint_active: bool = false
 var _hint_time: float = 0.0
 var _flash_amount: float = 0.0
@@ -117,21 +117,40 @@ func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
 	queue_redraw()
 
 
-func _create_blocked_cross() -> void:
-	_blocked_cross = Label.new()
-	_blocked_cross.text = "X"
-	_blocked_cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_blocked_cross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_blocked_cross.add_theme_font_size_override("font_size", 42)
-	_blocked_cross.add_theme_color_override("font_color", Color(1.0, 0.22, 0.24))
-	_blocked_cross.add_theme_color_override("font_outline_color", Color.WHITE)
-	_blocked_cross.add_theme_constant_override("outline_size", 8)
-	_blocked_cross.position = Vector2(-24.0, -28.0)
-	_blocked_cross.size = Vector2(48.0, 56.0)
-	_blocked_cross.visible = false
-	_blocked_cross.z_as_relative = false
-	_blocked_cross.z_index = 3800
-	add_child(_blocked_cross)
+## Ổ khóa 64 px trên HUD, chỉ chiếu vị trí gốc của vật qua camera.
+class BlockedBadge extends Node2D:
+	const FACE := Color("#ED5056")
+	const FADE_TIME := 0.14
+	var target: RoomItem
+	var remaining := 0.0
+
+	func replay(item: RoomItem) -> void:
+		target = item
+		remaining = 0.42
+		_process(0.0)
+
+	func _process(delta: float) -> void:
+		remaining -= delta
+		if remaining <= 0.0 or not is_instance_valid(target) or not target.is_occluded or target.is_collected:
+			queue_free()
+			return
+		position = target.get_parent().get_global_transform_with_canvas() * target._base_pos
+		modulate.a = minf(1.0, remaining / FADE_TIME)
+
+	func _draw() -> void:
+		draw_circle(Vector2(0, 3), 33, Color("#4C182B66"), true, -1, true)
+		draw_circle(Vector2.ZERO, 32, Color.WHITE, true, -1, true)
+		draw_circle(Vector2.ZERO, 28, Color("#BE3546"), true, -1, true)
+		draw_circle(Vector2(0, -1.5), 26.5, FACE, true, -1, true)
+		draw_arc(Vector2(0, -7), 9, PI, TAU, 24, Color.WHITE, 5, true)
+		for x in [-9, 9]:
+			draw_line(Vector2(x, -7), Vector2(x, 0), Color.WHITE, 5, true)
+		var body := StyleBoxFlat.new()
+		body.bg_color = Color.WHITE
+		body.set_corner_radius_all(4)
+		draw_style_box(body, Rect2(-15, -4, 30, 20))
+		draw_circle(Vector2(0, 4), 3.5, FACE, true, -1, true)
+		draw_line(Vector2(0, 5), Vector2(0, 11), FACE, 4, true)
 
 
 func _process(delta: float) -> void:
@@ -312,25 +331,17 @@ func contains_world_point(world_pos: Vector2) -> bool:
 	return true
 
 
-func play_blocked_feedback() -> void:
-	## Rung ngang tắt dần + hiện dấu X đỏ chuẩn Tidy Room khi chạm vật đang bị đè.
+func play_blocked_feedback(fx_layer: Control) -> void:
+	if not is_instance_valid(_blocked_badge) or _blocked_badge.is_queued_for_deletion():
+		_blocked_badge = BlockedBadge.new()
+		fx_layer.add_child(_blocked_badge)
+	_blocked_badge.replay(self)
+
 	var tw := create_tween()
 	tw.tween_property(self, "position:x", _base_pos.x - 9.0, 0.045)
 	tw.tween_property(self, "position:x", _base_pos.x + 9.0, 0.06)
 	tw.tween_property(self, "position:x", _base_pos.x - 5.0, 0.05)
 	tw.tween_property(self, "position:x", _base_pos.x, 0.05)
-
-	if _blocked_cross == null:
-		_create_blocked_cross()
-	_blocked_cross.visible = true
-	_blocked_cross.modulate = Color.WHITE
-	_blocked_cross.scale = Vector2(0.4, 0.4)
-	_blocked_cross.pivot_offset = _blocked_cross.size * 0.5
-	var ctw := create_tween()
-	ctw.tween_property(_blocked_cross, "scale", Vector2(1.15, 1.15), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	ctw.tween_interval(0.18)
-	ctw.tween_property(_blocked_cross, "modulate:a", 0.0, 0.14)
-	ctw.tween_callback(func() -> void: _blocked_cross.visible = false)
 
 
 func play_blocker_flash() -> void:

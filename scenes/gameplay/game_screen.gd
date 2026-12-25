@@ -502,7 +502,7 @@ func _on_room_item_picked(instance_id: int) -> void:
 	# 1. Kiểm tra che khuất (Occlusion Rule chuẩn Tidy Room)
 	if not _occlusion.is_free(instance_id):
 		var blockers := _occlusion.get_blockers(instance_id)
-		r_item.play_blocked_feedback()
+		r_item.play_blocked_feedback(_fx_layer)
 		for bid in blockers:
 			var bnode := _room_world.get_room_item(bid)
 			if bnode != null:

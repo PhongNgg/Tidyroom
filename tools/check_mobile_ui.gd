@@ -126,6 +126,7 @@ func _run() -> void:
 		if item._sprite != null and item._sprite.material != null:
 			unique_mats[item._sprite.material.get_instance_id()] = true
 	_check(unique_mats.size() <= 3, "Idle RoomItems should share <= 3 depth ShaderMaterials (got %d)" % unique_mats.size())
+	await _check_blocked_badge(game)
 	camera.reset_view(false)
 	_touch(0, a, true)
 	camera.input_enabled = false
@@ -267,6 +268,33 @@ func _check_top_rebound(camera: RoomCamera) -> void:
 	_check(not camera.is_processing() and camera.position.y > edge, "Top rebound failed to settle inside the room")
 	camera._zoom_at(center, center, 0.1)
 	_check(camera.position.y - center.y / camera.zoom.y >= camera.bg_world_rect.position.y - 0.01, "Zoom out exposed the top of the backdrop")
+
+
+func _check_blocked_badge(game: Node) -> void:
+	var camera: RoomCamera = game._room_world.camera
+	var center := root.get_visible_rect().size * 0.5
+	for item: RoomItem in game._room_world.room_items.values():
+		if not item.is_occluded:
+			continue
+		game._on_room_item_picked(item.placed_data.instance_id)
+		var badge := item._blocked_badge
+		_check(is_instance_valid(badge), "Blocked tap did not show a lock")
+		if not is_instance_valid(badge):
+			return
+		for zoom in [RoomCamera.MIN_ZOOM, RoomCamera.DEFAULT_ZOOM_MULTIPLIER, RoomCamera.MAX_ZOOM]:
+			camera._zoom_at(center, center, zoom)
+			camera.force_update_scroll()
+			await process_frame
+			await process_frame
+			var pose := badge.get_global_transform_with_canvas()
+			var anchor: Vector2 = game._room_world.world_to_screen(item.placed_data.position)
+			_check(pose.is_equal_approx(Transform2D(0.0, anchor)), "Lock moved, rotated or scaled at zoom %s" % zoom)
+		game._on_room_item_picked(item.placed_data.instance_id)
+		_check(item._blocked_badge == badge, "Repeated tap stacked multiple locks")
+		await create_timer(0.5).timeout
+		_check(not is_instance_valid(badge), "Lock stayed visible after feedback")
+		return
+	_check(false, "No blocked item to test")
 
 
 func _check_fill_race(game: Node) -> void:
