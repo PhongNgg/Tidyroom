@@ -19,6 +19,10 @@ const MAX_SAME_ITEM_PER_LEVEL := 2
 
 ## Các danh mục đồ đứng có trọng lực -> chỉ xoay nhẹ ±8° để đứng tự nhiên trên sàn/đống đồ.
 const UPRIGHT_CATEGORIES := {
+	&"alarm_clock": true,
+	&"mirror": true,
+	&"night_lamp": true,
+	&"tissue_box": true,
 	&"bottled_drink": true,
 	&"sauce_bottle": true,
 	&"burger": true,

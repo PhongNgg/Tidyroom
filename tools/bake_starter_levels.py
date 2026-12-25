@@ -25,6 +25,7 @@ MAX_SAME_ITEM_PER_LEVEL = 2
 
 # Đồng bộ 1-1 với UPRIGHT_CATEGORIES trong core/room_generator.gd
 UPRIGHT_CATEGORIES = {
+    "alarm_clock", "mirror", "night_lamp", "tissue_box",
     "bottled_drink", "sauce_bottle", "burger", "fries", "popcorn",
     "coffee_cup", "ceramic_mug", "milkshake", "paint_jar", "clapperboard",
     "speaker", "plush_toy", "dino_toy", "bowling_ball", "backpack",
@@ -91,6 +92,11 @@ CATEGORIES = [
     ("dino_toy", "Dino Toy", ["plush_toy", "rubber_duck"], (104, 98), False),
     ("bowling_ball", "Bowling Ball", ["rubber_duck", "headphones"], (96, 96), False),
     ("pillow", "Pillow", ["tshirt", "backpack"], (138, 114), True),
+    ("alarm_clock", "Alarm Clock", ["headphones", "bowling_ball"], (88, 102), False),
+    ("mirror", "Mirror", ["alarm_clock", "night_lamp"], (82, 118), False),
+    ("night_lamp", "Night Lamp", ["mirror", "shampoo_bottle"], (84, 122), False),
+    ("phone", "Phone", ["notebook", "laptop"], (70, 98), False),
+    ("tissue_box", "Tissue Box", ["toy_block", "speaker"], (102, 94), False),
     ("tshirt", "T-Shirt", ["shirt", "towel"], (126, 112), True),
     ("shirt", "Shirt", ["tshirt", "dress"], (126, 114), True),
     ("pants", "Pants", ["skirt", "tshirt"], (112, 126), True),
@@ -148,14 +154,14 @@ def _scan_available_variants() -> Dict[str, List[int]]:
 AVAILABLE_VARIANTS: Dict[str, List[int]] = _scan_available_variants()
 
 ROOMS = [
-    ("study_desk", "Study Desk", ["notebook", "textbook", "pencil", "scissors", "coffee_cup", "eyeglasses", "laptop", "backpack"]),
+    ("study_desk", "Study Desk", ["notebook", "textbook", "pencil", "scissors", "coffee_cup", "eyeglasses", "laptop", "backpack", "phone", "night_lamp"]),
     ("cozy_kitchen", "Cozy Kitchen", ["ceramic_mug", "bottled_drink", "sauce_bottle", "croissant", "sandwich", "pizza_box", "coffee_cup", "burger"]),
-    ("living_room", "Living Room", ["pillow", "headphones", "comic_book", "ceramic_mug", "plush_toy", "laptop", "eyeglasses", "popcorn", "scarf"]),
+    ("living_room", "Living Room", ["pillow", "headphones", "comic_book", "ceramic_mug", "plush_toy", "laptop", "eyeglasses", "popcorn", "scarf", "phone", "tissue_box", "night_lamp"]),
     ("mini_cafe", "Coffee Bar", ["coffee_cup", "croissant", "milkshake", "sandwich", "ceramic_mug", "bottled_drink", "burger", "fries"]),
-    ("bedroom_nook", "Cozy Bedroom", ["tshirt", "pillow", "backpack", "eyeglasses", "plush_toy", "notebook", "headphones", "laptop", "shirt", "pants", "dress", "skirt", "scarf"]),
+    ("bedroom_nook", "Cozy Bedroom", ["tshirt", "pillow", "backpack", "eyeglasses", "plush_toy", "notebook", "headphones", "laptop", "shirt", "pants", "dress", "skirt", "scarf", "alarm_clock", "mirror", "night_lamp", "phone", "tissue_box"]),
     ("art_studio", "Art Studio", ["paint_brush", "paint_jar", "sketch_frame", "pencil", "scissors", "notebook", "ceramic_mug", "pillow", "backpack", "tshirt"]),
     ("cinema_lobby", "Cinema Lobby", ["bottled_drink", "onion_rings", "burger", "fries", "popcorn", "clapperboard", "cinema_glasses", "plush_toy", "dino_toy", "laptop", "speaker", "bowling_ball", "milkshake", "pizza_box"]),
-    ("bathroom_vanity", "Bathroom Vanity", ["towel", "shampoo_bottle", "toothbrush", "rubber_duck", "spray_can", "ceramic_mug", "eyeglasses", "tshirt", "shirt", "pants"]),
+    ("bathroom_vanity", "Bathroom Vanity", ["towel", "shampoo_bottle", "toothbrush", "rubber_duck", "spray_can", "ceramic_mug", "eyeglasses", "tshirt", "shirt", "pants", "mirror", "tissue_box"]),
     ("kids_playroom", "Kids Playroom", ["toy_block", "dino_toy", "plush_toy", "comic_book", "bowling_ball", "pillow", "backpack", "pencil", "rubber_duck", "headphones", "dress", "skirt"]),
     ("retro_garage", "Retro Workshop", ["wrench", "screwdriver", "spray_can", "scissors", "paint_jar", "speaker", "backpack", "bottled_drink", "pizza_box", "laptop"]),
 ]

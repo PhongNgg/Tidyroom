@@ -89,6 +89,11 @@ func _register_all_categories_and_items() -> void:
 		[&"dino_toy", "Dino Toy", CategoryDef.SilhouetteGroup.PLUSH_ORGANIC, [&"plush_toy", &"rubber_duck"], ItemDef.PlaceholderShape.PLUSH_ROUND, Vector2(104, 98), false, [Color("#4DB6AC"), Color("#81C784"), Color("#FFB74D")]],
 		[&"bowling_ball", "Bowling Ball", CategoryDef.SilhouetteGroup.ROUND, [&"rubber_duck", &"headphones"], ItemDef.PlaceholderShape.BALL_SPHERE, Vector2(96, 96), false, [Color("#00897B"), Color("#3949AB"), Color("#8E24AA")]],
 		[&"pillow", "Pillow", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"tshirt", &"backpack"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(138, 114), true, [Color("#FFCC80"), Color("#CE93D8"), Color("#80CBC4")]],
+		[&"alarm_clock", "Alarm Clock", CategoryDef.SilhouetteGroup.ROUND, [&"headphones", &"bowling_ball"], ItemDef.PlaceholderShape.BALL_SPHERE, Vector2(88, 102), false, [Color("#F26B53"), Color("#6EBAE4"), Color("#FFC958")]],
+		[&"mirror", "Mirror", CategoryDef.SilhouetteGroup.ROUND, [&"alarm_clock", &"night_lamp"], ItemDef.PlaceholderShape.RING_BASKET, Vector2(82, 118), false, [Color("#84D7E8"), Color("#F58CAE"), Color("#FBC268")]],
+		[&"night_lamp", "Night Lamp", CategoryDef.SilhouetteGroup.TALL_BOTTLE, [&"mirror", &"shampoo_bottle"], ItemDef.PlaceholderShape.BOTTLE, Vector2(84, 122), false, [Color("#FFD15C"), Color("#ED91A7"), Color("#7DB3EA")]],
+		[&"phone", "Phone", CategoryDef.SilhouetteGroup.BOX_RECT, [&"notebook", &"laptop"], ItemDef.PlaceholderShape.BOOK_FLAT, Vector2(70, 98), false, [Color("#497BAD"), Color("#875FD1"), Color("#35BBA9")]],
+		[&"tissue_box", "Tissue Box", CategoryDef.SilhouetteGroup.BOX_RECT, [&"toy_block", &"speaker"], ItemDef.PlaceholderShape.BOX_CARTON, Vector2(102, 94), false, [Color("#6ED1C3"), Color("#F3B9D1"), Color("#8CCAF3")]],
 		[&"tshirt", "T-Shirt", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"shirt", &"towel"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(126, 112), true, [Color("#4FC3F7"), Color("#FF8A65"), Color("#AED581")]],
 		[&"shirt", "Shirt", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"tshirt", &"dress"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(126, 114), true, [Color("#499DE4"), Color("#F59F47"), Color("#FA8193")]],
 		[&"pants", "Pants", CategoryDef.SilhouetteGroup.FLAT_CANOPY, [&"skirt", &"tshirt"], ItemDef.PlaceholderShape.BAG_PILLOW, Vector2(112, 126), true, [Color("#4679A5"), Color("#D9B692"), Color("#98A4B2")]],
@@ -153,14 +158,14 @@ func _register_all_room_blueprints() -> void:
 	# 10 phòng nền 45° oblique (gồm đúng Art Studio & Cinema Lobby từ ảnh tham chiếu!)
 	# wall_color matches background pixel (6, 6) without a GPU readback.
 	var room_specs: Array = [
-		[&"study_desk", "Study Desk", "study", Color("#D8B48A"), Color("#F0E0C8"), Color("#7B5A42"), [&"notebook", &"textbook", &"pencil", &"scissors", &"coffee_cup", &"eyeglasses", &"laptop", &"backpack"]],
+		[&"study_desk", "Study Desk", "study", Color("#D8B48A"), Color("#F0E0C8"), Color("#7B5A42"), [&"notebook", &"textbook", &"pencil", &"scissors", &"coffee_cup", &"eyeglasses", &"laptop", &"backpack", &"phone", &"night_lamp"]],
 		[&"cozy_kitchen", "Cozy Kitchen", "kitchen", Color("#DFC49C"), Color("#F3E6D4"), Color("#8C5E3C"), [&"ceramic_mug", &"bottled_drink", &"sauce_bottle", &"croissant", &"sandwich", &"pizza_box", &"coffee_cup", &"burger"]],
-		[&"living_room", "Living Room", "living", Color("#C9A27E"), Color("#ECD9C2"), Color("#6E503E"), [&"pillow", &"headphones", &"comic_book", &"ceramic_mug", &"plush_toy", &"laptop", &"eyeglasses", &"popcorn", &"scarf"]],
+		[&"living_room", "Living Room", "living", Color("#C9A27E"), Color("#ECD9C2"), Color("#6E503E"), [&"pillow", &"headphones", &"comic_book", &"ceramic_mug", &"plush_toy", &"laptop", &"eyeglasses", &"popcorn", &"scarf", &"phone", &"tissue_box", &"night_lamp"]],
 		[&"mini_cafe", "Coffee Bar", "cafe", Color("#BA8F68"), Color("#E9D4BB"), Color("#5C3D2E"), [&"coffee_cup", &"croissant", &"milkshake", &"sandwich", &"ceramic_mug", &"bottled_drink", &"burger", &"fries"]],
-		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EDD5DB"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop", &"shirt", &"pants", &"dress", &"skirt", &"scarf"]],
+		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EDD5DB"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop", &"shirt", &"pants", &"dress", &"skirt", &"scarf", &"alarm_clock", &"mirror", &"night_lamp", &"phone", &"tissue_box"]],
 		[&"art_studio", "Art Studio", "art", Color("#D8A670"), Color("#E5B8C5"), Color("#846249"), [&"paint_brush", &"paint_jar", &"sketch_frame", &"pencil", &"scissors", &"notebook", &"ceramic_mug", &"pillow", &"backpack", &"tshirt"]],
 		[&"cinema_lobby", "Cinema Lobby", "cinema", Color("#6E2440"), Color("#43172A"), Color("#D4A238"), [&"bottled_drink", &"onion_rings", &"burger", &"fries", &"popcorn", &"clapperboard", &"cinema_glasses", &"plush_toy", &"dino_toy", &"laptop", &"speaker", &"bowling_ball", &"milkshake", &"pizza_box"]],
-		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#DAECEB"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt", &"shirt", &"pants"]],
+		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#DAECEB"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt", &"shirt", &"pants", &"mirror", &"tissue_box"]],
 		[&"kids_playroom", "Kids Playroom", "kids", Color("#E4C389"), Color("#FAE4B7"), Color("#C97B4B"), [&"toy_block", &"dino_toy", &"plush_toy", &"comic_book", &"bowling_ball", &"pillow", &"backpack", &"pencil", &"rubber_duck", &"headphones", &"dress", &"skirt"]],
 		[&"retro_garage", "Retro Workshop", "garage", Color("#9CA3A8"), Color("#6C777F"), Color("#D97724"), [&"wrench", &"screwdriver", &"spray_can", &"scissors", &"paint_jar", &"speaker", &"backpack", &"bottled_drink", &"pizza_box", &"laptop"]],
 	]
