@@ -242,6 +242,9 @@ static func _generate_single_attempt(
 
 	# --- BƯỚC 4: BÀY ĐỒ ĐA BỀ MẶT (SÀN + KỆ/BÀN/GHẾ/GIƯỜNG/QUẦY) + CHỐNG CHỒNG CÙNG TẦNG + Y-SORT 2.5D ---
 	var zone_count := maxi(1, blueprint.spawn_zones.size())
+	var edge_gaps: Array[Vector3] = []
+	if not blueprint.spawn_zones.is_empty():
+		edge_gaps = _build_edge_gaps(blueprint.spawn_zones[0], rng)
 	var pile_centers_by_zone: Dictionary = {} # zone_idx -> Array[Vector2]
 	for zi in range(zone_count):
 		pile_centers_by_zone[zi] = _build_pile_centers_for_zone(blueprint, zi, total_planned_items, rng)
@@ -340,7 +343,7 @@ static func _generate_single_attempt(
 				blueprint, zone, pi.item_id, idef.get_occlusion_size(), pi.scale,
 				item_size, pi.rotation_deg, pile_center, same_name, same_layer_list,
 				lower_layer_list, all_lower_items, anchor_target, item_zone_map,
-				placed_polys, placed_areas, placed_aabbs, covered_ratio, items, rng
+				placed_polys, placed_areas, placed_aabbs, covered_ratio, items, edge_gaps, rng
 			)
 			if pi.position.is_finite():
 				item_zone_map[pi.instance_id] = zone
@@ -401,6 +404,29 @@ static func _shuffle_array_with_rng(arr: Array, rng: RandomNumberGenerator) -> v
 		arr[j] = tmp
 
 
+## Small clearings along long edges keep successive layers from forming a row.
+## Each circle stores its center (x, y) and radius (z). Keep corners available.
+static func _build_edge_gaps(floor_poly: PackedVector2Array, rng: RandomNumberGenerator) -> Array[Vector3]:
+	var gaps: Array[Vector3] = []
+	for i in range(floor_poly.size()):
+		var start := floor_poly[i - 1]
+		var end := floor_poly[i]
+		var length := start.distance_to(end)
+		var offset := rng.randf_range(265.0, 385.0)
+		while offset < length - 250.0:
+			var center := start.lerp(end, offset / length)
+			gaps.append(Vector3(center.x, center.y, rng.randf_range(100.0, 130.0)))
+			offset += rng.randf_range(340.0, 530.0)
+	return gaps
+
+
+static func _in_edge_gap(pos: Vector2, gaps: Array[Vector3]) -> bool:
+	for gap in gaps:
+		if pos.distance_squared_to(Vector2(gap.x, gap.y)) < gap.z * gap.z:
+			return true
+	return false
+
+
 static func _build_pile_centers_for_zone(blueprint: RoomBlueprint, zone_idx: int, total_items: int, rng: RandomNumberGenerator) -> Array[Vector2]:
 	var poly := PackedVector2Array()
 	if zone_idx >= 0 and zone_idx < blueprint.spawn_zones.size() and blueprint.spawn_zones[zone_idx].size() >= 3:
@@ -411,7 +437,9 @@ static func _build_pile_centers_for_zone(blueprint: RoomBlueprint, zone_idx: int
 
 	if zone_idx == 0 and FLOOR_TARGETS.has(String(blueprint.id)):
 		for pt: Array in FLOOR_TARGETS[String(blueprint.id)]:
-			out.append(Vector2(pt[0], pt[1]))
+			var target := Vector2(pt[0], pt[1])
+			var shift := Vector2(rng.randf_range(-42.0, 42.0), rng.randf_range(-32.0, 32.0))
+			out.append(target + shift if Geometry2D.is_point_in_polygon(target + shift, poly) else target)
 		return out
 
 	# Use the entire perimeter, including the front corners of irregular floors.
@@ -477,6 +505,7 @@ static func _find_best_position(
 	placed_aabbs: Dictionary,
 	covered_ratio: Dictionary,
 	items: Dictionary,
+	edge_gaps: Array[Vector3],
 	rng: RandomNumberGenerator
 ) -> Vector2:
 	# 1. Nếu có mục tiêu Choke cần đè -> đặt đè rõ ràng (22%-50%) trong cùng bề mặt với anchor
@@ -494,7 +523,7 @@ static func _find_best_position(
 			var angle := rng.randf_range(0.0, TAU)
 			var dist := rng.randf_range(radius * 0.35, radius * 0.85)
 			var cand := anchor_target.position + Vector2(cos(angle), sin(angle)) * dist
-			if not _has_name_spacing(cand, same_name):
+			if not _has_name_spacing(cand, same_name) or (anchor_zone == 0 and _in_edge_gap(cand, edge_gaps)):
 				continue
 			if not blueprint.is_item_inside_zone(anchor_zone, cand, item_size, rot_deg, anchor_margin):
 				continue
@@ -561,7 +590,7 @@ static func _find_best_position(
 			valid = blueprint.is_item_inside_zone(target_zone, cand, item_size, rot_deg, zone_margin)
 		if not valid:
 			cand = blueprint.sample_point_in_zone(target_zone, rng, item_size, rot_deg, zone_margin)
-		if not _has_name_spacing(cand, same_name):
+		if not _has_name_spacing(cand, same_name) or (target_zone == 0 and _in_edge_gap(cand, edge_gaps)):
 			continue
 
 		var cand_poly := OcclusionGraph.compute_item_polygon_for_id(item_id, cand, base_size, scale_vec, rot_deg)

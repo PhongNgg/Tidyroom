@@ -774,9 +774,9 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
         o.required_count = spawned_for_order
 
     zone_count = max(1, len(ACTIVE_ZONES))
+    edge_gaps = _build_edge_gaps(ACTIVE_FLOOR_POLY, rng)
     pile_centers_by_zone = {
-        zi: FLOOR_TARGETS[room_id] if zi == 0 and room_id in FLOOR_TARGETS
-        else _build_pile_centers_for_zone(zi, total_planned, rng)
+        zi: _build_pile_centers_for_zone(zi, total_planned, rng, room_id)
         for zi in range(zone_count)
     }
     zone_areas = [poly_area(z) for z in ACTIVE_ZONES]
@@ -833,7 +833,7 @@ def _generate_attempt(prof: dict, room_id: str, room_title: str, pref_cats: List
             pile_center = z_piles[item_pile_map[p.instance_id] % len(z_piles)]
             pos = _place_item(
                 p, zone, pile_center, same_name, same_l, low_l, all_low, anchor,
-                item_zone_map, placed_polys, placed_areas, placed_aabbs, covered_ratio, rng,
+                item_zone_map, placed_polys, placed_areas, placed_aabbs, covered_ratio, edge_gaps, rng,
                 use_floor_targets=zone == 0 and room_id in FLOOR_TARGETS,
             )
             if pos is not None:
@@ -946,7 +946,24 @@ def generate_level(lv: int):
     raise RuntimeError(f"Failed to generate solvable level {lv}")
 
 
-def _build_pile_centers_for_zone(zone_idx: int, total_items: int, rng: random.Random) -> List[Tuple[float, float]]:
+def _build_edge_gaps(poly, rng: random.Random) -> List[Tuple[float, float, float]]:
+    gaps = []
+    for i, (ex, ey) in enumerate(poly):
+        sx, sy = poly[i - 1]
+        length = math.hypot(ex - sx, ey - sy)
+        offset = rng.uniform(265.0, 385.0)
+        while offset < length - 250.0:
+            t = offset / length
+            gaps.append((sx + (ex - sx) * t, sy + (ey - sy) * t, rng.uniform(100.0, 130.0)))
+            offset += rng.uniform(340.0, 530.0)
+    return gaps
+
+
+def _in_edge_gap(x: float, y: float, gaps: List[Tuple[float, float, float]]) -> bool:
+    return any((x - gx)**2 + (y - gy)**2 < radius**2 for gx, gy, radius in gaps)
+
+
+def _build_pile_centers_for_zone(zone_idx: int, total_items: int, rng: random.Random, room_id: str) -> List[Tuple[float, float]]:
     poly = ACTIVE_ZONES[zone_idx] if 0 <= zone_idx < len(ACTIVE_ZONES) else ACTIVE_FLOOR_POLY
     min_x = min(pt[0] for pt in poly)
     max_x = max(pt[0] for pt in poly)
@@ -954,6 +971,11 @@ def _build_pile_centers_for_zone(zone_idx: int, total_items: int, rng: random.Ra
     max_y = max(pt[1] for pt in poly)
     cx, cy = (min_x + max_x) * 0.5, (min_y + max_y) * 0.5
     out = []
+    if zone_idx == 0 and room_id in FLOOR_TARGETS:
+        for x, y in FLOOR_TARGETS[room_id]:
+            px, py = x + rng.uniform(-42.0, 42.0), y + rng.uniform(-32.0, 32.0)
+            out.append((px, py) if point_in_poly(px, py, poly) else (x, y))
+        return out
     if zone_idx == 0 and len(poly) >= 6:
         count = 9 if total_items > 75 else 5
         for i in range(count):
@@ -1005,6 +1027,7 @@ def _place_item(
     placed_areas: Dict[int, float],
     placed_aabbs: Dict[int, Tuple[float, float, float, float]],
     covered_ratio: Dict[int, float],
+    edge_gaps: List[Tuple[float, float, float]],
     rng: random.Random,
     use_floor_targets: bool,
 ):
@@ -1022,7 +1045,7 @@ def _place_item(
             dist = rng.uniform(rad * 0.35, rad * 0.85)
             cx = round(anchor.x + math.cos(ang) * dist, 1)
             cy = round(anchor.y + math.sin(ang) * dist, 1)
-            if not _has_name_spacing(cx, cy, same_name):
+            if not _has_name_spacing(cx, cy, same_name) or (anchor_zone == 0 and _in_edge_gap(cx, cy, edge_gaps)):
                 continue
             if not is_item_in_zone(anchor_zone, cx, cy, pw, ph, p.rotation_deg, anchor_margin):
                 continue
@@ -1084,7 +1107,7 @@ def _place_item(
             cx, cy = sample_in_zone(target_zone, rng, pw, ph, p.rotation_deg, zone_margin)
         # Validate the coordinates that will actually be serialized.
         cx, cy = round(cx, 1), round(cy, 1)
-        if not _has_name_spacing(cx, cy, same_name):
+        if not _has_name_spacing(cx, cy, same_name) or (target_zone == 0 and _in_edge_gap(cx, cy, edge_gaps)):
             continue
 
         cpoly = compute_item_poly(cx, cy, pw, ph, p.rotation_deg, p.item_id, p.scale)
