@@ -7,9 +7,7 @@ const LIFE_REGEN_SECONDS := 1800 # 30 phút hồi 1 tim
 const COST_PLAY_ON_3_SLOTS := 900
 const COST_PLAY_ON_1_SLOT := 350
 const COST_REFILL_LIVES := 900
-const COST_FILL_BASKET := 250
-const COST_UNLOCK_BASKET_3 := 200
-const COST_UNLOCK_TRAY_SLOT := 150
+const COST_FILL_BASKET := 350
 
 const SKIN_CATALOG := [
 	{"id": "orange", "name": "Golden Orange", "cost": 0, "tint": Color(1.0, 1.0, 1.0, 1.0)},

@@ -36,9 +36,10 @@ const POPUP_BTN_SIZE := Vector2(620.0, 138.0)
 const POPUP_BTN_FONT_SIZE := 46
 
 const TEX_ARROW_CURVED_GREEN := preload("res://assets/sprites/ui/icon_arrow_curved_green.webp")
-const TEX_ICON_FILL := preload("res://assets/sprites/ui/icon_fill_magnet.webp")
 const TEX_ICON_HAND := preload("res://assets/sprites/ui/icon_hand_pointer.webp")
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
+const TEX_REWARDED_VIDEO := preload("res://assets/sprites/ui/icon_rewarded_video.svg")
+const VIDEO_ICON_WIDTH := 64
 
 
 static var icon_filter := _make_icon_filter()
@@ -177,6 +178,17 @@ static func style_rect_button(btn: Button, palette: Array, font_size: int = 28,
 		btn.add_theme_color_override(key, Color.WHITE)
 	btn.add_theme_color_override("font_outline_color", OFF[0] if btn.disabled else palette[0])
 	btn.add_theme_constant_override("outline_size", maxi(6, roundi(font_size * 0.24)))
+
+
+static func make_video_button(description: String) -> Button:
+	var btn := UIMotion.TouchButton.new()
+	btn.accessibility_name = description
+	btn.icon = TEX_REWARDED_VIDEO
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.add_theme_constant_override("icon_max_width", VIDEO_ICON_WIDTH)
+	style_rect_button(btn, AMBER, 28, 8, true)
+	return btn
 
 
 static func make_close_button(btn_size: float = 104.0) -> Button:

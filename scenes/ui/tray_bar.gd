@@ -3,7 +3,7 @@ extends HBoxContainer
 ## Khay chứa tạm 7 ô dùng texture thật holding_tray_7slot_orange.webp + hiển thị ảnh thật của vật phẩm
 ## trong từng ô + Hộp Vàng thật overflow_box_gold.webp khi có đồ cất tạm.
 
-signal unlock_slot_pressed()
+signal unlock_slot_pressed(slot_index: int)
 
 const TEX_OVERFLOW_BOX := preload("res://assets/sprites/ui/overflow_box_gold.webp")
 
@@ -74,15 +74,10 @@ func _build_ui() -> void:
 		cell.add_child(icon)
 		_slot_icons.append(icon)
 
-		var btn := UIMotion.TouchButton.new()
+		var btn := UIThemeHelper.make_video_button("Watch a video to unlock tray slot %d" % (i + 1))
 		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		btn.text = str(EconomyManager.COST_UNLOCK_TRAY_SLOT)
-		btn.icon = UIThemeHelper.TEX_COIN
-		btn.add_theme_constant_override("icon_max_width", 32)
-		btn.add_theme_constant_override("h_separation", 0)
-		UIThemeHelper.style_rect_button(btn, UIThemeHelper.AMBER, 32, 10, true)
 		btn.visible = false
-		btn.pressed.connect(func() -> void: unlock_slot_pressed.emit())
+		btn.pressed.connect(unlock_slot_pressed.emit.bind(i))
 		cell.add_child(btn)
 		_slot_unlock_btns.append(btn)
 
@@ -113,7 +108,7 @@ func _build_ui() -> void:
 
 
 func update_view(snapshot: Dictionary, catalog: ContentCatalog) -> void:
-	var unlocked: int = int(snapshot.get("unlocked_slots", 5))
+	var open_slots: Array = snapshot["open_slots"]
 	var entries: Array = snapshot.get("items", [])
 	var overflow_cnt: int = int(snapshot.get("overflow_count", 0))
 	var one_left: bool = bool(snapshot.get("is_one_slot_left", false))
@@ -123,13 +118,14 @@ func update_view(snapshot: Dictionary, catalog: ContentCatalog) -> void:
 	for i in range(7):
 		var icon := _slot_icons[i]
 		var btn := _slot_unlock_btns[i]
-		if i >= unlocked:
+		var entry_index := open_slots.find(i)
+		if entry_index == -1:
 			icon.visible = false
 			btn.visible = true
 		else:
 			btn.visible = false
-			if i < entries.size():
-				var e: Dictionary = entries[i]
+			if entry_index < entries.size():
+				var e: Dictionary = entries[entry_index]
 				var idef := catalog.get_item(e.get("item_id", &""))
 				icon.texture = idef.texture if idef != null else null
 				icon.visible = icon.texture != null

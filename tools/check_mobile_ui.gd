@@ -85,7 +85,7 @@ func _run() -> void:
 		var btn: Button = tray._slot_unlock_btns[i]
 		var cell: Control = tray._slot_containers[i]
 		_check(btn.get_global_rect().is_equal_approx(cell.get_global_rect()), "Unlock button exceeds slot %d" % i)
-		_check(btn.icon != null and btn.get_combined_minimum_size().x <= cell.size.x, "Slot price overflow")
+		_check(btn.get_combined_minimum_size().x <= cell.size.x, "Video button exceeds slot width")
 	var camera: RoomCamera = game._room_world.camera
 	_check(camera.zoom == Vector2.ONE * 1.75, "Incorrect initial zoom")
 	# Never change inventory or progress when testing synthetic input.
@@ -174,7 +174,7 @@ func _run() -> void:
 	var catalog := ContentCatalog.new()
 	catalog.build_default_catalog()
 	for category: CategoryDef in catalog.categories.values():
-		slot.update_view({"unlocked": true, "has_order": true, "display_name": category.display_name}, 3)
+		slot.update_view({"unlocked": true, "has_order": true, "display_name": category.display_name})
 		await process_frame
 		_check(slot._cat_label.get_line_count() <= 2, "Basket label overflow: " + category.display_name)
 		_check(slot._cat_label.get_rect().end.y <= slot._count_label.position.y + 6, "Basket counter overlap: " + category.display_name)
@@ -237,6 +237,7 @@ func _run() -> void:
 	game._shop_popup.close_popup()
 	await create_timer(0.24).timeout
 	_check(not game._shop_popup.visible, "Shop did not close cleanly")
+	await _check_video_unlocks(game)
 	await _check_fill_race(game)
 	await _check_pause_during_fill(game)
 	await _check_retry_shop(game)
@@ -298,13 +299,56 @@ func _check_blocked_badge(game: Node) -> void:
 	_check(false, "No blocked item to test")
 
 
+func _check_video_unlocks(game: Node) -> void:
+	var economy := root.get_node("EconomyManager")
+	var balance: int = economy.coins
+	economy.coins = 0
+	game.start_level(3, false)
+	await create_timer(0.45).timeout
+	var ui = game._tray_bar_ui
+	var sixth: Button = ui._slot_unlock_btns[5]
+	var seventh: Button = ui._slot_unlock_btns[6]
+	var basket: Button = game._basket_slots_ui[2]._unlock_btn
+	var fill: Button = game._basket_slots_ui[0]._fill_btn
+	for btn: Button in [sixth, seventh, basket, fill]:
+		_check(btn.visible and btn.text.is_empty() and btn.icon == UIThemeHelper.TEX_REWARDED_VIDEO, "Expected a video icon only")
+		_check(btn.get_theme_constant("icon_max_width") == UIThemeHelper.VIDEO_ICON_WIDTH, "Video icon size mismatch")
+	for btn: Button in [seventh, basket]:
+		var pos := btn.get_global_rect().get_center()
+		_click(pos, true)
+		_click(pos, false)
+		_check(not btn.visible, "Video did not unlock at zero balance")
+	_check(sixth.visible and game._tray.unlocked_slots == 6, "Opening slot 7 also opened slot 6")
+	game.start_level(3, true)
+	await create_timer(0.45).timeout
+	_check(game._baskets.slots[2].unlocked and sixth.visible and not seventh.visible, "Lost video rewards on resume")
+	var tray: TrayController = game._tray
+	for i in range(5):
+		tray.add_item(i, &"phone_v1", &"phone")
+	_check(tray.add_item(5, &"pillow_v1", &"pillow") == 6, "Flight aimed at locked tray cell")
+	game._refresh_tray_ui()
+	_check(ui._slot_icons[6].visible and sixth.visible, "Item rendered over locked cell")
+	var pulled := tray.extract_matching_items(&"pillow", 1)
+	_check(pulled.size() == 1 and pulled[0].source_index == 6, "Transfer started at wrong cell")
+	_click(sixth.get_global_rect().get_center(), true)
+	_click(sixth.get_global_rect().get_center(), false)
+	_check(tray.unlocked_slots == 7 and not sixth.visible and economy.coins == 0, "Video unlock failed or charged coins")
+	economy.coins = balance
+	var legacy := TrayController.new()
+	legacy.restore_state({"unlocked_slots": 6})
+	_check(legacy.can_unlock_slot(6) and not legacy.can_unlock_slot(5), "Old tray saves must unlock left to right")
+
+
 func _check_fill_race(game: Node) -> void:
 	game.start_level(5, false)
 	await create_timer(0.45).timeout
 	var slot = game._baskets.slots[0]
 	var order = slot.order
-	game._baskets.free_fills_remaining = 1
+	var economy := root.get_node("EconomyManager")
+	economy.coins = 700
 	game._on_fill_basket_pressed(0)
+	game._on_fill_basket_pressed(1)
+	_check(economy.coins == 350, "Fill should cost 350 once during overlapping taps")
 	await create_timer(0.34).timeout
 	for id in game._occlusion.get_all_free_ids():
 		if game._baskets.find_matching_slot(game._item_data_by_id[id].category_id) == -1:
@@ -319,20 +363,43 @@ func _check_fill_race(game: Node) -> void:
 func _check_pause_during_fill(game: Node) -> void:
 	var economy := root.get_node("EconomyManager")
 	root.get_node("SaveManager").clear_active_session()
+	economy.coins = 1049
+	economy.fill_tickets = 1
 	game.start_level(5, false)
 	await create_timer(0.45).timeout
-	game._baskets.free_fills_remaining = 0
+	var ui = game._basket_slots_ui[0]
+	_check(ui._fill_price.visible and ui._fill_label.text == "350" and ui._fill_btn.icon == null, "Paid fill price missing")
 	var order = game._baskets.slots[0].order
-	var expected_coins: int = economy.coins - economy.COST_FILL_BASKET
 	var expected_items: int = game._room_world.room_items.size() - order.required_count
-	game._on_fill_basket_pressed(0)
+	var pos: Vector2 = ui._fill_btn.get_global_rect().get_center()
+	_click(pos, true)
+	_click(pos, false)
 	_check(game._flying_count > 0, "Paid Fill did not start")
+	_check(economy.coins == 699 and economy.fill_tickets == 1, "First fill must charge coins, even with tickets")
 	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	game.start_level(5, true)
 	await create_timer(1.1).timeout
-	_check(economy.coins == expected_coins, "Incorrect Fill cost after resume")
+	_check(economy.coins == 699, "Incorrect Fill cost after resume")
 	_check(game._room_world.room_items.size() == expected_items, "Lost paid Fill on pause")
 	_check(game._baskets.slots[0].order != order, "Incomplete basket swap after resume")
+	game._on_unlock_basket_pressed()
+	game._on_fill_basket_pressed(2)
+	_check(economy.coins == 349 and game._baskets.slots[2].is_full(), "Third basket did not accept a second paid fill")
+	await create_timer(1.3).timeout
+	for slot in game._basket_slots_ui:
+		_check(slot._fill_btn.icon == UIThemeHelper.TEX_REWARDED_VIDEO and not slot._fill_price.visible,
+			"Every basket must offer a video at 349 coins")
+	for index in [1, 0]:
+		game._on_fill_basket_pressed(index)
+		_check(game._baskets.slots[index].is_full() and economy.coins == 349 and economy.fill_tickets == 1,
+			"Video fill should be repeatable without spending currency")
+		await create_timer(1.3).timeout
+	economy.add_coins(1)
+	for slot in game._basket_slots_ui:
+		_check(slot._fill_btn.icon == null and slot._fill_price.visible, "Price not restored at 350 coins")
+	game._on_fill_basket_pressed(0)
+	_check(economy.coins == 0 and not ui._fill_price.visible, "Exact balance must buy the fill and switch to video")
+	await create_timer(1.3).timeout
 
 
 func _check_retry_shop(game: Node) -> void:

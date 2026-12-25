@@ -1,9 +1,9 @@
 class_name BasketSlotUI
 extends Control
 ## Giao diện 1 giỏ chứa chủ đạo màu vàng cam chuẩn ảnh tham chiếu:
-## - Nút Fill nhỏ gọn nằm lọt gọn vào tai trên của giỏ mở (dùng lượt Free hoặc Coins, không Ads).
+## - Nút Fill hiển thị giá xu hoặc video khi số dư không đủ.
 ## - Tên danh mục chữ trắng viền nâu đậm nổi bật ở mặt trước + bộ đếm "0/5" ở rãnh dưới.
-## - Giỏ khóa thứ 3 hiển thị hộp đóng nắp có ổ khóa + nút Unlock vàng cam viền trắng.
+## - Giỏ thứ 3 có nút xem video bên dưới ổ khóa.
 
 signal fill_pressed(slot_index: int)
 signal unlock_pressed()
@@ -13,6 +13,7 @@ var slot_index: int = 0
 var _bin_container: Control
 var _bin_tex_rect: TextureRect
 var _fill_btn: Button
+var _fill_price: HBoxContainer
 var _fill_label: Label
 var _cat_label: Label
 var _count_label: Label
@@ -42,40 +43,38 @@ func _build_ui() -> void:
 	_bin_container.add_child(_bin_tex_rect)
 
 	# Nút Fill cỡ lớn dễ chạm ngón tay đặt gọn vào tai trên của giỏ mở
-	_fill_btn = UIMotion.TouchButton.new()
+	_fill_btn = UIThemeHelper.make_video_button("Watch a video to fill this basket")
 	_fill_btn.anchor_left = 0.12
 	_fill_btn.anchor_right = 0.88
 	_fill_btn.anchor_top = 0.00
 	_fill_btn.anchor_bottom = 0.33
-	UIThemeHelper.style_rect_button(_fill_btn, UIThemeHelper.AMBER, 24, 8, true)
 	_fill_btn.pressed.connect(func() -> void: fill_pressed.emit(slot_index))
 	_bin_container.add_child(_fill_btn)
 
-	var fill_hb := HBoxContainer.new()
-	fill_hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	fill_hb.offset_bottom = -6.0
-	fill_hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	fill_hb.add_theme_constant_override("separation", 6)
-	fill_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fill_btn.add_child(fill_hb)
+	_fill_price = HBoxContainer.new()
+	_fill_price.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fill_price.offset_bottom = -8.0
+	_fill_price.alignment = BoxContainer.ALIGNMENT_CENTER
+	_fill_price.add_theme_constant_override("separation", 6)
+	_fill_price.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	_fill_btn.add_child(_fill_price)
 
-	var fill_ic := TextureRect.new()
-	fill_ic.material = UIThemeHelper.icon_filter
-	fill_ic.texture = UIThemeHelper.TEX_ICON_FILL
-	fill_ic.custom_minimum_size = Vector2(40.0, 40.0)
-	fill_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	fill_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fill_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	fill_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fill_hb.add_child(fill_ic)
+	var coin := TextureRect.new()
+	coin.texture = UIThemeHelper.TEX_COIN
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	coin.custom_minimum_size = Vector2(56, 56)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_fill_price.add_child(coin)
 
 	_fill_label = Label.new()
-	_fill_label.text = "Free"
+	_fill_label.text = str(EconomyManager.COST_FILL_BASKET)
 	_fill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_fill_label, 34, Color.WHITE, Color("#6D3200"), 6, true)
-	_fill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fill_hb.add_child(_fill_label)
+	UIThemeHelper.apply_game_label_style(_fill_label, 42, Color.WHITE, Color("#6D3200"), 7, true)
+	_fill_price.add_child(_fill_label)
+	refresh_fill_price()
 
 	# Tên danh mục chữ trắng viền nâu đậm căn giữa mặt trước giỏ
 	_cat_label = Label.new()
@@ -102,20 +101,25 @@ func _build_ui() -> void:
 	UIThemeHelper.apply_game_label_style(_count_label, 36, Color.WHITE, Color("#5A2200"), 6, false)
 	_bin_container.add_child(_count_label)
 
-	# Nút Unlock cỡ lớn dễ chạm nổi phía dưới ổ khóa khi giỏ bị khóa
-	_unlock_btn = UIMotion.TouchButton.new()
-	_unlock_btn.text = "Unlock %d" % EconomyManager.COST_UNLOCK_BASKET_3
-	_unlock_btn.anchor_left = 0.08
-	_unlock_btn.anchor_right = 0.92
+	_unlock_btn = UIThemeHelper.make_video_button("Watch a video to unlock the third basket")
+	_unlock_btn.anchor_left = 0.22
+	_unlock_btn.anchor_right = 0.78
 	_unlock_btn.anchor_top = 0.51
 	_unlock_btn.anchor_bottom = 0.89
-	UIThemeHelper.style_rect_button(_unlock_btn, UIThemeHelper.AMBER, 34, 8, true)
 	_unlock_btn.visible = false
 	_unlock_btn.pressed.connect(func() -> void: unlock_pressed.emit())
 	_bin_container.add_child(_unlock_btn)
 
 
-func update_view(state_dict: Dictionary, free_fills_left: int, can_unlock_more: bool = true) -> void:
+func refresh_fill_price() -> void:
+	var cost := EconomyManager.COST_FILL_BASKET
+	var paid := EconomyManager.can_afford(cost)
+	_fill_price.visible = paid
+	_fill_btn.icon = null if paid else UIThemeHelper.TEX_REWARDED_VIDEO
+	_fill_btn.accessibility_name = "Fill basket for %d coins" % cost if paid else "Watch a video to fill this basket"
+
+
+func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 	var unlocked: bool = bool(state_dict.get("unlocked", false))
 	var has_order: bool = bool(state_dict.get("has_order", false))
 
@@ -145,14 +149,7 @@ func update_view(state_dict: Dictionary, free_fills_left: int, can_unlock_more: 
 
 	_bin_container.modulate = Color.WHITE
 	_fill_btn.visible = true
-	if free_fills_left > 1:
-		_fill_label.text = "Free x%d" % free_fills_left
-	elif free_fills_left == 1:
-		_fill_label.text = "Free"
-	elif EconomyManager.fill_tickets > 0:
-		_fill_label.text = "x%d" % EconomyManager.fill_tickets
-	else:
-		_fill_label.text = "%d" % EconomyManager.COST_FILL_BASKET
+	refresh_fill_price()
 	var title := String(state_dict.get("display_name", ""))
 	if title != _cat_label.text:
 		_cat_label.text = title

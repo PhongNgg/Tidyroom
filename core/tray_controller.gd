@@ -18,14 +18,21 @@ class TrayEntry:
 		}
 
 
-var unlocked_slots: int = 5
+## Items stay packed in FIFO order. The sixth item can occupy cell 7 if
+## the player watched that video first.
+var _open_slots: Array[int] = [0, 1, 2, 3, 4]
+var _base_slots := 5
+var unlocked_slots: int:
+	get:
+		return _open_slots.size()
 var max_slots: int = 7
 var items: Array[TrayEntry] = []
 var overflow_items: Array[TrayEntry] = []
 
 
 func setup(base_slots: int = 5, total_max_slots: int = 7) -> void:
-	unlocked_slots = base_slots
+	_base_slots = base_slots
+	_open_slots.assign(range(base_slots))
 	max_slots = total_max_slots
 	items.clear()
 	overflow_items.clear()
@@ -51,18 +58,19 @@ func add_item(instance_id: int, item_id: StringName, category_id: StringName) ->
 	entry.item_id = item_id
 	entry.category_id = category_id
 	items.append(entry)
-	return items.size() - 1
+	return _open_slots[items.size() - 1]
 
 
-func unlock_extra_slot() -> bool:
-	if unlocked_slots >= max_slots:
+func can_unlock_slot(slot_index: int) -> bool:
+	return slot_index >= _base_slots and slot_index < max_slots and not _open_slots.has(slot_index)
+
+
+func unlock_extra_slot(slot_index: int) -> bool:
+	if not can_unlock_slot(slot_index):
 		return false
-	unlocked_slots += 1
+	_open_slots.append(slot_index)
+	_open_slots.sort()
 	return true
-
-
-func can_unlock_more_slots() -> bool:
-	return unlocked_slots < max_slots
 
 
 func extract_matching_items(category_id: StringName, max_count: int) -> Array[Dictionary]:
@@ -96,7 +104,7 @@ func extract_matching_items(category_id: StringName, max_count: int) -> Array[Di
 			items.remove_at(j)
 			extracted.append({
 				"source": "tray",
-				"source_index": orig_idx,
+				"source_index": _open_slots[orig_idx],
 				"instance_id": e.instance_id,
 				"item_id": e.item_id,
 				"category_id": e.category_id,
@@ -144,13 +152,23 @@ func serialize_state() -> Dictionary:
 		})
 	return {
 		"unlocked_slots": unlocked_slots,
+		"open_slots": _open_slots.duplicate(),
 		"items": item_arr,
 		"overflow_items": ov_arr,
 	}
 
 
 func restore_state(state: Dictionary) -> void:
-	unlocked_slots = clampi(int(state.get("unlocked_slots", 5)), 1, max_slots)
+	# Older sessions only stored a count, with slots unlocked left to right.
+	var count := clampi(int(state.get("unlocked_slots", _base_slots)), _base_slots, max_slots)
+	_open_slots.assign(range(_base_slots))
+	var saved_slots: Variant = state.get("open_slots", range(count))
+	if saved_slots is Array:
+		for index in saved_slots:
+			if index is int or index is float:
+				unlock_extra_slot(int(index))
+	if unlocked_slots != count:
+		_open_slots.assign(range(count))
 	items.clear()
 	overflow_items.clear()
 	var saved_items: Variant = state.get("items", [])
@@ -181,6 +199,7 @@ func get_snapshot() -> Dictionary:
 		item_dicts.append(e.to_dict())
 	return {
 		"unlocked_slots": unlocked_slots,
+		"open_slots": _open_slots.duplicate(),
 		"max_slots": max_slots,
 		"items": item_dicts,
 		"overflow_count": overflow_items.size(),

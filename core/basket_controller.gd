@@ -37,14 +37,12 @@ class BasketSlotState:
 var slots: Array[BasketSlotState] = []
 var _queue: Array[BasketOrderData] = []
 var _queue_cursor: int = 0
-var free_fills_remaining: int = 1
 
 
-func setup(level_data: LevelData, bonus_free_fills: int = 0) -> void:
+func setup(level_data: LevelData) -> void:
 	slots.clear()
 	_queue.clear()
 	_queue_cursor = 0
-	free_fills_remaining = 1 + maxi(0, bonus_free_fills)
 
 	for ord_data in level_data.basket_queue:
 		_queue.append(ord_data)
@@ -178,7 +176,6 @@ func serialize_state() -> Dictionary:
 		})
 	return {
 		"queue_cursor": _queue_cursor,
-		"free_fills_remaining": free_fills_remaining,
 		"slots": slot_arr,
 	}
 
@@ -188,7 +185,6 @@ func restore_state(state: Dictionary) -> bool:
 	if not (saved_slots is Array) or (saved_slots as Array).size() != slots.size():
 		return false
 	_queue_cursor = clampi(int(state.get("queue_cursor", 0)), 0, _queue.size())
-	free_fills_remaining = maxi(0, int(state.get("free_fills_remaining", 1)))
 	var arr := saved_slots as Array
 	for i in range(slots.size()):
 		if not (arr[i] is Dictionary):

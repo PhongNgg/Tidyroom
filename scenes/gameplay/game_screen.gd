@@ -56,7 +56,6 @@ const COMBO_WINDOW_SEC := 2.6
 func _ready() -> void:
 	_build_scene_tree()
 	EventBus.coins_changed.connect(_on_coins_changed)
-	EventBus.fill_tickets_changed.connect(_on_fill_tickets_changed)
 
 
 func _notification(what: int) -> void:
@@ -171,8 +170,7 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 		_item_data_by_id[pi.instance_id] = pi
 
 	_baskets = BasketController.new()
-	var streak_bonus_fills := GameState.get_streak_bonus_free_fills()
-	_baskets.setup(_level_data, streak_bonus_fills)
+	_baskets.setup(_level_data)
 
 	_tray = TrayController.new()
 	_tray.setup(_level_data.base_tray_slots, _level_data.max_tray_slots)
@@ -804,14 +802,7 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 	if st == null or not st.is_active() or st.is_full():
 		return
 
-	# Dùng lượt Free đầu màn -> Vé Fill mua từ Shop -> hoặc trả Coins (không Ads)
-	if _baskets.free_fills_remaining > 0:
-		_baskets.free_fills_remaining -= 1
-	elif EconomyManager.consume_fill_ticket():
-		pass
-	elif not EconomyManager.spend_coins(EconomyManager.COST_FILL_BASKET):
-		AudioManager.play_sfx(&"blocked")
-		_show_toast("Need %d Coins! Open Shop for more." % EconomyManager.COST_FILL_BASKET)
+	if not EconomyManager.spend_coins(EconomyManager.COST_FILL_BASKET) and not _play_rewarded_ad():
 		return
 
 	_hints.reset_idle()
@@ -855,13 +846,6 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 		if pi.category_id == cat_id:
 			room_matches.append(int(iid))
 
-	if room_matches.is_empty():
-		_refresh_baskets_ui()
-		if _flying_count == 0:
-			_check_basket_completion(slot_index)
-			_evaluate_post_move_state()
-		return
-
 	var room_pull_idx := 0
 	for iid in room_matches:
 		_baskets.collect_into_slot(slot_index)
@@ -877,11 +861,19 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 					_evaluate_post_move_state()
 			, float(room_pull_idx) * 0.04)
 			room_pull_idx += 1
-	_room_world.sync_occlusion_visuals(_occlusion)
+	if not room_matches.is_empty():
+		_room_world.sync_occlusion_visuals(_occlusion)
+	# Persist both the fill and its cost before the flight animations finish.
+	_save_mid_level_session()
 	if _flying_count == 0:
 		_refresh_baskets_ui()
 		_check_basket_completion(slot_index)
 		_evaluate_post_move_state()
+
+
+static func _play_rewarded_ad() -> bool:
+	# Temporary mock: a tap immediately earns the reward until an ad SDK is connected.
+	return true
 
 
 func _on_unlock_basket_pressed() -> void:
@@ -890,9 +882,7 @@ func _on_unlock_basket_pressed() -> void:
 	if not _baskets.can_unlock_extra_basket():
 		_refresh_baskets_ui()
 		return
-	if not EconomyManager.spend_coins(EconomyManager.COST_UNLOCK_BASKET_3):
-		AudioManager.play_sfx(&"blocked")
-		_show_toast("Need %d Coins!" % EconomyManager.COST_UNLOCK_BASKET_3)
+	if not _play_rewarded_ad():
 		return
 	var unlocked_idx := _baskets.unlock_extra_basket()
 	if unlocked_idx != -1:
@@ -905,17 +895,14 @@ func _on_unlock_basket_pressed() -> void:
 		_evaluate_post_move_state()
 
 
-func _on_unlock_tray_slot_pressed() -> void:
-	if _input_blocked() or not _tray.can_unlock_more_slots():
+func _on_unlock_tray_slot_pressed(slot_index: int) -> void:
+	if _input_blocked() or not _tray.can_unlock_slot(slot_index):
 		return
-	if not EconomyManager.spend_coins(EconomyManager.COST_UNLOCK_TRAY_SLOT):
-		AudioManager.play_sfx(&"blocked")
-		_show_toast("Need %d Coins!" % EconomyManager.COST_UNLOCK_TRAY_SLOT)
+	if not _play_rewarded_ad() or not _tray.unlock_extra_slot(slot_index):
 		return
 	_hints.reset_idle()
 	_clear_active_hint()
 	_has_made_move = true
-	_tray.unlock_extra_slot()
 	AudioManager.play_sfx(&"pop_match")
 	_refresh_tray_ui()
 	_save_mid_level_session()
@@ -1181,7 +1168,7 @@ func _refresh_baskets_ui() -> void:
 	var snap := _baskets.get_snapshot()
 	var can_unlock := _baskets.can_unlock_extra_basket()
 	for i in range(mini(snap.size(), _basket_slots_ui.size())):
-		_basket_slots_ui[i].update_view(snap[i], _baskets.free_fills_remaining, can_unlock)
+		_basket_slots_ui[i].update_view(snap[i], can_unlock)
 
 
 func _refresh_tray_ui() -> void:
@@ -1190,15 +1177,12 @@ func _refresh_tray_ui() -> void:
 
 
 func _on_coins_changed(new_coins: int) -> void:
+	for slot in _basket_slots_ui:
+		slot.refresh_fill_price()
 	if _coins_badge != null:
 		_coins_badge.text = "%d" % new_coins
 	if _coin_toast_pill != null and is_inside_tree() and not _is_session_ended:
 		UIMotion.toast(_coin_toast_pill, 1.9)
-
-
-func _on_fill_tickets_changed(_tickets: int) -> void:
-	if _baskets != null:
-		_refresh_baskets_ui()
 
 
 static func _make_pill(fill_col: Color, border_col: Color, bw: int, radius: int) -> StyleBoxFlat:

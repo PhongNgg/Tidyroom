@@ -79,10 +79,6 @@ func get_streak_bonus_percent() -> int:
 	return 0
 
 
-func get_streak_bonus_free_fills() -> int:
-	return 1 if win_streak >= 3 else 0
-
-
 func is_hints_enabled() -> bool:
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	return bool(settings.get("hints_enabled", true))
