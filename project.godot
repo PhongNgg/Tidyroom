@@ -49,5 +49,6 @@ theme/custom_font="res://assets/fonts/LilitaOne-Regular.ttf"
 textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="mobile"
 textures/default_filters/anisotropic_filtering_level=3
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_2d=2
 environment/defaults/default_clear_color=Color(0.16, 0.14, 0.2, 1)

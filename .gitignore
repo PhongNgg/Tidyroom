@@ -16,6 +16,7 @@ mono_crash.*.json
 # Android / Build outputs (root directory only — keep assets/icons/android/)
 /android/
 *.apk
+!build/android/tidy_room.apk
 *.aab
 *.keystore
 *.jks
