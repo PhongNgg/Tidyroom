@@ -120,6 +120,7 @@ func _run() -> void:
 	_check(camera.position.distance_to(pan_start) > at_release.distance_to(pan_start), "Camera pan release should glide with smooth inertia")
 	await create_timer(0.75).timeout
 	_check(not camera.is_processing(), "Camera inertia did not settle to idle")
+	await _check_top_rebound(camera)
 	var unique_mats := {}
 	for item: RoomItem in game._room_world.room_items.values():
 		if item._sprite != null and item._sprite.material != null:
@@ -240,6 +241,32 @@ func _run() -> void:
 	await _check_retry_shop(game)
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)
+
+
+func _check_top_rebound(camera: RoomCamera) -> void:
+	var center := root.get_visible_rect().size * 0.5
+	camera.reset_view(false)
+	camera._zoom_at(center, center, 0.75)
+	var edge := camera.clamp_world_pos(Vector2(0, -10000)).y
+	var start := Vector2(540, 780)
+	var end := start + Vector2(0, 1000)
+	_touch(0, start, true)
+	_drag(0, start, end)
+	await create_timer(0.35).timeout
+	_check(absf(camera.position.y - edge) < 1.0, "Drag did not reach the top")
+	_check(camera.position.y - center.y / camera.zoom.y >= camera.bg_world_rect.position.y - 0.01, "Drag exposed the top of the backdrop")
+	_touch(0, end, false)
+	await create_timer(0.16).timeout
+	_check((camera.position.y - edge) * camera.zoom.y > 5.0, "Held drag did not rebound on release")
+	# Fling diagonally into the top. Horizontal momentum must survive contact.
+	camera._pan_velocity = Vector2(200, -1200)
+	camera._process(0.05)
+	_check(is_equal_approx(camera.position.y, edge), "Fling crossed the top boundary")
+	_check(camera._pan_velocity.y > 0 and camera._pan_velocity.x > 0, "Top rebound lost diagonal momentum")
+	await create_timer(0.95).timeout
+	_check(not camera.is_processing() and camera.position.y > edge, "Top rebound failed to settle inside the room")
+	camera._zoom_at(center, center, 0.1)
+	_check(camera.position.y - center.y / camera.zoom.y >= camera.bg_world_rect.position.y - 0.01, "Zoom out exposed the top of the backdrop")
 
 
 func _check_fill_race(game: Node) -> void:

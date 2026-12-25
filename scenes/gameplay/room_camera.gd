@@ -13,6 +13,8 @@ const MAX_ZOOM := 3.20
 const TAP_DEADZONE_PX := 14.0
 const DRAG_FOLLOW_RATE := 34.0
 const INERTIA_DECEL := 7.5
+const TOP_REBOUND_MIN_PX := 24.0
+const TOP_REBOUND_MAX_PX := 52.0
 const MIN_FLING_SPEED := 75.0
 const MAX_FLING_SPEED := 2600.0
 const FLING_HOLD_CUTOFF_USEC := 85_000
@@ -45,16 +47,14 @@ var _target_pos: Vector2 = Vector2.ZERO
 var _pan_velocity: Vector2 = Vector2.ZERO
 var _last_drag_usec: int = 0
 var _drag_has_motion: bool = false
+var _pressed_top := false
 
 
 func _ready() -> void:
 	_target_pos = position
 	set_process(false)
 	if get_viewport() != null:
-		get_viewport().size_changed.connect(func() -> void:
-			if not _is_dragging:
-				reset_view(false)
-		)
+		get_viewport().size_changed.connect(reset_view.bind(false))
 
 
 func _process(delta: float) -> void:
@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 		if not is_equal_approx(clamped.x, next_pos.x):
 			_pan_velocity.x = 0.0
 		if not is_equal_approx(clamped.y, next_pos.y):
-			_pan_velocity.y = 0.0
+			_pan_velocity.y = _top_rebound_speed() if next_pos.y < clamped.y else 0.0
 		_target_pos = clamped
 		position = clamped
 		_pan_velocity *= exp(-INERTIA_DECEL * dt)
@@ -114,10 +114,11 @@ func reset_view(animate: bool = true, duration: float = 0.25, overview: bool = f
 	var available := vp_sz - Vector2(0.0, _hud_bottom + bottom)
 	var area := _play_area if _play_area.has_area() else room_bounds
 	var fit := minf(available.x / area.size.x, available.y / area.size.y)
-	var base_zoom := DEFAULT_ZOOM_MULTIPLIER
+	var min_zoom := _minimum_zoom(vp_sz.y)
+	var base_zoom := maxf(DEFAULT_ZOOM_MULTIPLIER, min_zoom)
 	var center := area.get_center() - Vector2.DOWN * (_hud_bottom - bottom) * 0.5 / base_zoom
 	if overview:
-		base_zoom = clampf(fit, MIN_ZOOM, 1.0)
+		base_zoom = maxf(min_zoom, minf(fit, 1.0))
 		center = Vector2(0.0, 60.0)
 	var target_zoom := Vector2(base_zoom, base_zoom)
 	var target_pos := clamp_world_pos(center, base_zoom)
@@ -198,10 +199,18 @@ func reveal_hint(point: Vector2, immediate: bool = false) -> void:
 		)
 
 
+func _minimum_zoom(view_height: float) -> float:
+	if not bg_world_rect.has_area():
+		return MIN_ZOOM
+	return maxf(MIN_ZOOM, view_height / bg_world_rect.size.y)
+
+
 func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
-	var center := get_viewport_rect().size * 0.5
+	_pressed_top = false
+	var view_size := get_viewport_rect().size
+	var center := view_size * 0.5
 	var anchor := position + (before - center) / zoom
-	zoom = Vector2.ONE * clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
+	zoom = Vector2.ONE * clampf(new_zoom, _minimum_zoom(view_size.y), MAX_ZOOM)
 	position = clamp_world_pos(anchor - (after - center) / zoom)
 	_target_pos = position
 	_pan_velocity = Vector2.ZERO
@@ -212,7 +221,10 @@ func _apply_pan_delta(screen_rel: Vector2) -> void:
 	if screen_rel.length_squared() <= 0.0001:
 		return
 	var delta_world := -screen_rel / maxf(zoom.x, 0.01)
-	var next_target := clamp_world_pos(_target_pos + delta_world)
+	var requested := _target_pos + delta_world
+	var next_target := clamp_world_pos(requested)
+	if not _drag_has_motion or delta_world.y != 0.0:
+		_pressed_top = requested.y < next_target.y and bg_world_rect.has_area()
 	var applied := next_target - _target_pos
 	_target_pos = next_target
 
@@ -230,14 +242,28 @@ func _apply_pan_delta(screen_rel: Vector2) -> void:
 	set_process(true)
 
 
+func _top_rebound_speed() -> float:
+	# Exponential friction carries the camera about speed / INERTIA_DECEL.
+	# Reflect only Y and keep the travel in screen pixels at every zoom.
+	if not bg_world_rect.has_area():
+		return 0.0
+	var travel := clampf(-_pan_velocity.y * zoom.y * 0.22 / INERTIA_DECEL, TOP_REBOUND_MIN_PX, TOP_REBOUND_MAX_PX)
+	return travel * INERTIA_DECEL / zoom.y
+
+
 func _begin_inertia_if_fast() -> void:
 	var idle_usec := Time.get_ticks_usec() - _last_drag_usec
-	if _drag_has_motion and idle_usec <= FLING_HOLD_CUTOFF_USEC and _pan_velocity.length() >= MIN_FLING_SPEED:
+	if not _drag_has_motion or idle_usec > FLING_HOLD_CUTOFF_USEC or _pan_velocity.length() < MIN_FLING_SPEED:
+		_pan_velocity = Vector2.ZERO
+	# A finger held against the edge has lost its fling velocity by release.
+	if _drag_has_motion and _pressed_top and absf(position.y - _target_pos.y) * zoom.y < 2.0:
+		_pan_velocity.y = _top_rebound_speed()
+	_pressed_top = false
+	if _pan_velocity != Vector2.ZERO:
 		# Tiếp nối mượt ngay từ vị trí hiện tại để không bị giật khung khi nhấc tay
 		_target_pos = position
 		set_process(true)
 	else:
-		_pan_velocity = Vector2.ZERO
 		if position.distance_squared_to(_target_pos) > SNAP_EPS_SQ:
 			set_process(true)
 		else:
@@ -412,15 +438,16 @@ func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
 		var lim_max_x := minf(bg_max_x, room_bounds.end.x * 0.72)
 		cx = clampf(pos.x, minf(lim_min_x, lim_max_x), maxf(lim_min_x, lim_max_x))
 
-	var bg_min_y := bg_world_rect.position.y + half_view.y - _hud_bottom / z
+	# The HUD is translucent. The backdrop must cover the whole viewport.
+	var bg_min_y := bg_world_rect.position.y + half_view.y
 	var bg_max_y := bg_world_rect.end.y - half_view.y
 	var cy: float
 	if bg_min_y > bg_max_y:
-		cy = bg_world_rect.get_center().y
+		cy = bg_min_y
 	else:
 		var lim_min_y := maxf(bg_min_y, minf(room_bounds.position.y * 0.72, _play_area.position.y + half_view.y - _hud_bottom / z))
 		var lim_max_y := minf(bg_max_y, room_bounds.end.y * 0.72)
-		cy = clampf(pos.y, minf(lim_min_y, lim_max_y), maxf(lim_min_y, lim_max_y))
+		cy = clampf(pos.y, lim_min_y, maxf(lim_min_y, lim_max_y))
 
 	return Vector2(cx, cy)
 
