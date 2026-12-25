@@ -266,7 +266,7 @@ func _build_ui() -> void:
 	side_row.add_child(album_v)
 
 	var album_pair := UIThemeHelper.make_icon_badge_button(
-		UIThemeHelper.TEX_BTN_SQ_BLUE_TIDY,
+		UIThemeHelper.AMBER,
 		UIThemeHelper.TEX_ICON_ALBUM,
 		112.0,
 		"0/10",
@@ -348,7 +348,7 @@ func _build_ui() -> void:
 	var play_btn := UIMotion.TouchButton.new()
 	play_btn.custom_minimum_size = Vector2(510.0, 156.0)
 	play_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	UIThemeHelper.style_rect_button(play_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 62, Color("#145A1F"), 10, 24, 4, true)
+	UIThemeHelper.style_rect_button(play_btn, UIThemeHelper.ACTION, 62, 24)
 	play_btn.pressed.connect(_on_play_pressed)
 	cta_v.add_child(play_btn)
 
@@ -413,8 +413,7 @@ func _build_shop_popup() -> void:
 
 	var refill_btn := UIThemeHelper.make_popup_button(
 		"Refill 5 Lives (%d Coins)" % EconomyManager.COST_REFILL_LIVES,
-		UIThemeHelper.TEX_BTN_GREEN_RECT,
-		Color("#145A1F"),
+		UIThemeHelper.ACTION,
 		28
 	)
 	refill_btn.pressed.connect(func() -> void:
@@ -441,7 +440,7 @@ func _build_shop_popup() -> void:
 	_shop_hint_label.visible = false
 	sv.add_child(_shop_hint_label)
 
-	var close_shop := UIThemeHelper.make_popup_button("Close", UIThemeHelper.TEX_BTN_BLUE_RECT, Color("#0E3C75"), 32)
+	var close_shop := UIThemeHelper.make_popup_button("Close", UIThemeHelper.AMBER, 32)
 	close_shop.pressed.connect(func() -> void:
 		_shop_hint_label.visible = false
 		_shop_popup.visible = false

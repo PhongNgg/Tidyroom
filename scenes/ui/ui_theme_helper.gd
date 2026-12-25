@@ -1,14 +1,21 @@
 class_name UIThemeHelper
 extends RefCounted
-## Bộ helper quản lý toàn bộ asset UI chuẩn 100% Circle Games - Tidy Room:
-## - Nút chữ nhật bo tròn viền trắng (Green / Blue / Yellow), nút tròn Settings, nút X đỏ.
-## - Khung popup kem 9-slice, khung Avatar xanh dương / vàng, công tắc gạt xanh / xám & huy chương.
+## Shared palette: outline, lower edge, top and bottom of each raised face.
+const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
+const DIM := Color("#24100BD1")
+const INK := Color("#6A2C10")
+const PANEL := [INK, Color("#BC4B0C"), Color("#FFCD51"), Color("#FF9119")]
+const AMBER := [Color("#733008"), Color("#C04A05"), Color("#FFBC26"), Color("#FF7807")]
+const ACTION := [Color("#14521D"), Color("#13712A"), Color("#89E443"), Color("#36B427")]
+const DANGER := [Color("#841D21"), Color("#BB1B24"), Color("#FF7660"), Color("#F32F39")]
+const OFF := [Color("#564640"), Color("#796B66"), Color("#CFC4B6"), Color("#968B80")]
+const CREAM := [Color("#AC570E"), Color("#E9A64C"), Color("#FFFEF4"), Color("#FFEABB")]
+const HONEY := [Color("#B8400C"), Color("#F68218"), Color("#FFF8DC"), Color("#FFD46C")]
 
 const FONT_DISPLAY := preload("res://assets/fonts/LilitaOne-Regular.ttf")
 const FONT_BODY := preload("res://assets/fonts/Fredoka.ttf")
 
 const TEX_PANEL_CREAM := preload("res://assets/sprites/ui/panel_popup_cream.webp")
-const TEX_PANEL_ORANGE := preload("res://assets/sprites/ui/panel_popup_orange.webp")
 const TEX_PANEL_HUD := preload("res://assets/sprites/ui/panel_hud_header.webp")
 const TEX_FRAME_AVATAR_GOLD := preload("res://assets/sprites/ui/frame_avatar_gold.webp")
 const TEX_FRAME_AVATAR_BLUE := preload("res://assets/sprites/ui/frame_avatar_blue.webp")
@@ -19,22 +26,8 @@ const TEX_BIN_OPEN_ORANGE := preload("res://assets/sprites/ui/bin_open_orange.we
 const TEX_BIN_LOCKED_ORANGE := preload("res://assets/sprites/ui/bin_locked_orange.webp")
 const TEX_TRAY_ORANGE := preload("res://assets/sprites/ui/holding_tray_7slot_orange.webp")
 
-# Nút chuẩn 100% viền trắng đồng bộ 6 màu, khử răng cưa 4x, đổ bóng không cắt viền
-const TEX_BTN_GREEN_RECT := preload("res://assets/sprites/ui/btn_green_rect_tidy.webp")
-const TEX_BTN_BLUE_RECT := preload("res://assets/sprites/ui/btn_blue_rect_tidy.webp")
-const TEX_BTN_YELLOW_RECT := preload("res://assets/sprites/ui/btn_yellow_rect_tidy.webp")
-const TEX_BTN_RED_RECT := preload("res://assets/sprites/ui/btn_red_rect_tidy.webp")
-const TEX_BTN_PURPLE_RECT := preload("res://assets/sprites/ui/btn_purple_rect_tidy.webp")
-const TEX_BTN_TEAL_RECT := preload("res://assets/sprites/ui/btn_teal_rect_tidy.webp")
-const TEX_BTN_SQ_BLUE_TIDY := preload("res://assets/sprites/ui/btn_sq_blue_tidy.webp")
-const TEX_BTN_SQ_PURPLE_TIDY := preload("res://assets/sprites/ui/btn_sq_purple_tidy.webp")
-const TEX_BTN_SQ_TEAL_TIDY := preload("res://assets/sprites/ui/btn_sq_teal_tidy.webp")
-const TEX_BTN_SQ_GREEN_TIDY := preload("res://assets/sprites/ui/btn_sq_green_tidy.webp")
-const TEX_BTN_SQ_GRAY_TIDY := preload("res://assets/sprites/ui/btn_sq_gray_tidy.webp")
-const TEX_BTN_SQ_ORANGE_TIDY := preload("res://assets/sprites/ui/btn_sq_orange_tidy.webp")
 const TEX_BTN_SETTINGS_CIRCLE := preload("res://assets/sprites/ui/btn_settings_circle_orange.webp")
 const TEX_BTN_SHOP_CIRCLE := preload("res://assets/sprites/ui/btn_shop_circle_orange.webp")
-const TEX_BTN_CLOSE_X := preload("res://assets/sprites/ui/btn_close_red_circle.webp")
 
 # 4 icon trắng sắc nét cho hàng công tắc Settings / Pause
 const TEX_ICON_PAUSE_MUSIC := preload("res://assets/sprites/ui/icon_pause_music_white.webp")
@@ -113,98 +106,52 @@ static func get_safe_margins(viewport: Viewport) -> Dictionary:
 	return res
 
 
-static func make_popup_panel_style(pad_h: int = 64, pad_v: int = 64) -> StyleBoxTexture:
-	## Khung popup chủ đạo màu vàng cam viền trắng 9-slice đồng bộ toàn bộ game.
-	var sb := StyleBoxTexture.new()
-	sb.texture = TEX_PANEL_ORANGE
-	sb.texture_margin_left = 104
-	sb.texture_margin_right = 104
-	sb.texture_margin_top = 104
-	sb.texture_margin_bottom = 112
-	sb.content_margin_left = pad_h
-	sb.content_margin_right = pad_h
-	sb.content_margin_top = pad_v
-	sb.content_margin_bottom = pad_v
-	return sb
+static func make_popup_panel_style(pad_h: int = 64, pad_v: int = 64) -> StyleBox:
+	return RaisedStyle.new(PANEL, 74, 10, 10, 22, pad_h, pad_v, false)
 
 
-static func make_orange_header_pill_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#FF9800")
-	sb.border_color = Color.WHITE
-	sb.border_width_left = 7
-	sb.border_width_right = 7
-	sb.border_width_top = 7
-	sb.border_width_bottom = 10
-	sb.set_corner_radius_all(42)
-	sb.shadow_color = Color(0.28, 0.11, 0.0, 0.34)
-	sb.shadow_size = 8
-	sb.shadow_offset = Vector2(0.0, 4.0)
-	sb.content_margin_left = 40
-	sb.content_margin_right = 40
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 16
-	return sb
+static func make_orange_inner_tray_style(radius: int = 32, pad_h: int = 24, pad_v: int = 22) -> StyleBox:
+	return RaisedStyle.new(CREAM, radius, 6, 0, 9, pad_h, pad_v, false)
 
 
-static func make_orange_inner_tray_style(radius: int = 32, pad_h: int = 24, pad_v: int = 22) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#FFF4DE")
-	sb.border_color = Color("#FFE0A3")
-	sb.border_width_left = 5
-	sb.border_width_right = 5
-	sb.border_width_top = 5
-	sb.border_width_bottom = 8
-	sb.set_corner_radius_all(radius)
-	sb.content_margin_left = pad_h
-	sb.content_margin_right = pad_h
-	sb.content_margin_top = pad_v
-	sb.content_margin_bottom = pad_v
-	return sb
+static func add_popup_header(card: Control, text: String, close_action: Callable = Callable()) -> void:
+	var header := PanelContainer.new()
+	header.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	header.offset_left = -303.0
+	header.offset_right = 303.0
+	header.offset_bottom = 152.0
+	header.add_theme_stylebox_override("panel", RaisedStyle.new(AMBER, 68, 8, 8, 17, 28, 8))
+	card.add_child(header)
+
+	var title := Label.new()
+	title.text = text
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	apply_game_label_style(title, 68, Color.WHITE, INK, 16)
+	title.add_theme_constant_override("shadow_offset_y", 6)
+	header.add_child(title)
+	if close_action.is_valid():
+		var close := make_close_button(120.0)
+		close.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		close.offset_left = -118
+		close.offset_right = 2
+		close.offset_top = 12
+		close.offset_bottom = 132
+		close.pressed.connect(close_action)
+		card.add_child(close)
 
 
-static func make_rect_btn_style(
-	tex: Texture2D,
-	pad_h: int = 24,
-	pad_v: int = 4,
-	tint: Color = Color.WHITE,
-	use_three_slice: bool = true
-) -> StyleBoxTexture:
-	## 3-slice ngang thuần (margin_top = margin_bottom = 0): đảm bảo tỷ lệ dọc đồng nhất 100%,
-	## TUYỆT ĐỐI không sinh vệt cắt viền hay lệch mipmap ở hai cạnh trái/phải.
-	var sb := StyleBoxTexture.new()
-	sb.texture = tex
-	if use_three_slice:
-		sb.texture_margin_left = 54
-		sb.texture_margin_right = 54
-		sb.texture_margin_top = 0
-		sb.texture_margin_bottom = 0
-	sb.content_margin_left = pad_h
-	sb.content_margin_right = pad_h
-	# Bù khoảng đệm bóng đổ đáy của sprite (pad_bot 17px vs pad_top 8.5px) để chữ nằm đúng giữa mặt nút màu
-	sb.content_margin_top = pad_v
-	sb.content_margin_bottom = pad_v + (12 if use_three_slice else 5)
-	sb.modulate_color = tint
-	return sb
-
-
-static func make_popup_button(
-	txt: String,
-	tex: Texture2D,
-	outline_col: Color,
-	font_size: int = POPUP_BTN_FONT_SIZE
-) -> Button:
-	## Tạo nút popup chuẩn đồng kích thước POPUP_BTN_SIZE (480x108), viền trắng, căn giữa tuyệt đối.
+static func make_popup_button(txt: String, palette: Array, font_size: int = POPUP_BTN_FONT_SIZE) -> Button:
 	var b := UIMotion.TouchButton.new()
 	b.text = txt
 	b.custom_minimum_size = POPUP_BTN_SIZE
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	style_rect_button(b, tex, maxi(36, font_size + 4), outline_col, 9, 24, 4, true)
+	style_rect_button(b, palette, maxi(36, font_size + 4))
 	return b
 
 
 static func make_icon_badge_button(
-	bg_tex: Texture2D,
+	palette: Array,
 	icon_tex: Texture2D,
 	btn_size: float = 98.0,
 	badge_text: String = "",
@@ -219,7 +166,7 @@ static func make_icon_badge_button(
 
 	var btn := UIMotion.TouchButton.new()
 	btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	style_rect_button(btn, bg_tex, 20, Color("#1B1424"), 5, 4, 4, false)
+	style_rect_button(btn, palette, 20, 4, true)
 	holder.add_child(btn)
 
 	var ic := TextureRect.new()
@@ -343,31 +290,25 @@ static func make_game_banner_style(
 	return sb
 
 
-static func style_rect_button(
-	btn: Button,
-	tex: Texture2D,
-	font_size: int = 28,
-	outline_col: Color = Color("#1B1424"),
-	outline_size: int = 7,
-	pad_h: int = 24,
-	pad_v: int = 4,
-	use_three_slice: bool = true
-) -> void:
-	btn.add_theme_stylebox_override("normal", make_rect_btn_style(tex, pad_h, pad_v, Color.WHITE, use_three_slice))
-	btn.add_theme_stylebox_override("hover", make_rect_btn_style(tex, pad_h, pad_v, Color(1.05, 1.05, 1.05, 1.0), use_three_slice))
-	btn.add_theme_stylebox_override("pressed", make_rect_btn_style(tex, pad_h, pad_v, Color(0.90, 0.90, 0.90, 1.0), use_three_slice))
-	btn.add_theme_stylebox_override("disabled", make_rect_btn_style(tex, pad_h, pad_v, Color(0.75, 0.75, 0.75, 0.65), use_three_slice))
+static func style_rect_button(btn: Button, palette: Array, font_size: int = 28,
+		pad_h: int = 24, compact: bool = false, radius: float = 0.0) -> void:
+	var r := radius if radius > 0 else (22.0 if compact else 42.0)
+	var stroke := 4 if compact else 7
+	var rim := 4 if compact else 6
+	var depth := 8 if compact else 16
+	var normal := RaisedStyle.new(palette, r, stroke, rim, depth, pad_h, 2)
+	var pressed := RaisedStyle.new(palette, r, stroke, rim, depth * 0.45, pad_h, 2)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", normal)
+	btn.add_theme_stylebox_override("pressed", normal if btn.toggle_mode else pressed)
+	btn.add_theme_stylebox_override("disabled", RaisedStyle.new(OFF, r, stroke, rim, depth, pad_h, 2))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	btn.add_theme_font_override("font", FONT_DISPLAY)
 	btn.add_theme_font_size_override("font_size", font_size)
-	btn.add_theme_color_override("font_color", Color.WHITE)
-	btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	btn.add_theme_color_override("font_pressed_color", Color("#FFF8E1"))
-	btn.add_theme_color_override("font_outline_color", outline_col)
-	btn.add_theme_constant_override("outline_size", maxi(outline_size, roundi(font_size * 0.21)))
-	btn.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.30))
-	btn.add_theme_constant_override("shadow_offset_x", 0)
-	btn.add_theme_constant_override("shadow_offset_y", 3)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		btn.add_theme_color_override(key, Color.WHITE)
+	btn.add_theme_color_override("font_outline_color", OFF[0] if btn.disabled else palette[0])
+	btn.add_theme_constant_override("outline_size", maxi(6, roundi(font_size * 0.24)))
 
 
 static func style_pill_button(
@@ -396,12 +337,12 @@ static func style_pill_button(
 	btn.add_theme_constant_override("shadow_offset_y", 3)
 
 
-static func make_close_button(btn_size: float = 82.0) -> TextureButton:
-	var btn := UIMotion.TouchIcon.new()
-	btn.texture_normal = TEX_BTN_CLOSE_X
-	btn.ignore_texture_size = true
-	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	btn.custom_minimum_size = Vector2(btn_size, btn_size)
+static func make_close_button(btn_size: float = 104.0) -> Button:
+	var btn := UIMotion.TouchButton.new()
+	btn.custom_minimum_size = Vector2.ONE * btn_size
+	btn.text = "X"
+	btn.accessibility_name = "Close"
+	style_rect_button(btn, DANGER, roundi(btn_size * 0.57), 0, false, btn_size * 0.5)
 	return btn
 
 

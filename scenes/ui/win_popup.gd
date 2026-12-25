@@ -25,7 +25,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.06, 0.04, 0.02, 0.74)
+	bg.color = UIThemeHelper.DIM
 	add_child(bg)
 
 	_card_root = Control.new()
@@ -96,26 +96,11 @@ func _build_ui() -> void:
 	_stats_label.add_theme_color_override("font_color", Color("#7A4A18"))
 	iv.add_child(_stats_label)
 
-	var next_btn := UIThemeHelper.make_popup_button("Next Level", UIThemeHelper.TEX_BTN_GREEN_RECT, Color("#155A20"), 42)
+	var next_btn := UIThemeHelper.make_popup_button("Next Level", UIThemeHelper.ACTION, 42)
 	next_btn.pressed.connect(func() -> void: UIMotion.dismiss(self, _card_root, next_level_pressed.emit))
 	v.add_child(next_btn)
 
-	# Thanh tiêu đề vàng cam nổi trên đỉnh popup
-	var header_pill := PanelContainer.new()
-	header_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	header_pill.offset_left = -300.0
-	header_pill.offset_right = 300.0
-	header_pill.offset_top = 0.0
-	header_pill.offset_bottom = 132.0
-	header_pill.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_header_pill_style())
-	_card_root.add_child(header_pill)
-
-	var hdr_lbl := Label.new()
-	hdr_lbl.text = "ALL CLEAR!"
-	hdr_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hdr_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(hdr_lbl, 56, Color.WHITE, Color("#6D2E00"), 10, true)
-	header_pill.add_child(hdr_lbl)
+	UIThemeHelper.add_popup_header(_card_root, "ALL CLEAR!")
 
 
 func show_win(level_data: LevelData, reward_coins: int, elapsed_sec: float, _victory_meta: Dictionary = {}) -> void:

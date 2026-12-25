@@ -47,7 +47,7 @@ func _build_ui() -> void:
 	_fill_btn.anchor_right = 0.88
 	_fill_btn.anchor_top = 0.00
 	_fill_btn.anchor_bottom = 0.33
-	UIThemeHelper.style_rect_button(_fill_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 24, Color("#6D3200"), 6, 8, 2, false)
+	UIThemeHelper.style_rect_button(_fill_btn, UIThemeHelper.AMBER, 24, 8, true)
 	_fill_btn.pressed.connect(func() -> void: fill_pressed.emit(slot_index))
 	_bin_container.add_child(_fill_btn)
 
@@ -109,7 +109,7 @@ func _build_ui() -> void:
 	_unlock_btn.anchor_right = 0.92
 	_unlock_btn.anchor_top = 0.51
 	_unlock_btn.anchor_bottom = 0.89
-	UIThemeHelper.style_rect_button(_unlock_btn, UIThemeHelper.TEX_BTN_YELLOW_RECT, 34, Color("#6D3200"), 6, 8, 2, false)
+	UIThemeHelper.style_rect_button(_unlock_btn, UIThemeHelper.AMBER, 34, 8, true)
 	_unlock_btn.visible = false
 	_unlock_btn.pressed.connect(func() -> void: unlock_pressed.emit())
 	_bin_container.add_child(_unlock_btn)

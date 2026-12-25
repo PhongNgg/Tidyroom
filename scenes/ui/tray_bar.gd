@@ -80,11 +80,7 @@ func _build_ui() -> void:
 		btn.icon = UIThemeHelper.TEX_COIN
 		btn.add_theme_constant_override("icon_max_width", 32)
 		btn.add_theme_constant_override("h_separation", 0)
-		UIThemeHelper.style_rect_button(btn, UIThemeHelper.TEX_BTN_SQ_ORANGE_TIDY, 32, Color("#6D3200"), 6, 10, 2, false)
-		# Ignore transparent padding around the orange button face.
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			var style := btn.get_theme_stylebox(state) as StyleBoxTexture
-			style.region_rect = Rect2(8, 6, 128, 124)
+		UIThemeHelper.style_rect_button(btn, UIThemeHelper.AMBER, 32, 10, true)
 		btn.visible = false
 		btn.pressed.connect(func() -> void: unlock_slot_pressed.emit())
 		cell.add_child(btn)

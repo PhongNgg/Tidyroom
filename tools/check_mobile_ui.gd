@@ -32,11 +32,20 @@ func _drag(index: int, from: Vector2, to: Vector2) -> void:
 	root.push_input(event, true)
 
 
-func _click(pos: Vector2, pressed: bool) -> void:
+func _click(pos: Vector2, pressed: bool, device: int = 0) -> void:
 	var event := InputEventMouseButton.new()
+	event.device = device
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.position = pos
 	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func _mouse_drag(from: Vector2, to: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.position = to
+	event.relative = to - from
 	root.push_input(event, true)
 
 
@@ -99,6 +108,12 @@ func _run() -> void:
 	await create_timer(0.32).timeout
 	_check(settings.scale.is_equal_approx(Vector2.ONE), "Button did not return to rest")
 	_check(game._settings_popup.visible and not camera.input_enabled, "Pause did not capture input")
+	var settings_card: Rect2 = game._settings_popup._card_root.get_global_rect()
+	var toggles := [game._settings_popup._bgm_toggle, game._settings_popup._sfx_toggle,
+		game._settings_popup._haptic_toggle, game._settings_popup._hints_toggle]
+	for toggle: Button in toggles:
+		_check(settings_card.encloses(toggle.get_global_rect()), "Settings toggle exceeds popup")
+		_check(toggle.size.x >= UIMotion.MIN_TOUCH and toggle.size.y >= UIMotion.MIN_TOUCH, "Small settings toggle")
 	var close: BaseButton = game._settings_popup._card_root.get_child(-1)
 	var x := close.get_global_rect().get_center()
 	_click(x, true)
@@ -134,7 +149,49 @@ func _run() -> void:
 		var vb: Node = tile.get_child(0)
 		var buy_btn := vb.get_child(vb.get_child_count() - 1) as Button
 		_check(buy_btn != null and buy_btn.size.y >= 120.0, "Shop button height must be >= 120px")
-	iap.request_purchase("com.ngpdroid.tidyroom.starter")
+		_check(tile.get_global_rect().encloses(buy_btn.get_global_rect()), "Price exceeds pack tile")
+	var scroll: ScrollContainer = game._shop_popup._scroll
+	var bar := scroll.get_v_scroll_bar()
+	var first_price: Button = game._shop_popup._grid.get_child(1).get_child(0).get_child(-1)
+	var start := first_price.get_global_rect().get_center()
+	var end := start - Vector2(0, 110)
+	_click(start, true)
+	await create_timer(0.25).timeout
+	_mouse_drag(start, end)
+	await process_frame
+	_check(abs(scroll.scroll_vertical - 110) <= 1, "Hold-drag over a price did not scroll")
+	_click(end, false)
+	await create_timer(0.24).timeout
+	_check(not game._shop_popup._toast_panel.visible, "Drag triggered a purchase")
+	_check(first_price.scale.is_equal_approx(Vector2.ONE), "Price stayed pressed after drag")
+	# Android sends a matching mouse press and release for the primary finger.
+	var price_pos := first_price.get_global_rect().get_center()
+	var moved_price := price_pos + Vector2(0, 40)
+	_touch(0, price_pos, true)
+	_click(price_pos, true, InputEvent.DEVICE_ID_EMULATION)
+	_drag(0, price_pos, moved_price)
+	await process_frame
+	_touch(0, moved_price, false)
+	_click(moved_price, false, InputEvent.DEVICE_ID_EMULATION)
+	_check(abs(scroll.scroll_vertical - 70) <= 1, "Touch drag over price must scroll exactly once")
+	_check(not game._shop_popup._toast_panel.visible, "Touch drag triggered a purchase")
+	var tile_center := scroll.get_global_rect().get_center() + Vector2(180, 80)
+	_touch(0, tile_center, true)
+	await create_timer(0.25).timeout
+	var bottom := tile_center - Vector2(0, bar.max_value)
+	_drag(0, tile_center, bottom)
+	_touch(0, bottom, false)
+	await process_frame
+	var last_tile: Rect2 = game._shop_popup._grid.get_child(-1).get_global_rect()
+	_check(scroll.get_global_rect().encloses(last_tile), "Last coin pack is unreachable")
+	_check(not bar.visible or last_tile.end.x < bar.get_global_rect().position.x, "Shop scrollbar overlaps packs")
+	_touch(0, tile_center, true)
+	_drag(0, tile_center, tile_center + Vector2(0, bar.max_value))
+	_touch(0, tile_center + Vector2(0, bar.max_value), false)
+	await process_frame
+	_check(scroll.scroll_vertical == 0, "Shop cannot scroll back to the top")
+	_click(start, true)
+	_click(start, false)
 	await create_timer(0.24).timeout
 	var card_rect: Rect2 = game._shop_popup._card_root.get_global_rect()
 	var toast_rect: Rect2 = game._shop_popup._toast_panel.get_global_rect()

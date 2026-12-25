@@ -26,39 +26,39 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.06, 0.04, 0.02, 0.74)
+	bg.color = UIThemeHelper.DIM
 	add_child(bg)
 
-	# Khung tổng cỡ lớn tối ưu chạm ngón tay Mobile (960x740)
+	# Khung tổng cỡ lớn tối ưu chạm ngón tay Mobile (960x788)
 	_card_root = Control.new()
 	_card_root.set_anchors_preset(Control.PRESET_CENTER)
 	_card_root.offset_left = -480.0
 	_card_root.offset_right = 480.0
-	_card_root.offset_top = -370.0
-	_card_root.offset_bottom = 370.0
+	_card_root.offset_top = -394.0
+	_card_root.offset_bottom = 394.0
 	add_child(_card_root)
 
-	# Thân popup vàng cam viền trắng 9-slice
+	# Thân popup vàng cam viền nổi
 	var card := PanelContainer.new()
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card.offset_top = 56.0
-	card.add_theme_stylebox_override("panel", UIThemeHelper.make_popup_panel_style(52, 58))
+	card.add_theme_stylebox_override("panel", UIThemeHelper.make_popup_panel_style(54, 54))
 	_card_root.add_child(card)
 
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 38)
+	v.add_theme_constant_override("separation", 34)
 	card.add_child(v)
 
 	# Khoảng đệm cho thanh tiêu đề nổi đỉnh
 	var top_pad := Control.new()
-	top_pad.custom_minimum_size = Vector2(0.0, 32.0)
+	top_pad.custom_minimum_size = Vector2(0.0, 44.0)
 	v.add_child(top_pad)
 
 	# Khay kem sáng bo tròn chứa 4 nút icon vuông cỡ lớn (180x180) dễ bấm trên Mobile
 	var tray := PanelContainer.new()
 	tray.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tray.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_inner_tray_style(36, 20, 24))
+	tray.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_inner_tray_style(46, 28, 28))
 	v.add_child(tray)
 
 	var icon_row := HBoxContainer.new()
@@ -67,18 +67,18 @@ func _build_ui() -> void:
 	tray.add_child(icon_row)
 
 	_bgm_toggle = _make_icon_toggle(UIThemeHelper.TEX_ICON_PAUSE_MUSIC, "bgm_enabled")
-	icon_row.add_child(_bgm_toggle)
+	_add_setting(icon_row, _bgm_toggle, "Music")
 
 	_sfx_toggle = _make_icon_toggle(UIThemeHelper.TEX_ICON_PAUSE_SOUND, "sfx_enabled")
-	icon_row.add_child(_sfx_toggle)
+	_add_setting(icon_row, _sfx_toggle, "Sound")
 
 	_haptic_toggle = _make_icon_toggle(UIThemeHelper.TEX_ICON_PAUSE_VIBRATE, "haptics_enabled")
-	icon_row.add_child(_haptic_toggle)
+	_add_setting(icon_row, _haptic_toggle, "Vibrate")
 
 	_hints_toggle = _make_icon_toggle(UIThemeHelper.TEX_ICON_PAUSE_HINT, "hints_enabled")
-	icon_row.add_child(_hints_toggle)
+	_add_setting(icon_row, _hints_toggle, "Hints")
 
-	# Hàng 2 nút hành động cỡ lớn ĐỒNG KÍCH THƯỚC (390x140), chỉ dùng viền trắng
+	# Hai nút hành động có cùng kích thước và độ nổi.
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 26)
@@ -88,7 +88,7 @@ func _build_ui() -> void:
 	resume_btn.text = "Resume"
 	resume_btn.custom_minimum_size = Vector2(390.0, 140.0)
 	resume_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemeHelper.style_rect_button(resume_btn, UIThemeHelper.TEX_BTN_GREEN_RECT, 48, Color("#155A20"), 8, 18, 4, true)
+	UIThemeHelper.style_rect_button(resume_btn, UIThemeHelper.ACTION, 48, 18)
 	resume_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		UIMotion.dismiss(self, _card_root, resume_pressed.emit)
@@ -99,42 +99,33 @@ func _build_ui() -> void:
 	_restart_btn.text = "Restart"
 	_restart_btn.custom_minimum_size = Vector2(390.0, 140.0)
 	_restart_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemeHelper.style_rect_button(_restart_btn, UIThemeHelper.TEX_BTN_RED_RECT, 48, Color("#7F1414"), 8, 18, 4, true)
+	UIThemeHelper.style_rect_button(_restart_btn, UIThemeHelper.DANGER, 48, 18)
 	_restart_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		UIMotion.dismiss(self, _card_root, restart_pressed.emit)
 	)
 	btn_row.add_child(_restart_btn)
 
-	# Thanh tiêu đề "Paused" bo tròn viền trắng nổi trên đỉnh popup
-	var header_pill := PanelContainer.new()
-	header_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	header_pill.offset_left = -290.0
-	header_pill.offset_right = 290.0
-	header_pill.offset_top = 0.0
-	header_pill.offset_bottom = 132.0
-	header_pill.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_header_pill_style())
-	_card_root.add_child(header_pill)
-
-	var title := Label.new()
-	title.text = "Paused"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(title, 62, Color.WHITE, Color("#6D2E00"), 11, true)
-	header_pill.add_child(title)
-
-	# Nút X đỏ tròn cỡ lớn (114x114) chồng lên góc trên phải popup
-	var close_x := UIThemeHelper.make_close_button(114.0)
-	close_x.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	close_x.offset_left = -104.0
-	close_x.offset_right = 10.0
-	close_x.offset_top = -14.0
-	close_x.offset_bottom = 100.0
-	close_x.pressed.connect(func() -> void:
+	UIThemeHelper.add_popup_header(_card_root, "Paused", func() -> void:
 		AudioManager.play_sfx(&"click")
 		UIMotion.dismiss(self, _card_root, resume_pressed.emit)
 	)
-	_card_root.add_child(close_x)
+
+
+func _add_setting(row: HBoxContainer, toggle: Button, caption: String) -> void:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 10)
+	row.add_child(column)
+	toggle.accessibility_name = caption
+	column.add_child(toggle)
+	var label := Label.new()
+	label.text = caption
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", UIThemeHelper.FONT_DISPLAY)
+	label.add_theme_font_size_override("font_size", 34)
+	label.add_theme_color_override("font_color", UIThemeHelper.INK)
+	column.add_child(label)
 
 
 func open_popup(_in_gameplay: bool = true, _has_made_move: bool = false) -> void:
@@ -155,10 +146,10 @@ func _make_icon_toggle(icon_tex: Texture2D, setting_key: String) -> Button:
 
 	var ic := TextureRect.new()
 	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ic.offset_left = 30.0
-	ic.offset_right = -30.0
+	ic.offset_left = 34.0
+	ic.offset_right = -34.0
 	ic.offset_top = 24.0
-	ic.offset_bottom = -36.0
+	ic.offset_bottom = -42.0
 	ic.texture = icon_tex
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -180,8 +171,8 @@ func _set_toggle_state(b: Button, is_on: bool) -> void:
 
 
 func _apply_toggle_visual(b: Button, is_on: bool) -> void:
-	var tex := UIThemeHelper.TEX_BTN_SQ_GREEN_TIDY if is_on else UIThemeHelper.TEX_BTN_SQ_GRAY_TIDY
-	UIThemeHelper.style_rect_button(b, tex, 20, Color("#145A1F"), 4, 4, 4, false)
+	var palette := UIThemeHelper.AMBER if is_on else UIThemeHelper.OFF
+	UIThemeHelper.style_rect_button(b, palette, 20, 4, false, 48)
 	if b.get_child_count() > 0:
 		var ic := b.get_child(0) as Control
 		if ic != null:

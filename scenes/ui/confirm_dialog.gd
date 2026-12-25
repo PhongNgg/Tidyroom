@@ -6,8 +6,6 @@ extends Control
 
 const TEX_HEART := preload("res://assets/sprites/ui/icon_heart_red.webp")
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
-const TEX_BTN_GREEN := preload("res://assets/sprites/ui/btn_green_rect_tidy.webp")
-const TEX_BTN_BLUE := preload("res://assets/sprites/ui/btn_blue_rect_tidy.webp")
 
 var _card: PanelContainer
 var _heart_badge_label: Label
@@ -16,7 +14,7 @@ var _body_label: Label
 var _hint_label: Label
 var _primary_btn: Button
 var _secondary_btn: Button
-var _blue_close_btn: Button
+var _close_btn: Button
 
 var _mode: String = "" # "lose_life" | "out_of_lives"
 var _on_confirm: Callable = Callable()
@@ -47,7 +45,7 @@ func _process(_delta: float) -> void:
 func _build_ui() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.04, 0.04, 0.09, 0.80)
+	bg.color = UIThemeHelper.DIM
 	add_child(bg)
 
 	_card = PanelContainer.new()
@@ -119,18 +117,18 @@ func _build_ui() -> void:
 	_hint_label.visible = false
 	iv.add_child(_hint_label)
 
-	# 3 nút chuẩn cỡ lớn POPUP_BTN_SIZE (620x138), viền trắng 3-slice sắc nét
-	_primary_btn = UIThemeHelper.make_popup_button("Keep Playing", UIThemeHelper.TEX_BTN_GREEN_RECT, Color("#155A20"), 40)
+	# 3 nút chuẩn cỡ lớn POPUP_BTN_SIZE (620x138), viền trắng nổi
+	_primary_btn = UIThemeHelper.make_popup_button("Keep Playing", UIThemeHelper.ACTION, 40)
 	_primary_btn.pressed.connect(_on_primary_pressed)
 	v.add_child(_primary_btn)
 
-	_secondary_btn = UIThemeHelper.make_popup_button("Leave (-1 Life)", UIThemeHelper.TEX_BTN_RED_RECT, Color("#7F1414"), 40)
+	_secondary_btn = UIThemeHelper.make_popup_button("Leave (-1 Life)", UIThemeHelper.DANGER, 40)
 	_secondary_btn.pressed.connect(_on_secondary_pressed)
 	v.add_child(_secondary_btn)
 
-	_blue_close_btn = UIThemeHelper.make_popup_button("Close", UIThemeHelper.TEX_BTN_BLUE_RECT, Color("#0E3C75"), 40)
-	_blue_close_btn.pressed.connect(_on_close_pressed)
-	v.add_child(_blue_close_btn)
+	_close_btn = UIThemeHelper.make_popup_button("Close", UIThemeHelper.AMBER, 40)
+	_close_btn.pressed.connect(_on_close_pressed)
+	v.add_child(_close_btn)
 
 
 func show_lose_life_confirm(
@@ -152,7 +150,7 @@ func show_lose_life_confirm(
 	_primary_btn.text = cancel_txt
 	_secondary_btn.text = confirm_txt
 	_secondary_btn.visible = true
-	_blue_close_btn.visible = false
+	_close_btn.visible = false
 	_open_animated()
 
 
@@ -171,8 +169,8 @@ func show_out_of_lives(on_refilled: Callable = Callable(), on_closed: Callable =
 	_hint_label.visible = not can_buy
 	_hint_label.text = "Not enough Coins (%d / %d)" % [EconomyManager.coins, EconomyManager.COST_REFILL_LIVES]
 	_secondary_btn.visible = false
-	_blue_close_btn.visible = true
-	_blue_close_btn.text = "Close"
+	_close_btn.visible = true
+	_close_btn.text = "Close"
 	_open_animated()
 
 

@@ -7,18 +7,25 @@ extends Control
 
 signal closed()
 
+const NO_POINTER := -2
+const MOUSE_POINTER := -1
+
 var _card_root: Control
 var _coins_lbl: Label
 var _grid: GridContainer
 var _scroll: ScrollContainer
 var _toast_panel: PanelContainer
 var _toast_label: Label
+var _pointer := NO_POINTER
+var _last_y := 0.0
+var _dragging := false
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
+	visibility_changed.connect(_end_drag)
 	EventBus.coins_changed.connect(func(_c: int) -> void:
 		if visible:
 			_refresh_all()
@@ -27,10 +34,68 @@ func _ready() -> void:
 	IAPManager.purchase_unavailable.connect(_on_iap_unavailable)
 
 
+# Observe the press before a price button or panel can consume the GUI event.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or _card_root.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED:
+		return
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if event is InputEventScreenTouch:
+		_pointer_event(event.index, event.position, event.pressed and not event.canceled)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_pointer_event(MOUSE_POINTER, event.position, event.pressed)
+	elif event is InputEventScreenDrag and event.index == _pointer:
+		_drag_to(event.position.y)
+	elif event is InputEventMouseMotion and _pointer == MOUSE_POINTER:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_drag_to(event.position.y)
+		else:
+			_end_drag()
+
+
+func _pointer_event(id: int, pos: Vector2, pressed: bool) -> void:
+	if not pressed:
+		if id == _pointer:
+			_end_drag()
+		return
+	if _pointer != NO_POINTER or not _scroll.get_global_rect().has_point(pos):
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	if bar.visible and bar.get_global_rect().has_point(pos):
+		return
+	_pointer = id
+	_last_y = pos.y
+
+
+func _drag_to(y: float) -> void:
+	var delta := _last_y - y
+	if not _dragging:
+		if absf(delta) < _scroll.scroll_deadzone:
+			return
+		_dragging = true
+		# Cancel the pending button press even if its face moves under the finger.
+		_scroll.propagate_notification(NOTIFICATION_SCROLL_BEGIN)
+	_scroll.get_v_scroll_bar().value += delta
+	_last_y = y
+	get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_end_drag()
+
+
+func _end_drag() -> void:
+	if _dragging:
+		_scroll.propagate_notification(NOTIFICATION_SCROLL_END)
+	_dragging = false
+	_pointer = NO_POINTER
+
+
 func _build_ui() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.06, 0.04, 0.02, 0.78)
+	bg.color = UIThemeHelper.DIM
 	add_child(bg)
 
 	# Khung Shop cỡ lớn tối ưu chạm Mobile (990x1440, chừa khoảng sạch bên dưới cho Toast)
@@ -45,7 +110,7 @@ func _build_ui() -> void:
 	var card := PanelContainer.new()
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card.offset_top = 58.0
-	card.add_theme_stylebox_override("panel", UIThemeHelper.make_popup_panel_style(40, 48))
+	card.add_theme_stylebox_override("panel", UIThemeHelper.make_popup_panel_style(52, 52))
 	_card_root.add_child(card)
 
 	var root_v := VBoxContainer.new()
@@ -53,28 +118,14 @@ func _build_ui() -> void:
 	card.add_child(root_v)
 
 	var top_pad := Control.new()
-	top_pad.custom_minimum_size = Vector2(0.0, 30.0)
+	top_pad.custom_minimum_size = Vector2(0.0, 52.0)
 	root_v.add_child(top_pad)
 
 	# Thanh số dư Xu nổi bật căn giữa phía trên lưới gói Xu
 	var bal_pill := PanelContainer.new()
 	bal_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var bsb := StyleBoxFlat.new()
-	bsb.bg_color = Color("#FFF6E5")
-	bsb.border_color = Color.WHITE
-	bsb.border_width_left = 5
-	bsb.border_width_right = 5
-	bsb.border_width_top = 5
-	bsb.border_width_bottom = 8
-	bsb.set_corner_radius_all(32)
-	bsb.shadow_color = Color(0.28, 0.11, 0.0, 0.22)
-	bsb.shadow_size = 6
-	bsb.shadow_offset = Vector2(0.0, 3.0)
-	bsb.content_margin_left = 34
-	bsb.content_margin_right = 38
-	bsb.content_margin_top = 10
-	bsb.content_margin_bottom = 10
-	bal_pill.add_theme_stylebox_override("panel", bsb)
+	bal_pill.add_theme_stylebox_override("panel", UIThemeHelper.RaisedStyle.new(
+		UIThemeHelper.CREAM, 48, 6, 0, 9, 42, 12, false))
 	root_v.add_child(bal_pill)
 
 	var bal_hb := HBoxContainer.new()
@@ -95,14 +146,14 @@ func _build_ui() -> void:
 	_coins_lbl = Label.new()
 	_coins_lbl.text = "1,200"
 	_coins_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_coins_lbl, 48, Color("#FFB300"), Color("#5C2500"), 10, true)
+	UIThemeHelper.apply_game_label_style(_coins_lbl, 48, Color("#FFCE32"), UIThemeHelper.INK, 12, true)
 	bal_hb.add_child(_coins_lbl)
 
 	# Khay kem sáng cuộn mượt chứa lưới 2 cột ngang
 	var inner := PanelContainer.new()
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inner.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_inner_tray_style(32, 18, 18))
+	inner.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_inner_tray_style(46, 24, 24))
 	root_v.add_child(inner)
 
 	_scroll = ScrollContainer.new()
@@ -110,18 +161,36 @@ func _build_ui() -> void:
 	_scroll.scroll_deadzone = 14
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	var bar := _scroll.get_v_scroll_bar()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#F0CC8E")
+	track.set_corner_radius_all(9)
+	track.content_margin_left = 7
+	track.content_margin_right = 7
+	bar.add_theme_stylebox_override("scroll", track)
+	var thumb := track.duplicate() as StyleBoxFlat
+	thumb.bg_color = Color("#D87313")
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, thumb)
 	inner.add_child(_scroll)
+
+	var gutter := MarginContainer.new()
+	# Stop emulated mouse drags here so the native scroller cannot move twice.
+	gutter.mouse_filter = Control.MOUSE_FILTER_STOP
+	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gutter.add_theme_constant_override("margin_right", 14)
+	_scroll.add_child(gutter)
 
 	var scroll_v := VBoxContainer.new()
 	scroll_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll_v.add_theme_constant_override("separation", 18)
-	_scroll.add_child(scroll_v)
+	scroll_v.add_theme_constant_override("separation", 28)
+	gutter.add_child(scroll_v)
 
 	_grid = GridContainer.new()
 	_grid.columns = 2
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 18)
-	_grid.add_theme_constant_override("v_separation", 20)
+	_grid.add_theme_constant_override("h_separation", 20)
+	_grid.add_theme_constant_override("v_separation", 24)
 	scroll_v.add_child(_grid)
 
 	var note := Label.new()
@@ -133,35 +202,10 @@ func _build_ui() -> void:
 	note.add_theme_color_override("font_color", Color("#9B6228"))
 	scroll_v.add_child(note)
 
-	# Thanh tiêu đề "Get Coins" bo tròn nổi trên đỉnh popup
-	var header_pill := PanelContainer.new()
-	header_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	header_pill.offset_left = -310.0
-	header_pill.offset_right = 310.0
-	header_pill.offset_top = 0.0
-	header_pill.offset_bottom = 136.0
-	header_pill.add_theme_stylebox_override("panel", UIThemeHelper.make_orange_header_pill_style())
-	_card_root.add_child(header_pill)
-
-	var title := Label.new()
-	title.text = "Get Coins"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(title, 62, Color.WHITE, Color("#6D2E00"), 12, true)
-	header_pill.add_child(title)
-
-	# Nút X đỏ tròn cỡ lớn (116x116) chồng góc trên phải
-	var close_x := UIThemeHelper.make_close_button(116.0)
-	close_x.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	close_x.offset_left = -104.0
-	close_x.offset_right = 12.0
-	close_x.offset_top = -14.0
-	close_x.offset_bottom = 102.0
-	close_x.pressed.connect(func() -> void:
+	UIThemeHelper.add_popup_header(_card_root, "Get Coins", func() -> void:
 		AudioManager.play_sfx(&"click")
 		close_popup()
 	)
-	_card_root.add_child(close_x)
 
 	# Toast dùng chung 100% style với GameplayHUD, đặt tách biệt ngay dưới khung popup (không đè lên khung)
 	_toast_panel = PanelContainer.new()
@@ -191,6 +235,7 @@ func open_popup(_initial_tab: int = 0) -> void:
 
 
 func close_popup() -> void:
+	_end_drag()
 	_toast_panel.hide()
 	UIMotion.dismiss(self, _card_root, closed.emit)
 
@@ -224,22 +269,9 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.custom_minimum_size = Vector2(0.0, 412.0)
 
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#FFF3D4") if is_featured else Color("#FFFFFF")
-	sb.border_color = Color("#FF8F00") if is_featured else Color("#FFCC70")
-	sb.border_width_left = 5
-	sb.border_width_right = 5
-	sb.border_width_top = 5
-	sb.border_width_bottom = 11
-	sb.set_corner_radius_all(30)
-	sb.shadow_color = Color(0.32, 0.14, 0.0, 0.16)
-	sb.shadow_size = 6
-	sb.shadow_offset = Vector2(0.0, 4.0)
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 18
-	tile.add_theme_stylebox_override("panel", sb)
+	var palette := UIThemeHelper.HONEY if is_featured else UIThemeHelper.CREAM
+	tile.add_theme_stylebox_override("panel", UIThemeHelper.RaisedStyle.new(
+		palette, 42, 7, 0, 12, 20, 20, false))
 
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -248,47 +280,41 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 
 	# Dải nhãn nổi bật ở đỉnh thẻ (giữ cùng chiều cao để 2 cột ngang luôn thẳng hàng nhau)
 	var badge_slot := CenterContainer.new()
-	badge_slot.custom_minimum_size = Vector2(0.0, 42.0)
+	badge_slot.custom_minimum_size = Vector2(0.0, 56.0)
 	v.add_child(badge_slot)
 
 	if not badge_txt.is_empty():
 		var b_pill := PanelContainer.new()
-		var bsb := StyleBoxFlat.new()
-		bsb.bg_color = Color("#FF5722") if is_featured else Color("#FF8F00")
-		bsb.border_color = Color.WHITE
-		bsb.set_border_width_all(3)
-		bsb.set_corner_radius_all(18)
-		bsb.content_margin_left = 16
-		bsb.content_margin_right = 16
-		bsb.content_margin_top = 4
-		bsb.content_margin_bottom = 4
-		b_pill.add_theme_stylebox_override("panel", bsb)
+		var badge_palette := UIThemeHelper.DANGER if is_featured else UIThemeHelper.AMBER
+		b_pill.add_theme_stylebox_override("panel", UIThemeHelper.RaisedStyle.new(
+			badge_palette, 28, 4, 0, 6, 24, 6))
 		badge_slot.add_child(b_pill)
 
 		var b_lbl := Label.new()
 		b_lbl.text = badge_txt
-		UIThemeHelper.apply_game_label_style(b_lbl, 24, Color.WHITE, Color("#6D1E00"), 6, false)
+		UIThemeHelper.apply_game_label_style(b_lbl, 30, Color.WHITE, badge_palette[0], 7, false)
 		b_pill.add_child(b_lbl)
 
 	# Icon xu vàng cỡ lớn nổi bật chính giữa thẻ
-	var ic_wrap := CenterContainer.new()
-	ic_wrap.custom_minimum_size = Vector2(0.0, 114.0)
-	v.add_child(ic_wrap)
-
-	var ic := TextureRect.new()
-	ic.texture = UIThemeHelper.TEX_COIN
-	ic.material = UIThemeHelper.icon_filter
-	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	ic.custom_minimum_size = Vector2(110.0, 110.0)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic_wrap.add_child(ic)
+	var coins := Control.new()
+	coins.custom_minimum_size = Vector2(250, 114)
+	coins.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	coins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(coins)
+	for side in [-1, 1]:
+		if coins_amt >= 8000:
+			_add_coin(coins, Vector2(125 + side * 74, 30), 76)
+		if coins_amt >= 3500:
+			_add_coin(coins, Vector2(125 + side * 98, 64), 82)
+		if coins_amt >= 1500:
+			_add_coin(coins, Vector2(125 + side * 54, 70), 98)
+	_add_coin(coins, Vector2(125, 54), 126)
 
 	# Số lượng Xu cực to, nét đậm viền nâu cam
 	var amt_lbl := Label.new()
 	amt_lbl.text = _format_number(coins_amt)
 	amt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(amt_lbl, 56, Color("#FFD54F"), Color("#6D2800"), 12, true)
+	UIThemeHelper.apply_game_label_style(amt_lbl, 58, Color("#FFD54F"), UIThemeHelper.INK, 14, true)
 	v.add_child(amt_lbl)
 
 	# Dòng mô tả gọn đậm (tên gói hoặc bonus đi kèm)
@@ -301,21 +327,18 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	sub_lbl.text = perk_txt
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lbl.add_theme_font_override("font", UIThemeHelper.FONT_DISPLAY)
-	sub_lbl.add_theme_font_size_override("font_size", 28)
-	sub_lbl.add_theme_color_override("font_color", Color("#7A3900"))
+	sub_lbl.add_theme_font_size_override("font_size", 30)
+	sub_lbl.add_theme_color_override("font_color", UIThemeHelper.INK)
 	v.add_child(sub_lbl)
 
 	# Nút mua giá tiền DÀY & CAO (128px), rộng hết thẻ, chữ cực to nét đậm dễ bấm Mobile
 	var price_txt := "OWNED" if already_owned else String(pack["price_display"])
-	var btn_tex := UIThemeHelper.TEX_BTN_GREEN_RECT if not already_owned else UIThemeHelper.TEX_BTN_YELLOW_RECT
-	var btn_out := Color("#0F4F19") if not already_owned else Color("#6D3200")
-
 	var buy_btn := UIMotion.TouchButton.new()
 	buy_btn.text = price_txt
 	buy_btn.custom_minimum_size = Vector2(0.0, 128.0)
 	buy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buy_btn.disabled = already_owned
-	UIThemeHelper.style_rect_button(buy_btn, btn_tex, 46, btn_out, 10, 14, 6, true)
+	UIThemeHelper.style_rect_button(buy_btn, UIThemeHelper.ACTION, 50, 14)
 	buy_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		IAPManager.request_purchase(sku)
@@ -323,6 +346,19 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	v.add_child(buy_btn)
 
 	return tile
+
+
+static func _add_coin(parent: Control, center: Vector2, diameter: float) -> void:
+	var coin := TextureRect.new()
+	coin.texture = UIThemeHelper.TEX_COIN
+	coin.material = UIThemeHelper.icon_filter
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.size = Vector2.ONE * diameter
+	coin.position = center - coin.size * 0.5
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(coin)
 
 
 static func _format_number(n: int) -> String:

@@ -1,7 +1,7 @@
 class_name FailPopupUI
 extends Control
 ## Màn hình Fail State chuẩn ảnh tham chiếu "Tray is full!" dùng đầy đủ texture UI thật:
-## - icon_coin_gold.webp, overflow_box_gold.webp, btn_green_pill.webp, btn_blue_pill.webp
+## - icon_coin_gold.webp, overflow_box_gold.webp
 ## - Mini-tray hiển thị sprite thật các vật phẩm đang kẹt + "Hold to see the room".
 
 signal play_on_3_pressed()
@@ -14,8 +14,6 @@ signal shop_requested()
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
 const TEX_HEART := preload("res://assets/sprites/ui/icon_heart_red.webp")
 const TEX_OVERFLOW := preload("res://assets/sprites/ui/overflow_box_gold.webp")
-const TEX_BTN_GREEN := preload("res://assets/sprites/ui/btn_green_pill.webp")
-const TEX_BTN_BLUE := preload("res://assets/sprites/ui/btn_blue_pill.webp")
 
 var _dim_bg: ColorRect
 var _content_root: Control
@@ -44,7 +42,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	_dim_bg = ColorRect.new()
 	_dim_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_dim_bg.color = Color(0.05, 0.04, 0.08, 0.84)
+	_dim_bg.color = UIThemeHelper.DIM
 	add_child(_dim_bg)
 
 	_content_root = Control.new()
@@ -193,9 +191,8 @@ func _build_ui() -> void:
 
 	var left_wrap := _make_play_on_card(
 		"Clear 3 slots",
-		UIThemeHelper.TEX_BTN_GREEN_RECT,
-		EconomyManager.COST_PLAY_ON_3_SLOTS,
-		Color("#145A1F")
+		UIThemeHelper.ACTION,
+		EconomyManager.COST_PLAY_ON_3_SLOTS
 	)
 	_btn_clear_3 = left_wrap["btn"]
 	_btn_clear_3.pressed.connect(func() -> void:
@@ -208,9 +205,8 @@ func _build_ui() -> void:
 
 	var right_wrap := _make_play_on_card(
 		"Clear 1 slot",
-		UIThemeHelper.TEX_BTN_YELLOW_RECT,
-		EconomyManager.COST_PLAY_ON_1_SLOT,
-		Color("#7A3200")
+		UIThemeHelper.AMBER,
+		EconomyManager.COST_PLAY_ON_1_SLOT
 	)
 	_btn_clear_1 = right_wrap["btn"]
 	_btn_clear_1.pressed.connect(func() -> void:
@@ -289,7 +285,7 @@ func _build_ui() -> void:
 	UIThemeHelper.apply_game_label_style(_try_again_lives_label, 38, Color("#FF5252"), Color("#7F0000"), 7, true)
 	lives_row.add_child(_try_again_lives_label)
 
-	var retry_btn := UIThemeHelper.make_popup_button("Try Again", UIThemeHelper.TEX_BTN_GREEN_RECT, Color("#155A20"), 42)
+	var retry_btn := UIThemeHelper.make_popup_button("Try Again", UIThemeHelper.ACTION, 42)
 	retry_btn.pressed.connect(func() -> void: retry_pressed.emit())
 	tv.add_child(retry_btn)
 
@@ -399,14 +395,14 @@ func _set_preview_alpha(alpha: float) -> void:
 	_hold_tween.tween_property(_content_root, "modulate:a", alpha, 0.12)
 
 
-static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, outline_col: Color) -> Dictionary:
+static func _make_play_on_card(tag_txt: String, palette: Array, cost: int) -> Dictionary:
 	var root := Control.new()
 	root.custom_minimum_size = Vector2(460.0, 200.0)
 
 	var b := UIMotion.TouchButton.new()
 	b.position = Vector2(0.0, 38.0)
 	b.size = Vector2(460.0, 162.0)
-	UIThemeHelper.style_rect_button(b, btn_tex, 38, outline_col, 8, 16, 10, true)
+	UIThemeHelper.style_rect_button(b, palette, 38, 16)
 	root.add_child(b)
 
 	var bh := HBoxContainer.new()
@@ -420,7 +416,7 @@ static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, o
 	var l1 := Label.new()
 	l1.text = "Play On"
 	l1.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(l1, 42, Color.WHITE, outline_col, 9, true)
+	UIThemeHelper.apply_game_label_style(l1, 42, Color.WHITE, palette[0], 9, true)
 	l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bh.add_child(l1)
 
@@ -437,7 +433,7 @@ static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, o
 	var l2 := Label.new()
 	l2.text = "%d" % cost
 	l2.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(l2, 42, Color.WHITE, outline_col, 9, true)
+	UIThemeHelper.apply_game_label_style(l2, 42, Color.WHITE, palette[0], 9, true)
 	l2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bh.add_child(l2)
 
@@ -446,7 +442,7 @@ static func _make_play_on_card(tag_txt: String, btn_tex: Texture2D, cost: int, o
 	tag.position = Vector2(82.0, 0.0)
 	tag.size = Vector2(296.0, 56.0)
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.add_theme_stylebox_override("panel", UIThemeHelper.make_rect_btn_style(UIThemeHelper.TEX_BTN_YELLOW_RECT, 14, 2, Color.WHITE, false))
+	tag.add_theme_stylebox_override("panel", UIThemeHelper.RaisedStyle.new(UIThemeHelper.AMBER, 26, 4, 3, 5, 14, 2))
 	root.add_child(tag)
 
 	var tl := Label.new()

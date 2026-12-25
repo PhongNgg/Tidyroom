@@ -4,7 +4,6 @@ extends Control
 ## Hiển thị trọn bộ 10 căn phòng chủ đề. Mỗi phòng dọn sạch mở khóa tấm ảnh Polaroid
 ## kèm huy chương (Bronze 1+, Silver 3+, Gold 5+), số lần dọn và thời gian kỷ lục.
 
-const TEX_BTN_BLUE := preload("res://assets/sprites/ui/btn_blue_pill.webp")
 const TEX_MASCOT := preload("res://assets/icons/android/ic_launcher_192.png")
 
 var _card: PanelContainer
@@ -26,7 +25,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.05, 0.06, 0.12, 0.84)
+	bg.color = UIThemeHelper.DIM
 	add_child(bg)
 
 	var card := PanelContainer.new()
@@ -58,13 +57,13 @@ func _build_ui() -> void:
 
 	var title := Label.new()
 	title.text = "Clean Room Album"
-	UIThemeHelper.apply_game_label_style(title, 42, Color.WHITE, Color("#194B9A"), 8, true)
+	UIThemeHelper.apply_game_label_style(title, 42, Color.WHITE, UIThemeHelper.INK, 8, true)
 	title_v.add_child(title)
 
 	_summary_label = Label.new()
 	_summary_label.text = "0 / 10 Rooms Unlocked"
 	_summary_label.add_theme_font_size_override("font_size", 30)
-	_summary_label.add_theme_color_override("font_color", Color("#546E7A"))
+	_summary_label.add_theme_color_override("font_color", UIThemeHelper.INK)
 	title_v.add_child(_summary_label)
 
 	var scroll := ScrollContainer.new()
@@ -80,7 +79,7 @@ func _build_ui() -> void:
 	_grid.add_theme_constant_override("v_separation", 16)
 	scroll.add_child(_grid)
 
-	var close_btn := UIThemeHelper.make_popup_button("Close", UIThemeHelper.TEX_BTN_BLUE_RECT, Color("#0E3C75"), 32)
+	var close_btn := UIThemeHelper.make_popup_button("Close", UIThemeHelper.AMBER, 32)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		UIMotion.dismiss(self, _card)
@@ -120,7 +119,7 @@ func _build_ui() -> void:
 
 	_viewer_title = Label.new()
 	_viewer_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_viewer_title, 40, Color.WHITE, Color("#194B9A"), 8, true)
+	UIThemeHelper.apply_game_label_style(_viewer_title, 40, Color.WHITE, UIThemeHelper.INK, 8, true)
 	pv.add_child(_viewer_title)
 
 	_viewer_meta = Label.new()
@@ -129,7 +128,7 @@ func _build_ui() -> void:
 	_viewer_meta.add_theme_color_override("font_color", Color("#455A64"))
 	pv.add_child(_viewer_meta)
 
-	var close_viewer := UIThemeHelper.make_popup_button("Back to Album", UIThemeHelper.TEX_BTN_BLUE_RECT, Color("#0E3C75"), 30)
+	var close_viewer := UIThemeHelper.make_popup_button("Back to Album", UIThemeHelper.AMBER, 30)
 	close_viewer.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		UIMotion.dismiss(_viewer_overlay, _viewer_card)
