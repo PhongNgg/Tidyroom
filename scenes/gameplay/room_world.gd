@@ -11,6 +11,7 @@ var room_items: Dictionary = {} # instance_id -> RoomItem
 var _blueprint: RoomBlueprint = null
 var _backdrop_rect: ColorRect = null
 var _bg_sprite: Sprite2D = null
+var _pending_background := ""
 var _sheen_rect: ColorRect = null
 var _sheen_mat: ShaderMaterial = null
 var _occlusion_ref: OcclusionGraph = null
@@ -50,6 +51,31 @@ func _ready() -> void:
 	add_child(_sheen_rect)
 
 
+# Overlap decoding with level generation or the victory animation. Only one
+# request is kept, and the sprite owns the texture once the room is visible.
+func prepare_background(room: RoomBlueprint) -> void:
+	if room.background_path.is_empty() or not _pending_background.is_empty():
+		return
+	if ResourceLoader.load_threaded_request(room.background_path) == OK:
+		_pending_background = room.background_path
+
+
+func _take_background(room: RoomBlueprint) -> Texture2D:
+	if not _pending_background.is_empty():
+		var path := _pending_background
+		_pending_background = ""
+		var image := ResourceLoader.load_threaded_get(path) as Texture2D
+		if path == room.background_path and image != null:
+			return image
+	return room.load_background()
+
+
+func _exit_tree() -> void:
+	if not _pending_background.is_empty():
+		ResourceLoader.load_threaded_get(_pending_background)
+		_pending_background = ""
+
+
 func load_room(
 	level_data: LevelData,
 	blueprint: RoomBlueprint,
@@ -62,18 +88,13 @@ func load_room(
 	_occlusion_ref = graph
 
 	var bg_world_rect := Rect2()
-	if blueprint.background_texture != null:
-		var bg_img := blueprint.background_texture.get_image()
-		if bg_img != null and bg_img.get_width() > 8 and bg_img.get_height() > 8:
-			if bg_img.is_compressed():
-				bg_img.decompress()
-			_backdrop_rect.color = bg_img.get_pixel(6, 6)
-		else:
-			_backdrop_rect.color = blueprint.wall_color
+	var background := _take_background(blueprint)
+	_backdrop_rect.color = blueprint.wall_color
+	if background != null:
 		_bg_sprite = Sprite2D.new()
-		_bg_sprite.texture = blueprint.background_texture
+		_bg_sprite.texture = background
 		_bg_sprite.position = Vector2(0.0, 63.4)
-		var tex_sz := blueprint.background_texture.get_size()
+		var tex_sz := background.get_size()
 		var tex_w := maxf(1.0, tex_sz.x)
 		var bg_scale := 2000.0 / tex_w
 		_bg_sprite.scale = Vector2(bg_scale, bg_scale)

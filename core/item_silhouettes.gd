@@ -232,17 +232,22 @@ const HULL_COORDS: Dictionary = {
 	&"wrench_v5": [-53.7, 21.2, -55.9, 10.1, -51.0, 2.6, 2.1, -31.9, 27.7, -45.6, 50.7, -50.9, 53.8, -37.2, -4.6, 45.5, -12.5, 51.7, -27.6, 45.5],
 }
 
-static var _hull_cache: Dictionary = {}
+# Build once before the level worker and the scene start reading the same table.
+static var _hull_cache := _build_hulls()
+
+
+static func _build_hulls() -> Dictionary:
+	var hulls := {}
+	for id in HULL_COORDS:
+		var coords: Array = HULL_COORDS[id]
+		var poly := PackedVector2Array()
+		poly.resize(coords.size() / 2)
+		for i in poly.size():
+			poly[i] = Vector2(coords[i * 2], coords[i * 2 + 1])
+		hulls[id] = poly
+	hulls.make_read_only()
+	return hulls
 
 
 static func get_local_hull(item_id: StringName) -> PackedVector2Array:
-	if _hull_cache.has(item_id):
-		return _hull_cache[item_id]
-	var coords: Array = HULL_COORDS.get(item_id, [])
-	var count := coords.size() / 2
-	var poly := PackedVector2Array()
-	poly.resize(count)
-	for i in range(count):
-		poly[i] = Vector2(float(coords[i * 2]), float(coords[i * 2 + 1]))
-	_hull_cache[item_id] = poly
-	return poly
+	return _hull_cache.get(item_id, PackedVector2Array())

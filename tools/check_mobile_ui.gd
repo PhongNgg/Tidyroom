@@ -5,6 +5,23 @@ var _failures := 0
 var _taps := 0
 
 
+# Exercise real JSON round trips without charging a player or replacing their save.
+class TestSave extends "res://autoloads/save_manager.gd":
+	var session := ""
+
+	func save() -> void:
+		pass
+
+	func save_active_session(snapshot: Dictionary) -> void:
+		session = JSON.stringify(snapshot)
+
+	func load_active_session() -> Dictionary:
+		return {} if session.is_empty() else JSON.parse_string(session)
+
+	func clear_active_session() -> void:
+		session = ""
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -50,6 +67,13 @@ func _mouse_drag(from: Vector2, to: Vector2) -> void:
 
 
 func _run() -> void:
+	var save := root.get_node("SaveManager")
+	save.set_script(TestSave)
+	if save.get_script() != TestSave:
+		quit(1)
+		return
+	save.data = save.get_default_data()
+	root.get_node("EconomyManager")._sync_from_save()
 	root.size = Vector2i(540, 960)
 	await process_frame
 	var game = load("res://scenes/gameplay/game_screen.gd").new()
@@ -199,5 +223,56 @@ func _run() -> void:
 	game._shop_popup.close_popup()
 	await create_timer(0.24).timeout
 	_check(not game._shop_popup.visible, "Shop did not close cleanly")
+	await _check_fill_race(game)
+	await _check_pause_during_fill(game)
+	await _check_retry_shop(game)
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)
+
+
+func _check_fill_race(game: Node) -> void:
+	game.start_level(5, false)
+	await create_timer(0.45).timeout
+	var slot = game._baskets.slots[0]
+	var order = slot.order
+	game._baskets.free_fills_remaining = 1
+	game._on_fill_basket_pressed(0)
+	await create_timer(0.34).timeout
+	for id in game._occlusion.get_all_free_ids():
+		if game._baskets.find_matching_slot(game._item_data_by_id[id].category_id) == -1:
+			game._on_room_item_picked(id)
+			break
+	_check(slot.is_full() and game._flying_count > 1, "Fill and tray flights should overlap")
+	await create_timer(1.1).timeout
+	_check(slot.order != order and not slot.is_full(), "Fill left an unplayable full basket")
+	_check(game._flying_count == 0 and game._swapping_count == 0, "Unfinished basket animations")
+
+
+func _check_pause_during_fill(game: Node) -> void:
+	var economy := root.get_node("EconomyManager")
+	root.get_node("SaveManager").clear_active_session()
+	game.start_level(5, false)
+	await create_timer(0.45).timeout
+	game._baskets.free_fills_remaining = 0
+	var order = game._baskets.slots[0].order
+	var expected_coins: int = economy.coins - economy.COST_FILL_BASKET
+	var expected_items: int = game._room_world.room_items.size() - order.required_count
+	game._on_fill_basket_pressed(0)
+	_check(game._flying_count > 0, "Paid Fill did not start")
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	game.start_level(5, true)
+	await create_timer(1.1).timeout
+	_check(economy.coins == expected_coins, "Incorrect Fill cost after resume")
+	_check(game._room_world.room_items.size() == expected_items, "Lost paid Fill on pause")
+	_check(game._baskets.slots[0].order != order, "Incomplete basket swap after resume")
+
+
+func _check_retry_shop(game: Node) -> void:
+	game._is_session_ended = true
+	game._fail_popup.show_try_again(5)
+	game._fail_popup.shop_requested.emit()
+	await create_timer(0.30).timeout
+	game._shop_popup.close_popup()
+	await create_timer(0.24).timeout
+	_check(game._fail_popup._try_again_card.visible and not game._fail_popup._rescue_view.visible,
+		"Closing Shop offered a paid rescue after giving up")

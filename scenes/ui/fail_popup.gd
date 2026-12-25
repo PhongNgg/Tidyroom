@@ -321,18 +321,8 @@ func show_fail(tray_snapshot: Dictionary, catalog: ContentCatalog) -> void:
 	_close_btn.visible = true
 	_dim_bg.modulate.a = 1.0
 	_content_root.modulate.a = 1.0
-	_coins_label.text = "%d" % EconomyManager.coins
+	refresh_balance()
 	_overflow_box_label.text = "%d" % int(tray_snapshot.get("overflow_count", 0))
-
-	var can_3 := EconomyManager.can_afford(EconomyManager.COST_PLAY_ON_3_SLOTS)
-	var can_1 := EconomyManager.can_afford(EconomyManager.COST_PLAY_ON_1_SLOT)
-	_btn_clear_3.modulate = Color.WHITE if can_3 else Color(0.62, 0.62, 0.66, 0.82)
-	_btn_clear_1.modulate = Color.WHITE if can_1 else Color(0.62, 0.62, 0.66, 0.82)
-	if not can_1:
-		_no_coins_label.text = "Not enough Coins for Play On (Need %d+)" % EconomyManager.COST_PLAY_ON_1_SLOT
-		_no_coins_label.visible = true
-	else:
-		_no_coins_label.visible = false
 
 	for ch in _mini_tray_hbox.get_children():
 		ch.queue_free()
@@ -351,6 +341,19 @@ func show_fail(tray_snapshot: Dictionary, catalog: ContentCatalog) -> void:
 		_mini_tray_hbox.add_child(cell)
 
 
+func refresh_balance() -> void:
+	_coins_label.text = "%d" % EconomyManager.coins
+	if not _rescue_view.visible:
+		return
+	var can_3 := EconomyManager.can_afford(EconomyManager.COST_PLAY_ON_3_SLOTS)
+	var can_1 := EconomyManager.can_afford(EconomyManager.COST_PLAY_ON_1_SLOT)
+	_btn_clear_3.modulate = Color.WHITE if can_3 else Color(0.62, 0.62, 0.66, 0.82)
+	_btn_clear_1.modulate = Color.WHITE if can_1 else Color(0.62, 0.62, 0.66, 0.82)
+	_no_coins_label.visible = not can_1
+	if not can_1:
+		_no_coins_label.text = "Not enough Coins for Play On (Need %d+)" % EconomyManager.COST_PLAY_ON_1_SLOT
+
+
 func show_try_again(level_number: int) -> void:
 	visible = true
 	_rescue_view.visible = false
@@ -359,7 +362,7 @@ func show_try_again(level_number: int) -> void:
 	_close_btn.visible = false
 	_dim_bg.modulate.a = 1.0
 	_content_root.modulate.a = 1.0
-	_coins_label.text = "%d" % EconomyManager.coins
+	refresh_balance()
 	_try_again_sub_label.text = "Level %d — Ready to give it another shot?" % level_number
 	_try_again_lives_label.text = "Lives left: %d/%d" % [EconomyManager.lives, EconomyManager.MAX_LIVES]
 	UIMotion.enter(_try_again_card)

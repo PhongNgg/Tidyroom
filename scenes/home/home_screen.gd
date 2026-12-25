@@ -22,7 +22,6 @@ var _cta_tier_badge_label: Label
 var _album_badge_label: Label
 var _bg_tex: TextureRect
 var _bg_fallback: ColorRect
-var _bg_color_cache: Dictionary = {}
 var _settings_popup: SettingsPopupUI
 var _shop_popup: PanelContainer
 var _shop_hint_label: Label
@@ -51,8 +50,8 @@ func refresh_ui() -> void:
 	var prof := DifficultyCalculator.get_playliner_profile(lv)
 	var bp := EndlessLevelProvider.catalog.room_blueprints[int(prof["room_index"]) % EndlessLevelProvider.catalog.room_blueprints.size()]
 
-	_bg_fallback.color = _get_room_backdrop_color(bp)
-	_bg_tex.texture = bp.background_texture
+	_bg_fallback.color = bp.wall_color
+	_bg_tex.texture = bp.load_background()
 	_room_preview_title.text = bp.display_name
 
 	# Hiển thị "Continue Lv X (YY%)" nếu có tiến độ dọn dở được Auto-Save
@@ -94,21 +93,6 @@ func refresh_ui() -> void:
 		_lives_label.text = "%02d:%02d" % [sec / 60, sec % 60]
 
 	EndlessLevelProvider.ensure_lookahead(lv)
-
-
-func _get_room_backdrop_color(bp: RoomBlueprint) -> Color:
-	var key := String(bp.id)
-	if _bg_color_cache.has(key):
-		return _bg_color_cache[key] as Color
-	var col := bp.wall_color
-	if bp.background_texture != null:
-		var img := bp.background_texture.get_image()
-		if img != null and img.get_width() > 8 and img.get_height() > 8:
-			if img.is_compressed():
-				img.decompress()
-			col = img.get_pixel(6, 6)
-	_bg_color_cache[key] = col
-	return col
 
 
 func _build_ui() -> void:

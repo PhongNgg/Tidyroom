@@ -82,7 +82,11 @@ func _build_ui() -> void:
 	var close_btn := UIThemeHelper.make_popup_button("Close", UIThemeHelper.AMBER, 32)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
-		UIMotion.dismiss(self, _card)
+		UIMotion.dismiss(self, _card, func() -> void:
+			_viewer_photo.texture = null
+			for thumbnail in _grid.get_children():
+				thumbnail.queue_free()
+		)
 	)
 	v.add_child(close_btn)
 
@@ -201,7 +205,7 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 
 	var tex := TextureRect.new()
 	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tex.texture = bp.background_texture
+	tex.texture = bp.load_background()
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	tex.modulate = Color.WHITE if is_unlocked else Color(0.18, 0.20, 0.28, 0.92)
@@ -275,7 +279,7 @@ func _make_polaroid_card(bp: RoomBlueprint, rec: Dictionary, is_unlocked: bool) 
 
 
 func _open_viewer(bp: RoomBlueprint, rec: Dictionary, medal_txt: String) -> void:
-	_viewer_photo.texture = bp.background_texture
+	_viewer_photo.texture = bp.load_background()
 	_viewer_title.text = "%s (%s)" % [bp.display_name, medal_txt]
 	var clears := int(rec.get("clears", 1))
 	var best_sec := int(round(float(rec.get("best_time_sec", 0.0))))

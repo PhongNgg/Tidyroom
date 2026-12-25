@@ -67,7 +67,10 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_save_mid_level_session()
+		# Collections and payments are committed before their animations start.
+		# A restored session settles any pending full baskets after the intro.
+		if not _is_transitioning:
+			_save_mid_level_session()
 
 
 func _process(delta: float) -> void:
@@ -125,7 +128,13 @@ func _clear_active_hint() -> void:
 		_tutorial_ui.hide_hand()
 
 
+func _prepare_background(level_number: int) -> void:
+	var profile := DifficultyCalculator.get_playliner_profile(level_number)
+	_room_world.prepare_background(EndlessLevelProvider.catalog.room_blueprints[int(profile.room_index)])
+
+
 func start_level(level_number: int, allow_resume: bool = true) -> void:
+	_prepare_background(level_number)
 	_session_generation += 1
 	var gen := _session_generation
 	_is_session_ended = false
@@ -483,7 +492,7 @@ func _build_scene_tree() -> void:
 	_shop_popup = ShopPopupUI.new()
 	_shop_popup.closed.connect(func() -> void:
 		if _fail_popup.visible:
-			_fail_popup.show_fail(_tray.get_snapshot(), EndlessLevelProvider.catalog)
+			_fail_popup.refresh_balance()
 		elif not _is_session_ended and not _is_intro_locked and not _settings_popup.visible and not _win_popup.visible and not _confirm_dialog.visible:
 			_room_world.camera.input_enabled = true
 	)
@@ -589,9 +598,10 @@ func _on_room_item_picked(instance_id: int) -> void:
 	_advance_ftue_on_tap()
 
 
-func _remove_item_from_graph_and_update_visuals(instance_id: int) -> void:
+func _remove_item_from_graph_and_update_visuals(instance_id: int, defer_sync: bool = false) -> void:
 	var freed_ids := _occlusion.remove_item(instance_id)
-	_room_world.sync_occlusion_visuals(_occlusion)
+	if not defer_sync:
+		_room_world.sync_occlusion_visuals(_occlusion)
 	for fid in freed_ids:
 		EventBus.item_freed.emit(fid)
 
@@ -786,6 +796,13 @@ func _evaluate_post_move_state() -> void:
 	## Grace Check: chỉ chốt Thắng hoặc Thua khi toàn bộ item đang bay và hiệu ứng đổi giỏ đã xong.
 	if _is_session_ended or _flying_count > 0 or _swapping_count > 0:
 		return
+	# The last arrival can belong to another basket or the tray. Also repair
+	# sessions saved with a full basket that never started its swap.
+	for slot in _baskets.slots:
+		if slot.is_active() and slot.is_full():
+			_check_basket_completion(slot.slot_index)
+	if _swapping_count > 0:
+		return
 	if _baskets.is_all_completed():
 		_trigger_victory()
 		return
@@ -864,7 +881,7 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 	var room_pull_idx := 0
 	for iid in room_matches:
 		_baskets.collect_into_slot(slot_index)
-		_remove_item_from_graph_and_update_visuals(iid)
+		_remove_item_from_graph_and_update_visuals(iid, true)
 		var r_item := _room_world.get_room_item(iid)
 		if r_item != null:
 			_room_world.remove_room_item_ref(iid)
@@ -876,6 +893,7 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 					_evaluate_post_move_state()
 			, float(room_pull_idx) * 0.04)
 			room_pull_idx += 1
+	_room_world.sync_occlusion_visuals(_occlusion)
 	if _flying_count == 0:
 		_refresh_baskets_ui()
 		_check_basket_completion(slot_index)
@@ -930,14 +948,14 @@ func _trigger_fail_popup() -> void:
 
 
 func _on_play_on_3() -> void:
-	if not EconomyManager.spend_coins(EconomyManager.COST_PLAY_ON_3_SLOTS):
+	if _is_session_ended or not _tray.is_full() or not EconomyManager.spend_coins(EconomyManager.COST_PLAY_ON_3_SLOTS):
 		return
 	_tray.clear_slots_to_overflow(3)
 	_resume_after_play_on(3)
 
 
 func _on_play_on_1() -> void:
-	if not EconomyManager.spend_coins(EconomyManager.COST_PLAY_ON_1_SLOT):
+	if _is_session_ended or not _tray.is_full() or not EconomyManager.spend_coins(EconomyManager.COST_PLAY_ON_1_SLOT):
 		return
 	_tray.clear_slots_to_overflow(1)
 	_resume_after_play_on(1)
@@ -1060,6 +1078,7 @@ func _trigger_victory() -> void:
 		AudioManager.play_sfx(&"streak")
 
 	EndlessLevelProvider.ensure_lookahead(_level_data.level_number + 1)
+	_prepare_background(_level_data.level_number + 1)
 	EventBus.level_completed.emit(_level_data.level_number, reward)
 
 	var tw := create_tween()
@@ -1147,8 +1166,6 @@ func _can_resume_session(saved: Dictionary, level_number: int) -> bool:
 
 func _save_mid_level_session() -> void:
 	if _level_data == null or not _has_made_move or _is_session_ended:
-		return
-	if _flying_count > 0 or _swapping_count > 0:
 		return
 	if _baskets == null or _tray == null or _occlusion == null:
 		return

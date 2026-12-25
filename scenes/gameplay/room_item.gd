@@ -67,6 +67,11 @@ func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
 			_sprite.material = _highlight_mat
 		add_child(_sprite)
 
+	set_process(false)
+	queue_redraw()
+
+
+func _create_blocked_cross() -> void:
 	_blocked_cross = Label.new()
 	_blocked_cross.text = "X"
 	_blocked_cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -78,11 +83,9 @@ func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
 	_blocked_cross.position = Vector2(-24.0, -28.0)
 	_blocked_cross.size = Vector2(48.0, 56.0)
 	_blocked_cross.visible = false
+	_blocked_cross.z_as_relative = false
 	_blocked_cross.z_index = 3800
 	add_child(_blocked_cross)
-
-	set_process(false)
-	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -253,6 +256,8 @@ func play_blocked_feedback() -> void:
 	tw.tween_property(self, "position:x", _base_pos.x - 5.0, 0.05)
 	tw.tween_property(self, "position:x", _base_pos.x, 0.05)
 
+	if _blocked_cross == null:
+		_create_blocked_cross()
 	_blocked_cross.visible = true
 	_blocked_cross.modulate = Color.WHITE
 	_blocked_cross.scale = Vector2(0.4, 0.4)
@@ -276,6 +281,8 @@ func play_blocker_flash() -> void:
 
 
 func set_hint_active(active: bool) -> void:
+	if active == _hint_active:
+		return
 	_hint_active = active
 	_hint_time = 0.0
 	if active:

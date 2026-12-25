@@ -8,6 +8,7 @@ extends Resource
 @export var display_name: String = ""
 @export var theme_tag: String = "general"
 @export var background_texture: Texture2D = null
+var background_path := ""
 @export var room_bounds: Rect2 = Rect2(Vector2(-520.0, -480.0), Vector2(1040.0, 1080.0))
 @export var floor_color: Color = Color(0.82, 0.65, 0.48)
 @export var wall_color: Color = Color(0.92, 0.80, 0.76)
@@ -19,6 +20,13 @@ extends Resource
 ## Danh sách hình chữ nhật nội thất trang trí tĩnh cho chế độ placeholder.
 @export var static_furniture_rects: Array[Rect2] = []
 @export var preferred_categories: Array[StringName] = []
+
+
+## Only the views that display a room hold its full-resolution texture.
+func load_background() -> Texture2D:
+	if background_texture != null or background_path.is_empty():
+		return background_texture
+	return ResourceLoader.load(background_path) as Texture2D
 
 
 func is_point_inside_spawn_zones(point: Vector2) -> bool:
