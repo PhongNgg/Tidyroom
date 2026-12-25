@@ -8,16 +8,97 @@ extends Control
 signal fill_pressed(slot_index: int)
 signal unlock_pressed()
 
+const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
+
 var slot_index: int = 0
 
 var _bin_container: Control
-var _bin_tex_rect: TextureRect
+var _bin_bg: BasketVectorBg
 var _fill_btn: Button
 var _fill_price: HBoxContainer
 var _fill_label: Label
 var _cat_label: Label
 var _count_label: Label
 var _unlock_btn: Button
+
+
+class BasketVectorBg extends Control:
+	var is_locked: bool = false:
+		set(value):
+			if is_locked != value:
+				is_locked = value
+				queue_redraw()
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w <= 20.0 or h <= 20.0:
+			return
+		var ci := get_canvas_item()
+		var s := minf(w / 310.0, h / 276.0)
+		var stroke := 5.5 * s
+		if is_locked:
+			_draw_locked(ci, w, h, s, stroke)
+		else:
+			_draw_open(ci, w, h, s, stroke)
+
+	func _draw_open(ci: RID, w: float, h: float, s: float, stroke: float) -> void:
+		# Soft drop shadow under basket body
+		RaisedStyle.draw_round_rect(ci, Rect2(w * 0.04, h * 0.36, w * 0.92, h * 0.62), 34.0 * s, Color(0.20, 0.07, 0.02, 0.24), Color(0.20, 0.07, 0.02, 0.34))
+		# Main orange basket body
+		var body_outer := Rect2(w * 0.03, h * 0.31, w * 0.94, h * 0.65)
+		RaisedStyle.draw_round_rect(ci, body_outer, 34.0 * s, Color("#6D2A05"), Color("#561F02"))
+		var body := body_outer.grow(-stroke)
+		RaisedStyle.draw_round_rect(ci, body, 29.0 * s, Color("#FFC74B"), Color("#E67208"))
+		# Subtle recessed front label panel
+		var inset_outer := Rect2(w * 0.095, h * 0.42, w * 0.81, h * 0.44)
+		RaisedStyle.draw_round_rect(ci, inset_outer, 20.0 * s, Color("#C95D07"), Color("#FFD97A"))
+		var inset := inset_outer.grow(-3.2 * s)
+		RaisedStyle.draw_round_rect(ci, inset, 17.0 * s, Color("#FFB333"), Color("#EC7C0C"))
+		# Dark recessed pill at bottom for counter "0/5"
+		var pill := Rect2(w * 0.23, h * 0.77, w * 0.54, h * 0.145)
+		RaisedStyle.draw_round_rect(ci, pill, 18.0 * s, Color("#B44A05"), Color("#873103"))
+		# Top overhanging rim + dark mouth opening
+		var rim_outer := Rect2(0.0, h * 0.21, w, h * 0.185)
+		RaisedStyle.draw_round_rect(ci, rim_outer, 24.0 * s, Color("#6D2A05"), Color("#561F02"))
+		var rim := rim_outer.grow(-stroke)
+		RaisedStyle.draw_round_rect(ci, rim, 19.0 * s, Color("#FFE89A"), Color("#E87E0B"))
+		var mouth := Rect2(w * 0.065, h * 0.255, w * 0.87, h * 0.095)
+		RaisedStyle.draw_round_rect(ci, mouth, 12.0 * s, Color("#883303"), Color("#C65A0A"))
+
+	func _draw_locked(ci: RID, w: float, h: float, s: float, stroke: float) -> void:
+		# Drop shadow
+		RaisedStyle.draw_round_rect(ci, Rect2(w * 0.04, h * 0.36, w * 0.92, h * 0.62), 34.0 * s, Color(0.20, 0.08, 0.02, 0.24), Color(0.20, 0.08, 0.02, 0.34))
+		# Chest body
+		var body_outer := Rect2(w * 0.03, h * 0.34, w * 0.94, h * 0.62)
+		RaisedStyle.draw_round_rect(ci, body_outer, 34.0 * s, Color("#6E320B"), Color("#562304"))
+		var body := body_outer.grow(-stroke)
+		RaisedStyle.draw_round_rect(ci, body, 29.0 * s, Color("#E9AB5D"), Color("#BD732C"))
+		# Chest lid
+		var lid_outer := Rect2(0.0, h * 0.21, w, h * 0.22)
+		RaisedStyle.draw_round_rect(ci, lid_outer, 24.0 * s, Color("#6E320B"), Color("#562304"))
+		var lid := lid_outer.grow(-stroke)
+		RaisedStyle.draw_round_rect(ci, lid, 19.0 * s, Color("#F6C987"), Color("#C98034"))
+		var gloss := Rect2(lid.position.x + 8.0 * s, lid.position.y + 4.0 * s, lid.size.x - 16.0 * s, lid.size.y * 0.42)
+		RaisedStyle.draw_round_rect(ci, gloss, 12.0 * s, Color("#FFF4D6E0"), Color("#FDE2AD80"))
+		# Center clasp plate + keyhole
+		var latch_w := w * 0.195
+		var latch_h := h * 0.205
+		var latch_outer := Rect2((w - latch_w) * 0.5, h * 0.32, latch_w, latch_h)
+		RaisedStyle.draw_round_rect(ci, latch_outer, 13.0 * s, Color("#5C2506"), Color("#4B1D04"))
+		var latch := latch_outer.grow(-stroke * 0.85)
+		RaisedStyle.draw_round_rect(ci, latch, 9.0 * s, Color("#FFF4D8"), Color("#D9A05B"))
+		var cx := latch.get_center().x
+		var cy := latch.position.y + latch.size.y * 0.40
+		var kr := 7.2 * s
+		draw_circle(Vector2(cx, cy), kr, Color("#4D1E04"), true, -1.0, true)
+		var stem := PackedVector2Array([
+			Vector2(cx - kr * 0.52, cy + kr * 0.3),
+			Vector2(cx + kr * 0.52, cy + kr * 0.3),
+			Vector2(cx + kr * 0.90, latch.end.y - 6.5 * s),
+			Vector2(cx - kr * 0.90, latch.end.y - 6.5 * s),
+		])
+		draw_colored_polygon(stem, Color("#4D1E04"))
 
 
 func _init(idx: int = 0) -> void:
@@ -35,12 +116,10 @@ func _build_ui() -> void:
 	_bin_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_bin_container)
 
-	_bin_tex_rect = TextureRect.new()
-	_bin_tex_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_bin_tex_rect.texture = UIThemeHelper.TEX_BIN_OPEN_ORANGE
-	_bin_tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bin_tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_bin_container.add_child(_bin_tex_rect)
+	_bin_bg = BasketVectorBg.new()
+	_bin_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bin_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bin_container.add_child(_bin_bg)
 
 	# Nút Fill cỡ lớn dễ chạm ngón tay đặt gọn vào tai trên của giỏ mở
 	_fill_btn = UIThemeHelper.make_video_button("Watch a video to fill this basket")
@@ -123,7 +202,7 @@ func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 	var unlocked: bool = bool(state_dict.get("unlocked", false))
 	var has_order: bool = bool(state_dict.get("has_order", false))
 
-	_bin_tex_rect.modulate = EconomyManager.get_selected_skin_tint()
+	_bin_bg.modulate = EconomyManager.get_selected_skin_tint()
 
 	if not unlocked:
 		_fill_btn.visible = false
@@ -131,14 +210,14 @@ func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 		_count_label.visible = false
 		_unlock_btn.visible = can_unlock_more
 		_unlock_btn.disabled = not can_unlock_more
-		_bin_tex_rect.texture = UIThemeHelper.TEX_BIN_LOCKED_ORANGE
+		_bin_bg.is_locked = true
 		_bin_container.modulate = Color.WHITE if can_unlock_more else Color(0.75, 0.75, 0.80, 0.55)
 		return
 
 	_unlock_btn.visible = false
 	_cat_label.visible = true
 	_count_label.visible = true
-	_bin_tex_rect.texture = UIThemeHelper.TEX_BIN_OPEN_ORANGE
+	_bin_bg.is_locked = false
 
 	if not has_order:
 		_fill_btn.visible = false

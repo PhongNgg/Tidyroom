@@ -32,6 +32,9 @@ func _build_ui() -> void:
 	sb.border_color = Color("#FFCA28")
 	sb.set_border_width_all(4)
 	sb.set_corner_radius_all(22)
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
 	sb.content_margin_left = 18
 	sb.content_margin_right = 20
 	sb.content_margin_top = 10

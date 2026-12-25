@@ -10,7 +10,11 @@ var _play_hud: Control
 var _victory_motion: Tween
 var _top_bar: HBoxContainer
 var _level_badge: Label
-var _tier_badge: Label
+var _lives_count_label: Label
+var _lives_timer_label: Label
+var _lives_plus_badge: Control
+var _last_lives_sec: int = -1
+var _last_lives_cnt: int = -1
 var _coin_toast_pill: PanelContainer
 var _coins_badge: Label
 var _basket_dock: HBoxContainer
@@ -56,6 +60,7 @@ const COMBO_WINDOW_SEC := 2.6
 func _ready() -> void:
 	_build_scene_tree()
 	EventBus.coins_changed.connect(_on_coins_changed)
+	EventBus.lives_changed.connect(_on_lives_changed)
 
 
 func _notification(what: int) -> void:
@@ -67,6 +72,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_refresh_lives_pill()
 	if _is_session_ended or _is_intro_locked or _is_transitioning or _level_data == null:
 		return
 	if _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible:
@@ -342,23 +348,92 @@ func _build_scene_tree() -> void:
 	header_v.add_child(_top_bar)
 
 	var lv_pill := PanelContainer.new()
+	lv_pill.custom_minimum_size = Vector2(0.0, 74.0)
 	lv_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lv_pill.add_theme_stylebox_override("panel", _make_pill(Color(0.24, 0.19, 0.22, 0.72), Color(1.0, 1.0, 1.0, 0.42), 2, 24))
 	_top_bar.add_child(lv_pill)
 	_level_badge = Label.new()
 	_level_badge.text = "Level 1"
-	UIThemeHelper.apply_game_label_style(_level_badge, 44, Color.WHITE, Color("#3B1C00"), 6, false)
+	_level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	UIThemeHelper.apply_game_label_style(_level_badge, 40, Color.WHITE, Color("#3B1C00"), 6, false)
 	lv_pill.add_child(_level_badge)
 
-	var tier_pill := PanelContainer.new()
-	tier_pill.name = "TierPill"
-	tier_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tier_pill.add_theme_stylebox_override("panel", _make_pill(Color("#F57C00"), Color.WHITE, 2, 18))
-	_top_bar.add_child(tier_pill)
-	_tier_badge = Label.new()
-	_tier_badge.text = "NORMAL"
-	UIThemeHelper.apply_game_label_style(_tier_badge, 32, Color.WHITE, Color("#5C2500"), 5, false)
-	tier_pill.add_child(_tier_badge)
+	# Pill Trái tim chuẩn Circle Games: kích thước cố định 236x74 đủ chứa tim + MM:SS + dấu '+', bằng chiều cao Level pill
+	var lives_btn := UIMotion.TouchButton.new()
+	lives_btn.name = "LivesPill"
+	lives_btn.custom_minimum_size = Vector2(236.0, 74.0)
+	lives_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	lives_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var lives_sb := _make_pill(Color("#FFF8EB"), Color("#FF9800"), 3, 24)
+	lives_sb.content_margin_left = 10
+	lives_sb.content_margin_right = 12
+	lives_sb.content_margin_top = 4
+	lives_sb.content_margin_bottom = 4
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		lives_btn.add_theme_stylebox_override(st, lives_sb)
+	lives_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	lives_btn.pressed.connect(func() -> void:
+		if _input_blocked():
+			return
+		AudioManager.play_sfx(&"click")
+		_clear_active_hint()
+		_hints.reset_idle()
+		_room_world.camera.input_enabled = false
+		_confirm_dialog.show_lives_info(func() -> void:
+			if not _is_session_ended and not _is_intro_locked:
+				_room_world.camera.input_enabled = true
+		)
+	)
+	_top_bar.add_child(lives_btn)
+
+	var lives_row := HBoxContainer.new()
+	lives_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lives_row.offset_left = 12.0
+	lives_row.offset_right = -12.0
+	lives_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	lives_row.add_theme_constant_override("separation", 8)
+	lives_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lives_btn.add_child(lives_row)
+
+	var heart_wrap := Control.new()
+	heart_wrap.custom_minimum_size = Vector2(52.0, 48.0)
+	heart_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	heart_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lives_row.add_child(heart_wrap)
+
+	var heart_ic := TextureRect.new()
+	heart_ic.material = UIThemeHelper.icon_filter
+	heart_ic.texture = preload("res://assets/sprites/ui/icon_heart_red.webp")
+	heart_ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	heart_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	heart_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	heart_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heart_wrap.add_child(heart_ic)
+
+	_lives_count_label = Label.new()
+	_lives_count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lives_count_label.offset_top = -2.0
+	_lives_count_label.text = "%d" % EconomyManager.lives
+	_lives_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lives_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_lives_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIThemeHelper.apply_game_label_style(_lives_count_label, 26, Color.WHITE, Color("#7F0000"), 5, false)
+	heart_wrap.add_child(_lives_count_label)
+
+	_lives_timer_label = Label.new()
+	_lives_timer_label.custom_minimum_size = Vector2(88.0, 0.0)
+	_lives_timer_label.text = "Full"
+	_lives_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lives_timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_lives_timer_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIThemeHelper.apply_game_label_style(_lives_timer_label, 30, Color("#6D3200"), Color.WHITE, 4, false)
+	lives_row.add_child(_lives_timer_label)
+
+	_lives_plus_badge = UIThemeHelper.make_green_plus_badge(30.0)
+	_lives_plus_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_lives_plus_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lives_plus_badge.visible = false
+	lives_row.add_child(_lives_plus_badge)
 
 	var top_spacer := Control.new()
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -488,17 +563,22 @@ func _build_scene_tree() -> void:
 	_settings_popup.restart_pressed.connect(_on_settings_restart_pressed)
 	_hud_layer.add_child(_settings_popup)
 
+	_confirm_dialog = ConfirmDialogUI.new()
+	_confirm_dialog.shop_requested.connect(func() -> void:
+		_shop_popup.open_popup(1)
+	)
+	_hud_layer.add_child(_confirm_dialog)
+
 	_shop_popup = ShopPopupUI.new()
 	_shop_popup.closed.connect(func() -> void:
 		if _fail_popup.visible:
 			_fail_popup.refresh_balance()
+		elif EconomyManager.lives <= 0 and _level_data != null:
+			show_out_of_lives_gate()
 		elif not _is_session_ended and not _is_intro_locked and not _settings_popup.visible and not _win_popup.visible and not _confirm_dialog.visible:
 			_room_world.camera.input_enabled = true
 	)
 	_hud_layer.add_child(_shop_popup)
-
-	_confirm_dialog = ConfirmDialogUI.new()
-	_hud_layer.add_child(_confirm_dialog)
 
 	# Lớp chuyển cảnh mượt giữa các màn (Next Level / Retry / Restart)
 	_fade_rect = ColorRect.new()
@@ -1154,14 +1234,33 @@ func _show_toast(msg: String, color: Color = Color("#B53248"), seconds: float = 
 
 func _refresh_header() -> void:
 	_level_badge.text = "Level %d" % _level_data.level_number
-	_tier_badge.text = _level_data.get_tier_label()
-	var tier_pill := _top_bar.get_node_or_null("TierPill") as PanelContainer
-	if tier_pill != null:
-		var show_tier := (_level_data.difficulty_tier == LevelData.DifficultyTier.HARD or _level_data.difficulty_tier == LevelData.DifficultyTier.SUPER_HARD)
-		tier_pill.visible = show_tier
-		if show_tier:
-			tier_pill.add_theme_stylebox_override("panel", _make_pill(_level_data.get_tier_color(), Color.WHITE, 2, 16))
 	_coins_badge.text = "%d" % EconomyManager.coins
+	_refresh_lives_pill(true)
+
+
+func _refresh_lives_pill(force: bool = false) -> void:
+	if _lives_count_label == null or _lives_timer_label == null:
+		return
+	var lives := EconomyManager.lives
+	var sec := EconomyManager.get_seconds_to_next_life()
+	if not force and lives == _last_lives_cnt and sec == _last_lives_sec:
+		return
+	_last_lives_cnt = lives
+	_last_lives_sec = sec
+	_lives_count_label.text = "%d" % lives
+	var is_full := lives >= EconomyManager.MAX_LIVES
+	if is_full:
+		_lives_timer_label.text = "Full"
+	else:
+		_lives_timer_label.text = "%02d:%02d" % [sec / 60, sec % 60]
+	if _lives_plus_badge != null:
+		_lives_plus_badge.visible = not is_full
+
+
+func _on_lives_changed(_new_lives: int) -> void:
+	_refresh_lives_pill(true)
+	if _confirm_dialog != null and _confirm_dialog.visible:
+		_confirm_dialog.refresh_lives_view()
 
 
 func _refresh_baskets_ui() -> void:
@@ -1191,6 +1290,9 @@ static func _make_pill(fill_col: Color, border_col: Color, bw: int, radius: int)
 	sb.border_color = border_col
 	sb.set_border_width_all(bw)
 	sb.set_corner_radius_all(radius)
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
 	sb.content_margin_top = 8

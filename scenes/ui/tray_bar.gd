@@ -5,10 +5,12 @@ extends HBoxContainer
 
 signal unlock_slot_pressed(slot_index: int)
 
+const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
 const TEX_OVERFLOW_BOX := preload("res://assets/sprites/ui/overflow_box_gold.webp")
+const TRAY_REF_SIZE := Vector2(920.0, 154.0)
 
 var _tray_root: Control
-var _tray_bg: TextureRect
+var _tray_bg: TrayVectorBg
 var _slot_containers: Array[Control] = []
 var _slot_icons: Array[TextureRect] = []
 var _slot_unlock_btns: Array[Button] = []
@@ -16,6 +18,40 @@ var _overflow_root: Control
 var _overflow_label: Label
 var _warning_pulse: bool = false
 var _pulse_time: float = 0.0
+
+
+class TrayVectorBg extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w <= 40.0 or h <= 20.0:
+			return
+		var ci := get_canvas_item()
+		var sx := w / TRAY_REF_SIZE.x
+		var sy := h / TRAY_REF_SIZE.y
+		var s := minf(sx, sy)
+		# Soft drop shadow
+		RaisedStyle.draw_round_rect(ci, Rect2(2.0 * sx, 8.0 * sy, w - 4.0 * sx, h - 6.0 * sy), 42.0 * s, Color(0.24, 0.09, 0.02, 0.22), Color(0.24, 0.09, 0.02, 0.34))
+		# Outer dark-brown border & golden-orange bevel frame
+		var outer := Rect2(0.0, 2.0 * sy, w, h - 10.0 * sy)
+		RaisedStyle.draw_round_rect(ci, outer, 42.0 * s, Color("#7A3306"), Color("#5C2202"))
+		var frame := outer.grow(-5.5 * s)
+		RaisedStyle.draw_round_rect(ci, frame, 36.0 * s, Color("#FFD460"), Color("#DA6C08"))
+		# Top glossy rim highlight
+		var gloss := Rect2(frame.position.x + 12.0 * sx, frame.position.y + 3.0 * sy, frame.size.x - 24.0 * sx, 16.0 * sy)
+		RaisedStyle.draw_round_rect(ci, gloss, 12.0 * s, Color("#FFF4C2D8"), Color("#FFE08220"))
+		# Inner recessed cream bed
+		var bed_outer := Rect2(19.0 * sx, 19.0 * sy, w - 38.0 * sx, h - 46.0 * sy)
+		RaisedStyle.draw_round_rect(ci, bed_outer, 28.0 * s, Color("#A45112"), Color("#FFE4AA"))
+		var bed := bed_outer.grow(-3.5 * s)
+		RaisedStyle.draw_round_rect(ci, bed, 24.0 * s, Color("#F6DFC2"), Color("#FFF7EB"))
+		# 7 recessed rounded slot wells aligned to exact cell anchors
+		for i in range(7):
+			var left := (42.0 + 121.0 * i) * sx
+			var well_outer := Rect2(left - 2.0 * sx, 31.0 * sy, 114.0 * sx, 81.0 * sy)
+			RaisedStyle.draw_round_rect(ci, well_outer, 16.0 * s, Color("#C9A582"), Color("#FFF7EB"))
+			var well := well_outer.grow(-3.0 * s)
+			RaisedStyle.draw_round_rect(ci, well, 13.0 * s, Color("#E7CCB0"), Color("#F6E6D3"))
 
 
 func _ready() -> void:
@@ -41,16 +77,14 @@ func _build_ui() -> void:
 	_tray_root.custom_minimum_size = Vector2(924.0, 158.0)
 	add_child(_tray_root)
 
-	_tray_bg = TextureRect.new()
+	_tray_bg = TrayVectorBg.new()
 	_tray_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_tray_bg.texture = UIThemeHelper.TEX_TRAY_ORANGE
-	_tray_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_tray_bg.stretch_mode = TextureRect.STRETCH_SCALE
+	_tray_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tray_root.add_child(_tray_bg)
 
 	# Slot bounds in the original 920 x 154 tray. Keep icons, touch targets
 	# and flight destinations aligned even when the overflow box appears.
-	var tray_size := _tray_bg.texture.get_size()
+	var tray_size := TRAY_REF_SIZE
 	for i in range(7):
 		var cell := Control.new()
 		var left := 42.0 + 121.0 * i

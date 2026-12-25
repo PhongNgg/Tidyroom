@@ -5,14 +5,15 @@ extends Camera2D
 
 signal tap_detected(world_pos: Vector2)
 signal gesture_started
+signal motion_changed(active: bool)
 
 const DEFAULT_ZOOM_MULTIPLIER := 1.75
 const MIN_ZOOM := 0.54
 const HUD_HEIGHT := 606.0
 const MAX_ZOOM := 3.20
 const TAP_DEADZONE_PX := 14.0
-const DRAG_FOLLOW_RATE := 34.0
-const INERTIA_DECEL := 7.5
+const ZOOM_SMOOTH_RATE := 20.0
+const INERTIA_DECEL := 8.8
 const TOP_REBOUND_MIN_PX := 24.0
 const TOP_REBOUND_MAX_PX := 52.0
 const MIN_FLING_SPEED := 75.0
@@ -44,31 +45,81 @@ var _mouse_down: bool = false
 var _mouse_start_pos: Vector2 = Vector2.ZERO
 
 var _target_pos: Vector2 = Vector2.ZERO
+var _pending_pan_screen: Vector2 = Vector2.ZERO
 var _pan_velocity: Vector2 = Vector2.ZERO
 var _last_drag_usec: int = 0
 var _drag_has_motion: bool = false
 var _pressed_top := false
+var _zoom_smoothing := false
+var _target_zoom: float = DEFAULT_ZOOM_MULTIPLIER
+var _zoom_anchor_screen := Vector2.ZERO
+var _motion_active := false
+
+
+func _set_motion_active(active: bool) -> void:
+	if _motion_active == active:
+		return
+	_motion_active = active
+	motion_changed.emit(active)
 
 
 func _ready() -> void:
 	_target_pos = position
+	_target_zoom = zoom.x
 	set_process(false)
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(reset_view.bind(false))
 
 
+func _flush_pending_pan(dt: float) -> bool:
+	if _pending_pan_screen.length_squared() <= 0.0001:
+		return false
+	var prev_pos := position
+	var delta_world := -_pending_pan_screen / maxf(zoom.x, 0.01)
+	_pending_pan_screen = Vector2.ZERO
+	var requested := prev_pos + delta_world
+	var clamped := clamp_world_pos(requested)
+	if not _drag_has_motion or delta_world.y != 0.0:
+		_pressed_top = requested.y < clamped.y and bg_world_rect.has_area()
+	position = clamped
+	_target_pos = clamped
+	force_update_scroll()
+
+	var inst_vel := (clamped - prev_pos) / clampf(dt, 0.004, 0.05)
+	if not _drag_has_motion:
+		_pan_velocity = inst_vel
+		_drag_has_motion = true
+	else:
+		_pan_velocity = _pan_velocity.lerp(inst_vel, 0.50)
+	if _pan_velocity.length() > MAX_FLING_SPEED:
+		_pan_velocity = _pan_velocity.normalized() * MAX_FLING_SPEED
+	return true
+
+
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
+	if _zoom_smoothing:
+		var z_alpha := 1.0 - exp(-ZOOM_SMOOTH_RATE * dt)
+		var next_z := lerpf(zoom.x, _target_zoom, z_alpha)
+		if absf(next_z - _target_zoom) <= 0.002:
+			next_z = _target_zoom
+			_zoom_smoothing = false
+		_apply_zoom_immediate(_zoom_anchor_screen, _zoom_anchor_screen, next_z)
+		if not _zoom_smoothing and not _is_dragging and _pan_velocity.length_squared() <= STOP_SPEED_SQ:
+			set_process(false)
+			_set_motion_active(false)
+		return
+
 	if _is_dragging and (_touches.size() == 1 or _mouse_down):
-		var alpha := 1.0 - exp(-DRAG_FOLLOW_RATE * dt)
-		position = clamp_world_pos(position.lerp(_target_pos, alpha))
-		if position.distance_squared_to(_target_pos) <= SNAP_EPS_SQ:
-			position = _target_pos
-		force_update_scroll()
+		if not _flush_pending_pan(dt):
+			if Time.get_ticks_usec() - _last_drag_usec > FLING_HOLD_CUTOFF_USEC:
+				_pan_velocity = Vector2.ZERO
+				set_process(false)
 		return
 
 	if _pan_velocity.length_squared() > STOP_SPEED_SQ:
-		var next_pos := _target_pos + _pan_velocity * dt
+		var idt := minf(delta, 0.1)
+		var next_pos := position + _pan_velocity * idt
 		var clamped := clamp_world_pos(next_pos)
 		if not is_equal_approx(clamped.x, next_pos.x):
 			_pan_velocity.x = 0.0
@@ -76,25 +127,18 @@ func _process(delta: float) -> void:
 			_pan_velocity.y = _top_rebound_speed() if next_pos.y < clamped.y else 0.0
 		_target_pos = clamped
 		position = clamped
-		_pan_velocity *= exp(-INERTIA_DECEL * dt)
+		_pan_velocity *= exp(-INERTIA_DECEL * idt)
 		force_update_scroll()
 		if _pan_velocity.length_squared() <= STOP_SPEED_SQ:
 			_pan_velocity = Vector2.ZERO
 			set_process(false)
-		return
-
-	if position.distance_squared_to(_target_pos) > SNAP_EPS_SQ:
-		var alpha := 1.0 - exp(-DRAG_FOLLOW_RATE * dt)
-		position = clamp_world_pos(position.lerp(_target_pos, alpha))
-		if position.distance_squared_to(_target_pos) <= SNAP_EPS_SQ:
-			position = _target_pos
-			set_process(false)
-		force_update_scroll()
+			_set_motion_active(false)
 		return
 
 	position = _target_pos
 	_pan_velocity = Vector2.ZERO
 	set_process(false)
+	_set_motion_active(false)
 
 
 func setup_bounds(bounds: Rect2, backdrop_rect: Rect2 = Rect2(), play_area: Rect2 = Rect2(), bottom_inset: float = 0.0) -> void:
@@ -143,10 +187,14 @@ func _cancel_input() -> void:
 	_mouse_down = false
 	_is_dragging = false
 	_pinch_start_dist = 0.0
+	_pending_pan_screen = Vector2.ZERO
 	_drag_has_motion = false
 	_pan_velocity = Vector2.ZERO
 	_target_pos = position
+	_zoom_smoothing = false
+	_target_zoom = zoom.x
 	set_process(false)
+	_set_motion_active(false)
 	_stop_focus()
 
 
@@ -205,7 +253,7 @@ func _minimum_zoom(view_height: float) -> float:
 	return maxf(MIN_ZOOM, view_height / bg_world_rect.size.y)
 
 
-func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
+func _apply_zoom_immediate(before: Vector2, after: Vector2, new_zoom: float) -> void:
 	_pressed_top = false
 	var view_size := get_viewport_rect().size
 	var center := view_size * 0.5
@@ -213,32 +261,37 @@ func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
 	zoom = Vector2.ONE * clampf(new_zoom, _minimum_zoom(view_size.y), MAX_ZOOM)
 	position = clamp_world_pos(anchor - (after - center) / zoom)
 	_target_pos = position
+	force_update_scroll()
+
+
+func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
+	_zoom_smoothing = false
+	_pending_pan_screen = Vector2.ZERO
 	_pan_velocity = Vector2.ZERO
+	_apply_zoom_immediate(before, after, new_zoom)
+	_target_zoom = zoom.x
 	set_process(false)
+
+
+func _smooth_zoom_at(screen_pos: Vector2, factor: float) -> void:
+	var view_size := get_viewport_rect().size
+	var base := _target_zoom if _zoom_smoothing else zoom.x
+	_target_zoom = clampf(base * factor, _minimum_zoom(view_size.y), MAX_ZOOM)
+	_zoom_anchor_screen = screen_pos
+	_zoom_smoothing = true
+	_pending_pan_screen = Vector2.ZERO
+	_pan_velocity = Vector2.ZERO
+	_set_motion_active(true)
+	set_process(true)
 
 
 func _apply_pan_delta(screen_rel: Vector2) -> void:
 	if screen_rel.length_squared() <= 0.0001:
 		return
-	var delta_world := -screen_rel / maxf(zoom.x, 0.01)
-	var requested := _target_pos + delta_world
-	var next_target := clamp_world_pos(requested)
-	if not _drag_has_motion or delta_world.y != 0.0:
-		_pressed_top = requested.y < next_target.y and bg_world_rect.has_area()
-	var applied := next_target - _target_pos
-	_target_pos = next_target
-
-	var now := Time.get_ticks_usec()
-	var dt_sec := clampf(float(now - _last_drag_usec) * 0.000001, 0.008, 0.06)
-	_last_drag_usec = now
-	var inst_vel := applied / dt_sec
-	if not _drag_has_motion:
-		_pan_velocity = inst_vel
-		_drag_has_motion = true
-	else:
-		_pan_velocity = _pan_velocity.lerp(inst_vel, 0.45)
-	if _pan_velocity.length() > MAX_FLING_SPEED:
-		_pan_velocity = _pan_velocity.normalized() * MAX_FLING_SPEED
+	_zoom_smoothing = false
+	_pending_pan_screen += screen_rel
+	_last_drag_usec = Time.get_ticks_usec()
+	_set_motion_active(true)
 	set_process(true)
 
 
@@ -252,6 +305,7 @@ func _top_rebound_speed() -> float:
 
 
 func _begin_inertia_if_fast() -> void:
+	_flush_pending_pan(0.016)
 	var idle_usec := Time.get_ticks_usec() - _last_drag_usec
 	if not _drag_has_motion or idle_usec > FLING_HOLD_CUTOFF_USEC or _pan_velocity.length() < MIN_FLING_SPEED:
 		_pan_velocity = Vector2.ZERO
@@ -262,13 +316,12 @@ func _begin_inertia_if_fast() -> void:
 	if _pan_velocity != Vector2.ZERO:
 		# Tiếp nối mượt ngay từ vị trí hiện tại để không bị giật khung khi nhấc tay
 		_target_pos = position
+		_set_motion_active(true)
 		set_process(true)
 	else:
-		if position.distance_squared_to(_target_pos) > SNAP_EPS_SQ:
-			set_process(true)
-		else:
-			position = _target_pos
-			set_process(false)
+		position = _target_pos
+		set_process(false)
+		_set_motion_active(false)
 	_drag_has_motion = false
 
 
@@ -299,10 +352,12 @@ func _input(event: InputEvent) -> void:
 			if was_dragging and not event.canceled:
 				_begin_inertia_if_fast()
 			else:
+				_pending_pan_screen = Vector2.ZERO
 				_pan_velocity = Vector2.ZERO
 				_target_pos = position
 				_drag_has_motion = false
 				set_process(false)
+				_set_motion_active(false)
 		if tap and event.position.y >= _hud_bottom and event.position.distance_to(_touch_start_pos) < TAP_DEADZONE_PX:
 			_handle_tap_screen_pos(event.position)
 	elif event is InputEventScreenDrag and _touches.has(event.index):
@@ -320,6 +375,7 @@ func _input(event: InputEvent) -> void:
 			var pts := _touches.values()
 			var midpoint: Vector2 = (pts[0] + pts[1]) * 0.5
 			var distance: float = pts[0].distance_to(pts[1])
+			_set_motion_active(true)
 			_zoom_at(_pinch_center, midpoint, _pinch_start_zoom * distance / _pinch_start_dist)
 			_pinch_center = midpoint
 
@@ -365,9 +421,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_process(false)
 			gesture_started.emit()
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
-			_zoom_at(ev.position, ev.position, zoom.x * 1.12)
+			_smooth_zoom_at(ev.position, 1.12)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
-			_zoom_at(ev.position, ev.position, zoom.x * 0.89)
+			_smooth_zoom_at(ev.position, 0.89)
 		elif ev.button_index == MOUSE_BUTTON_LEFT:
 			if ev.pressed:
 				_mouse_down = true

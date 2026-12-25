@@ -149,6 +149,9 @@ static func make_game_banner_style(
 	sb.border_width_top = 4
 	sb.border_width_bottom = 7
 	sb.set_corner_radius_all(radius)
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
 	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.24)
 	sb.shadow_size = 5
 	sb.shadow_offset = Vector2(0.0, 3.0)
@@ -200,22 +203,105 @@ static func make_close_button(btn_size: float = 104.0) -> Button:
 	return btn
 
 
-static func make_settings_circle_button(btn_size: float = 84.0) -> TextureButton:
-	var btn := UIMotion.TouchIcon.new()
-	btn.texture_normal = TEX_BTN_SETTINGS_CIRCLE
-	btn.ignore_texture_size = true
-	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+class CircleVectorIcon extends Control:
+	var kind: String = "settings"
+
+	func _init(icon_kind: String) -> void:
+		kind = icon_kind
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.5
+		if kind == "settings":
+			_draw_gear(c, r)
+		else:
+			_draw_cart(c, r)
+
+	func _draw_gear(c: Vector2, r: float) -> void:
+		var col := Color.WHITE
+		var shade := Color("#A84B0645")
+		for pass_idx in [0, 1]:
+			var off := Vector2(0.0, r * 0.06) if pass_idx == 0 else Vector2.ZERO
+			var fill := shade if pass_idx == 0 else col
+			var center := c + off
+			var teeth := 8
+			var inner_r := r * 0.34
+			var outer_r := r * 0.50
+			var tooth_len := r * 0.14
+			var tooth_hw := r * 0.095
+			for i in range(teeth):
+				var ang := float(i) * TAU / float(teeth)
+				var dir := Vector2.from_angle(ang)
+				var perp := Vector2(-dir.y, dir.x)
+				var a := center + dir * (outer_r - r * 0.04)
+				var b := center + dir * (outer_r + tooth_len)
+				var quad := PackedVector2Array([
+					a - perp * (tooth_hw * 1.15),
+					a + perp * (tooth_hw * 1.15),
+					b + perp * (tooth_hw * 0.85),
+					b - perp * (tooth_hw * 0.85),
+				])
+				draw_colored_polygon(quad, fill)
+			draw_circle(center, outer_r, fill, true, -1.0, true)
+			if pass_idx == 1:
+				draw_circle(center, inner_r * 0.64, Color("#EA7907"), true, -1.0, true)
+
+	func _draw_cart(c: Vector2, r: float) -> void:
+		var col := Color.WHITE
+		var shade := Color("#A84B0645")
+		for pass_idx in [0, 1]:
+			var off := Vector2(0.0, r * 0.06) if pass_idx == 0 else Vector2.ZERO
+			var fill := shade if pass_idx == 0 else col
+			var o := c + off
+			var w := r * 0.105
+			# Handle bar
+			var h0 := o + Vector2(-r * 0.42, -r * 0.28)
+			var h1 := o + Vector2(-r * 0.26, -r * 0.28)
+			var h2 := o + Vector2(-r * 0.16, r * 0.16)
+			var h3 := o + Vector2(r * 0.34, r * 0.16)
+			draw_line(h0, h1, fill, w, true)
+			draw_line(h1, h2, fill, w, true)
+			draw_line(h2, h3, fill, w, true)
+			draw_circle(h0, w * 0.5, fill, true, -1.0, true)
+			# Solid angled cart basket
+			var basket := PackedVector2Array([
+				o + Vector2(-r * 0.23, -r * 0.16),
+				o + Vector2(r * 0.42, -r * 0.16),
+				o + Vector2(r * 0.33, r * 0.14),
+				o + Vector2(-r * 0.15, r * 0.14),
+			])
+			draw_colored_polygon(basket, fill)
+			# Two round wheels
+			draw_circle(o + Vector2(-r * 0.09, r * 0.31), r * 0.088, fill, true, -1.0, true)
+			draw_circle(o + Vector2(r * 0.25, r * 0.31), r * 0.088, fill, true, -1.0, true)
+
+
+static func _make_circle_vector_button(btn_size: float, icon_kind: String, a11y_name: String) -> Button:
+	var btn := UIMotion.TouchButton.new()
 	btn.custom_minimum_size = Vector2(btn_size, btn_size)
+	btn.accessibility_name = a11y_name
+	var r := btn_size * 0.5
+	var normal := RaisedStyle.new(AMBER, r, 5.0, 6.0, 5.0, 0.0, 0.0, true)
+	var pressed := RaisedStyle.new(AMBER, r, 5.0, 6.0, 2.0, 0.0, 0.0, true)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", normal)
+	btn.add_theme_stylebox_override("pressed", pressed)
+	btn.add_theme_stylebox_override("disabled", RaisedStyle.new(OFF, r, 5.0, 6.0, 5.0, 0.0, 0.0, true))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var icon := CircleVectorIcon.new(icon_kind)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.offset_bottom = -3.0
+	btn.add_child(icon)
 	return btn
 
 
-static func make_shop_circle_button(btn_size: float = 104.0) -> TextureButton:
-	var btn := UIMotion.TouchIcon.new()
-	btn.texture_normal = TEX_BTN_SHOP_CIRCLE
-	btn.ignore_texture_size = true
-	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	btn.custom_minimum_size = Vector2(btn_size, btn_size)
-	return btn
+static func make_settings_circle_button(btn_size: float = 84.0) -> Button:
+	return _make_circle_vector_button(btn_size, "settings", "Settings")
+
+
+static func make_shop_circle_button(btn_size: float = 104.0) -> Button:
+	return _make_circle_vector_button(btn_size, "shop", "Shop")
 
 
 static func make_framed_mascot(mascot_tex: Texture2D, box_size: float = 104.0, use_blue_frame: bool = true) -> Control:
@@ -239,6 +325,7 @@ static func make_framed_mascot(mascot_tex: Texture2D, box_size: float = 104.0, u
 	var frame := TextureRect.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.texture = TEX_FRAME_AVATAR_BLUE if use_blue_frame else TEX_FRAME_AVATAR_GOLD
+	frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,6 +343,9 @@ static func make_tidy_white_pill(min_w: float = 152.0, min_h: float = 54.0) -> P
 	sb.border_color = Color(0.75, 0.80, 0.88, 0.9)
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(22)
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
 	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
 	sb.shadow_size = 5
 	sb.shadow_offset = Vector2(0.0, 3.0)
@@ -275,6 +365,9 @@ static func make_green_plus_badge(sz: float = 34.0) -> PanelContainer:
 	sb.border_color = Color.WHITE
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(int(sz * 0.5))
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
 	badge.add_theme_stylebox_override("panel", sb)
 	var l := Label.new()
 	l.text = "+"

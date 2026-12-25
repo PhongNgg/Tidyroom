@@ -33,11 +33,10 @@ var _occ_tween: Tween = null
 
 
 static func _get_shared_material(depth: int) -> ShaderMaterial:
-	if HIGHLIGHT_SHADER == null:
+	if depth <= 0 or HIGHLIGHT_SHADER == null:
 		return null
 	if _shared_depth_mats.is_empty():
 		var presets := [
-			[1.0, 0.0],
 			[0.70, 0.26],
 			[0.56, 0.38],
 		]
@@ -48,7 +47,7 @@ static func _get_shared_material(depth: int) -> ShaderMaterial:
 			mat.set_shader_parameter("dim_factor", preset[0])
 			mat.set_shader_parameter("desaturate", preset[1])
 			_shared_depth_mats.append(mat)
-	return _shared_depth_mats[clampi(depth, 0, _shared_depth_mats.size() - 1)]
+	return _shared_depth_mats[clampi(depth - 1, 0, _shared_depth_mats.size() - 1)]
 
 
 func _ensure_unique_material() -> ShaderMaterial:
@@ -72,9 +71,7 @@ func _maybe_restore_shared_material() -> void:
 		if _unique_mat != null and not _hint_active and _flash_amount <= 0.0:
 			_unique_mat.set_shader_parameter("highlight_strength", 0.0)
 		return
-	var shared := _get_shared_material(burial_depth)
-	if shared != null:
-		_sprite.material = shared
+	_sprite.material = _get_shared_material(burial_depth)
 
 
 func _ready() -> void:
@@ -106,10 +103,8 @@ func setup(data: PlacedItemData, def: ItemDef, draw_rank: int = 0) -> void:
 			_shadow_sprite = body.duplicate() as Sprite2D
 		_shadow_sprite.position = Vector2(5.0, 8.0).rotated(-rotation)
 		_shadow_sprite.modulate = Color(0.05, 0.03, 0.08, 0.28)
-		var shared_base := _get_shared_material(0)
-		if shared_base != null:
-			_shadow_sprite.material = shared_base
-			_sprite.material = shared_base
+		_shadow_sprite.material = null
+		_sprite.material = null
 		add_child(_shadow_sprite)
 		add_child(_sprite)
 

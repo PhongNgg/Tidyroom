@@ -167,6 +167,9 @@ func _build_ui() -> void:
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("#F0CC8E")
 	track.set_corner_radius_all(9)
+	track.corner_detail = 12
+	track.anti_aliasing = true
+	track.anti_aliasing_size = 1.5
 	track.content_margin_left = 7
 	track.content_margin_right = 7
 	bar.add_theme_stylebox_override("scroll", track)

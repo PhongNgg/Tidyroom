@@ -2,7 +2,9 @@ class_name ConfirmDialogUI
 extends Control
 ## Hộp thoại xác nhận dùng chung cho:
 ## 1. Confirm Lose 1 Life (khi Give Up, Restart hoặc Quit về Home sau khi đã đi nước).
-## 2. Out of Lives (khi hết tim: hiển thị đếm ngược hồi tim + mua hồi 5 tim bằng Coins).
+## 2. Out of Lives / Lives Info (hiển thị đếm ngược hồi tim 30 phút/tim + mua hồi đầy 5 tim bằng Coins).
+
+signal shop_requested()
 
 const TEX_HEART := preload("res://assets/sprites/ui/icon_heart_red.webp")
 
@@ -15,9 +17,11 @@ var _primary_btn: Button
 var _secondary_btn: Button
 var _close_btn: Button
 
-var _mode: String = "" # "lose_life" | "out_of_lives"
+var _mode: String = "" # "lose_life" | "out_of_lives" | "lives_info"
 var _on_confirm: Callable = Callable()
 var _on_cancel: Callable = Callable()
+var _last_rendered_sec: int = -1
+var _last_rendered_lives: int = -1
 
 
 func _ready() -> void:
@@ -27,18 +31,22 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not visible or _mode != "out_of_lives":
+	if not visible or (_mode != "out_of_lives" and _mode != "lives_info"):
 		return
 	EconomyManager.refresh_life_regeneration()
-	if EconomyManager.lives > 0:
-		_heart_badge_label.text = "%d/%d" % [EconomyManager.lives, EconomyManager.MAX_LIVES]
-		_body_label.text = "A life has regenerated! You're ready to play."
-		_primary_btn.text = "Play Now!"
-		_hint_label.visible = false
-	else:
-		var sec := EconomyManager.get_seconds_to_next_life()
-		_heart_badge_label.text = "0/%d" % EconomyManager.MAX_LIVES
-		_body_label.text = "Next free life in %02d:%02d\nRefill all 5 lives to keep tidying!" % [sec / 60, sec % 60]
+	var sec := EconomyManager.get_seconds_to_next_life()
+	if sec != _last_rendered_sec or EconomyManager.lives != _last_rendered_lives:
+		refresh_lives_view()
+
+
+static func _format_duration(total_sec: int) -> String:
+	var s := maxi(0, total_sec)
+	var h := s / 3600
+	var m := (s % 3600) / 60
+	var rem := s % 60
+	if h > 0:
+		return "%dh %02dm" % [h, m]
+	return "%02d:%02d" % [m, rem]
 
 
 func _build_ui() -> void:
@@ -118,6 +126,7 @@ func _build_ui() -> void:
 
 	# 3 nút chuẩn cỡ lớn POPUP_BTN_SIZE (620x138), viền trắng nổi
 	_primary_btn = UIThemeHelper.make_popup_button("Keep Playing", UIThemeHelper.ACTION, 40)
+	_primary_btn.add_theme_constant_override("icon_max_width", 46)
 	_primary_btn.pressed.connect(_on_primary_pressed)
 	v.add_child(_primary_btn)
 
@@ -143,8 +152,11 @@ func show_lose_life_confirm(
 	_on_cancel = on_cancel
 	_heart_badge_label.text = "-1"
 	_title_label.text = title_txt
+	UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#FF5252"), Color("#7F0000"), 9, true)
 	_body_label.text = body_txt
 	_hint_label.visible = false
+	_primary_btn.visible = true
+	_primary_btn.icon = null
 	_primary_btn.modulate = Color.WHITE
 	_primary_btn.text = cancel_txt
 	_secondary_btn.text = confirm_txt
@@ -157,20 +169,87 @@ func show_out_of_lives(on_refilled: Callable = Callable(), on_closed: Callable =
 	_mode = "out_of_lives"
 	_on_confirm = on_refilled
 	_on_cancel = on_closed
+	refresh_lives_view()
+	_open_animated()
+
+
+func show_lives_info(on_closed: Callable = Callable()) -> void:
+	_mode = "lives_info"
+	_on_confirm = on_closed
+	_on_cancel = on_closed
+	refresh_lives_view()
+	_open_animated()
+
+
+func refresh_lives_view() -> void:
+	if _mode != "out_of_lives" and _mode != "lives_info":
+		return
 	EconomyManager.refresh_life_regeneration()
+	var lives := EconomyManager.lives
+	var max_lives := EconomyManager.MAX_LIVES
 	var sec := EconomyManager.get_seconds_to_next_life()
-	_heart_badge_label.text = "%d/%d" % [EconomyManager.lives, EconomyManager.MAX_LIVES]
-	_title_label.text = "Out of Lives!"
-	_body_label.text = "Next free life in %02d:%02d\nRefill all 5 lives to keep tidying!" % [sec / 60, sec % 60]
-	var can_buy := EconomyManager.can_afford(EconomyManager.COST_REFILL_LIVES)
-	_primary_btn.text = "Refill 5 Lives (%d)" % EconomyManager.COST_REFILL_LIVES
-	_primary_btn.modulate = Color.WHITE if can_buy else Color(0.72, 0.72, 0.72, 0.90)
-	_hint_label.visible = not can_buy
-	_hint_label.text = "Not enough Coins (%d / %d)" % [EconomyManager.coins, EconomyManager.COST_REFILL_LIVES]
+	_last_rendered_sec = sec
+	_last_rendered_lives = lives
+	_heart_badge_label.text = "%d/%d" % [lives, max_lives]
 	_secondary_btn.visible = false
 	_close_btn.visible = true
+
+	if _mode == "out_of_lives" and lives > 0:
+		_title_label.text = "Life Ready!"
+		UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#66E85A"), Color("#14521D"), 9, true)
+		_body_label.text = "A life has regenerated! You're ready to play."
+		_primary_btn.visible = true
+		_primary_btn.icon = null
+		_primary_btn.text = "Play Now!"
+		_primary_btn.modulate = Color.WHITE
+		_hint_label.visible = false
+		_close_btn.text = "Close"
+		return
+
+	if lives >= max_lives:
+		_title_label.text = "Lives Full!"
+		UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#66E85A"), Color("#14521D"), 9, true)
+		_body_label.text = "You have all %d/%d lives ready.\n1 free life regenerates every 30 min." % [lives, max_lives]
+		_primary_btn.visible = false
+		_hint_label.visible = false
+		_close_btn.text = "Awesome!"
+		return
+
+	var missing := max_lives - lives
+	var total_sec := sec + (missing - 1) * EconomyManager.LIFE_REGEN_SECONDS
+	if _mode == "out_of_lives":
+		_title_label.text = "Out of Lives!"
+		UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#FF5252"), Color("#7F0000"), 9, true)
+	else:
+		_title_label.text = "Lives"
+		UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#FF7043"), Color("#7F1D00"), 9, true)
+
+	if missing > 1:
+		_body_label.text = "Next free life in %02d:%02d\nFull %d/%d in %s (1 life / 30 min)" % [
+			sec / 60, sec % 60, max_lives, max_lives, _format_duration(total_sec)
+		]
+	else:
+		_body_label.text = "Next free life in %02d:%02d\n(1 free life every 30 min)" % [sec / 60, sec % 60]
+
+	var cost := EconomyManager.get_refill_lives_cost()
+	var can_buy := EconomyManager.can_afford(cost)
+	_primary_btn.visible = true
+	_primary_btn.icon = UIThemeHelper.TEX_COIN
+	if missing >= max_lives:
+		_primary_btn.text = "Refill %d Lives  %d" % [max_lives, cost]
+	elif missing == 1:
+		_primary_btn.text = "Refill +1 Life  %d" % cost
+	else:
+		_primary_btn.text = "Refill +%d Lives  %d" % [missing, cost]
+	_primary_btn.modulate = Color.WHITE if can_buy else Color(0.95, 0.88, 0.78, 0.95)
+	_hint_label.visible = true
+	if can_buy:
+		_hint_label.text = "Your Coins: %d" % EconomyManager.coins
+		_hint_label.add_theme_color_override("font_color", Color("#2E7D32"))
+	else:
+		_hint_label.text = "Not enough Coins (%d / %d) — Tap to visit Shop" % [EconomyManager.coins, cost]
+		_hint_label.add_theme_color_override("font_color", Color("#D84315"))
 	_close_btn.text = "Close"
-	_open_animated()
 
 
 func hide_dialog() -> void:
@@ -189,9 +268,9 @@ func _on_primary_pressed() -> void:
 	if _mode == "lose_life":
 		var cb := _on_cancel
 		UIMotion.dismiss(self, _card, cb)
-	elif _mode == "out_of_lives":
+	elif _mode == "out_of_lives" or _mode == "lives_info":
 		EconomyManager.refresh_life_regeneration()
-		if EconomyManager.lives > 0:
+		if _mode == "out_of_lives" and EconomyManager.lives > 0:
 			var cb_ready := _on_confirm
 			UIMotion.dismiss(self, _card, cb_ready)
 			return
@@ -200,12 +279,11 @@ func _on_primary_pressed() -> void:
 			var cb := _on_confirm
 			UIMotion.dismiss(self, _card, cb)
 		else:
-			AudioManager.play_sfx(&"blocked")
-			_hint_label.visible = true
-			_hint_label.text = "Need %d Coins! (You have %d)" % [EconomyManager.COST_REFILL_LIVES, EconomyManager.coins]
-			_hint_label.modulate = Color(1.0, 0.3, 0.2)
-			var tw := create_tween()
-			tw.tween_property(_hint_label, "modulate", Color.WHITE, 0.25)
+			AudioManager.play_sfx(&"click")
+			UIMotion.dismiss(self, _card, func() -> void:
+				_mode = ""
+				shop_requested.emit()
+			)
 
 
 func _on_secondary_pressed() -> void:

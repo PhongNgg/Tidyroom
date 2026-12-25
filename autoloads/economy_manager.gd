@@ -6,7 +6,8 @@ const LIFE_REGEN_SECONDS := 1800 # 30 phút hồi 1 tim
 
 const COST_PLAY_ON_3_SLOTS := 900
 const COST_PLAY_ON_1_SLOT := 350
-const COST_REFILL_LIVES := 900
+const COST_PER_LIFE := 180
+const COST_REFILL_LIVES := MAX_LIVES * COST_PER_LIFE
 const COST_FILL_BASKET := 350
 
 const SKIN_CATALOG := [
@@ -87,6 +88,7 @@ func refresh_life_regeneration() -> void:
 			next_life_regen_unix = 0
 	if changed:
 		_persist()
+		EventBus.lives_changed.emit(lives)
 
 
 func add_coins(amount: int) -> void:
@@ -133,6 +135,7 @@ func refill_all_lives_free() -> void:
 	lives = MAX_LIVES
 	next_life_regen_unix = 0
 	_persist()
+	EventBus.lives_changed.emit(lives)
 
 
 func get_selected_skin_tint() -> Color:
@@ -151,17 +154,23 @@ func consume_life() -> bool:
 	if was_full:
 		next_life_regen_unix = int(Time.get_unix_time_from_system()) + LIFE_REGEN_SECONDS
 	_persist()
+	EventBus.lives_changed.emit(lives)
 	return true
+
+
+func get_refill_lives_cost() -> int:
+	return maxi(0, MAX_LIVES - lives) * COST_PER_LIFE
 
 
 func refill_all_lives_with_coins() -> bool:
 	if lives >= MAX_LIVES:
 		return true
-	if not spend_coins(COST_REFILL_LIVES):
+	if not spend_coins(get_refill_lives_cost()):
 		return false
 	lives = MAX_LIVES
 	next_life_regen_unix = 0
 	_persist()
+	EventBus.lives_changed.emit(lives)
 	return true
 
 

@@ -11,6 +11,7 @@ var room_items: Dictionary = {} # instance_id -> RoomItem
 var _blueprint: RoomBlueprint = null
 var _backdrop_rect: ColorRect = null
 var _bg_sprite: Sprite2D = null
+var _bg_mat: ShaderMaterial = null
 var _pending_background := ""
 var _sheen_rect: ColorRect = null
 var _sheen_mat: ShaderMaterial = null
@@ -30,6 +31,7 @@ func _ready() -> void:
 	camera.enabled = true
 	add_child(camera)
 	camera.tap_detected.connect(_on_camera_tap)
+	camera.motion_changed.connect(_on_camera_motion_changed)
 
 	items_container = Node2D.new()
 	items_container.name = "ItemsContainer"
@@ -99,9 +101,9 @@ func load_room(
 		_bg_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var bg_shader := load("res://shaders/room_backdrop_sharp.gdshader") as Shader
 		if bg_shader != null:
-			var bg_mat := ShaderMaterial.new()
-			bg_mat.shader = bg_shader
-			_bg_sprite.material = bg_mat
+			_bg_mat = ShaderMaterial.new()
+			_bg_mat.shader = bg_shader
+			_bg_sprite.material = _bg_mat
 		_bg_sprite.z_index = -100
 		add_child(_bg_sprite)
 		var scaled_sz := tex_sz * bg_scale
@@ -119,6 +121,7 @@ func load_room(
 
 	var use_filter := not active_filter.is_empty()
 	var draw_rank := 0
+	var pop_layers: Dictionary = {} # layer_index -> Array[[RoomItem, Vector2]]
 	for pi in ordered_items:
 		if use_filter and not active_filter.has(pi.instance_id):
 			continue
@@ -136,13 +139,17 @@ func load_room(
 		node.sync_graph(graph, false, blueprint)
 		room_items[pi.instance_id] = node
 
-		# Pop-in nhẹ theo tầng tạo cảm giác sống động khi vào màn
+		# Gom pop-in theo tầng (1 Tween/tầng thay vì ~250 Tween riêng lẻ)
 		var target_scale := node.scale
 		node.scale = target_scale * 0.72
-		var delay := float(pi.layer_index) * 0.035
-		var tw := node.create_tween()
-		tw.tween_interval(delay)
-		tw.tween_property(node, "scale", target_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		(pop_layers.get_or_add(pi.layer_index, []) as Array).append([node, target_scale])
+
+	for layer_idx: int in pop_layers.keys():
+		var entries: Array = pop_layers[layer_idx]
+		var tw := create_tween().set_parallel(true)
+		var delay := float(layer_idx) * 0.035
+		for entry: Array in entries:
+			tw.tween_property(entry[0], "scale", entry[1], 0.18).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	var banner := TutorialOverlayUI.BANNER_INSET if level_data.level_number <= 4 else 0.0
 	camera.setup_bounds(blueprint.room_bounds, bg_world_rect, play_area.grow(20.0), banner)
@@ -170,7 +177,13 @@ func clear_room() -> void:
 	if _bg_sprite != null and is_instance_valid(_bg_sprite):
 		_bg_sprite.queue_free()
 		_bg_sprite = null
+	_bg_mat = null
 	_sheen_rect.visible = false
+
+
+func _on_camera_motion_changed(active: bool) -> void:
+	if _bg_mat != null:
+		_bg_mat.set_shader_parameter("sharpness", 0.0 if active else 0.22)
 
 
 func world_to_screen(world_pos: Vector2) -> Vector2:

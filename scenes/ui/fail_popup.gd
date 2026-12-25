@@ -27,6 +27,29 @@ var _btn_clear_3: BaseButton
 var _btn_clear_1: BaseButton
 var _hold_btn: Button
 var _hold_tween: Tween
+var _last_lives_sec: int = -1
+var _last_lives_cnt: int = -1
+
+
+func _process(_delta: float) -> void:
+	if not visible or _try_again_card == null or not _try_again_card.visible:
+		return
+	EconomyManager.refresh_life_regeneration()
+	var sec := EconomyManager.get_seconds_to_next_life()
+	if sec != _last_lives_sec or EconomyManager.lives != _last_lives_cnt:
+		_refresh_try_again_lives()
+
+
+func _refresh_try_again_lives() -> void:
+	var lives := EconomyManager.lives
+	var max_lives := EconomyManager.MAX_LIVES
+	var sec := EconomyManager.get_seconds_to_next_life()
+	_last_lives_sec = sec
+	_last_lives_cnt = lives
+	if lives >= max_lives:
+		_try_again_lives_label.text = "Lives: %d/%d (Full)" % [lives, max_lives]
+	else:
+		_try_again_lives_label.text = "Lives: %d/%d  ·  +1 in %02d:%02d" % [lives, max_lives, sec / 60, sec % 60]
 var _mini_tray_hbox: HBoxContainer
 var _overflow_box_label: Label
 var _close_btn: BaseButton
@@ -363,7 +386,7 @@ func show_try_again(level_number: int) -> void:
 	_content_root.modulate.a = 1.0
 	refresh_balance()
 	_try_again_sub_label.text = "Level %d — Ready to give it another shot?" % level_number
-	_try_again_lives_label.text = "Lives left: %d/%d" % [EconomyManager.lives, EconomyManager.MAX_LIVES]
+	_refresh_try_again_lives()
 	UIMotion.enter(_try_again_card)
 
 
@@ -464,6 +487,9 @@ static func _make_style(fill_col: Color, border_col: Color, bw: int, radius: int
 	sb.border_color = border_col
 	sb.set_border_width_all(bw)
 	sb.set_corner_radius_all(radius)
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
 	sb.content_margin_top = 8

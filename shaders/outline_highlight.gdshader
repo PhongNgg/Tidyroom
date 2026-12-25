@@ -18,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	#include "res://shaders/sprite_filter.gdshaderinc"
+	vec4 tex = texture(TEXTURE, UV);
 	vec3 rgb = tex.rgb;
 
 	// Làm tối & giảm bão hòa nhẹ theo chiều sâu che khuất (chỉ chạy khi vật bị đè)
