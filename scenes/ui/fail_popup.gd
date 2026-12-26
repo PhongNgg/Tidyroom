@@ -166,6 +166,9 @@ func _build_ui() -> void:
 	arrow_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	arrow_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	arrow_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arrow_ic.flip_h = true
+	arrow_ic.pivot_offset = Vector2(72.0, 72.0)
+	arrow_ic.rotation = -PI * 0.5
 	box_row.add_child(arrow_ic)
 
 	var box_holder := Control.new()
@@ -222,7 +225,7 @@ func _build_ui() -> void:
 	_btn_clear_1 = right_wrap["btn"]
 	_btn_clear_1.pressed.connect(func() -> void:
 		if not EconomyManager.can_afford(EconomyManager.COST_PLAY_ON_1_SLOT):
-			_show_not_enough_coins(EconomyManager.COST_PLAY_ON_1_SLOT)
+			give_up_pressed.emit()
 			return
 		play_on_1_pressed.emit()
 	)

@@ -3,6 +3,7 @@ extends Node
 
 const SAVE_PATH := "user://save_data.json"
 const SESSION_PATH := "user://active_session.json"
+const MAX_STORED_PURCHASE_TOKENS := 100
 
 var data: Dictionary = {}
 
@@ -22,6 +23,8 @@ func get_default_data() -> Dictionary:
 		"next_life_regen_unix": 0,
 		"master_seed": 20261222,
 		"room_album": {},
+		"iap_one_time_owned": [],
+		"iap_consumed_tokens": [],
 		"settings": {
 			"sfx_enabled": true,
 			"bgm_enabled": true,
@@ -80,6 +83,52 @@ func load_active_session() -> Dictionary:
 func clear_active_session() -> void:
 	if FileAccess.file_exists(SESSION_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SESSION_PATH))
+
+
+func has_granted_purchase_token(token: String) -> bool:
+	if token.is_empty():
+		return false
+	var raw: Variant = data.get("iap_consumed_tokens", [])
+	return raw is Array and (raw as Array).has(token)
+
+
+func mark_purchase_token_granted(token: String, save_immediately: bool = true) -> void:
+	if token.is_empty():
+		return
+	var tokens: Array = []
+	var raw: Variant = data.get("iap_consumed_tokens", [])
+	if raw is Array:
+		tokens = (raw as Array).duplicate()
+	if tokens.has(token):
+		return
+	tokens.append(token)
+	while tokens.size() > MAX_STORED_PURCHASE_TOKENS:
+		tokens.pop_front()
+	data["iap_consumed_tokens"] = tokens
+	if save_immediately:
+		save()
+
+
+func is_iap_one_time_owned(sku_id: String) -> bool:
+	if sku_id.is_empty():
+		return false
+	var raw: Variant = data.get("iap_one_time_owned", [])
+	return raw is Array and (raw as Array).has(sku_id)
+
+
+func mark_iap_one_time_owned(sku_id: String, save_immediately: bool = true) -> void:
+	if sku_id.is_empty():
+		return
+	var owned: Array = []
+	var raw: Variant = data.get("iap_one_time_owned", [])
+	if raw is Array:
+		owned = (raw as Array).duplicate()
+	if owned.has(sku_id):
+		return
+	owned.append(sku_id)
+	data["iap_one_time_owned"] = owned
+	if save_immediately:
+		save()
 
 
 func _merge_dict(target: Dictionary, source: Dictionary) -> void:

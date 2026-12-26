@@ -14,6 +14,7 @@ var _card_root: Control
 var _coins_lbl: Label
 var _grid: GridContainer
 var _scroll: ScrollContainer
+var _restore_btn: Button
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _pointer := NO_POINTER
@@ -27,8 +28,32 @@ func _ready() -> void:
 	_build_ui()
 	visibility_changed.connect(_end_drag)
 	EventBus.coins_changed.connect(_on_coins_changed)
+	IAPManager.store_ready_changed.connect(_on_store_state_changed)
+	IAPManager.product_price_updated.connect(_on_iap_price_updated)
 	IAPManager.purchase_completed.connect(_on_iap_completed)
+	IAPManager.purchase_pending.connect(_on_iap_pending)
+	IAPManager.purchase_cancelled.connect(_on_iap_cancelled)
 	IAPManager.purchase_unavailable.connect(_on_iap_unavailable)
+	IAPManager.restore_completed.connect(_on_iap_restore_completed)
+
+
+func _exit_tree() -> void:
+	if EventBus.coins_changed.is_connected(_on_coins_changed):
+		EventBus.coins_changed.disconnect(_on_coins_changed)
+	if IAPManager.store_ready_changed.is_connected(_on_store_state_changed):
+		IAPManager.store_ready_changed.disconnect(_on_store_state_changed)
+	if IAPManager.product_price_updated.is_connected(_on_iap_price_updated):
+		IAPManager.product_price_updated.disconnect(_on_iap_price_updated)
+	if IAPManager.purchase_completed.is_connected(_on_iap_completed):
+		IAPManager.purchase_completed.disconnect(_on_iap_completed)
+	if IAPManager.purchase_pending.is_connected(_on_iap_pending):
+		IAPManager.purchase_pending.disconnect(_on_iap_pending)
+	if IAPManager.purchase_cancelled.is_connected(_on_iap_cancelled):
+		IAPManager.purchase_cancelled.disconnect(_on_iap_cancelled)
+	if IAPManager.purchase_unavailable.is_connected(_on_iap_unavailable):
+		IAPManager.purchase_unavailable.disconnect(_on_iap_unavailable)
+	if IAPManager.restore_completed.is_connected(_on_iap_restore_completed):
+		IAPManager.restore_completed.disconnect(_on_iap_restore_completed)
 
 
 func _on_coins_changed(_coins: int) -> void:
@@ -198,14 +223,17 @@ func _build_ui() -> void:
 	_grid.add_theme_constant_override("v_separation", 24)
 	scroll_v.add_child(_grid)
 
-	var note := Label.new()
-	note.text = "In-App Purchases will be activated at store launch."
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_override("font", UIThemeHelper.FONT_DISPLAY)
-	note.add_theme_font_size_override("font_size", 26)
-	note.add_theme_color_override("font_color", Color("#9B6228"))
-	scroll_v.add_child(note)
+	_restore_btn = UIMotion.TouchButton.new()
+	_restore_btn.text = "Restore Purchases"
+	_restore_btn.custom_minimum_size = Vector2(420.0, 92.0)
+	_restore_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	UIThemeHelper.style_rect_button(_restore_btn, UIThemeHelper.AMBER, 34, 10, true)
+	_restore_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx(&"click")
+		IAPManager.restore_purchases()
+		_refresh_all()
+	)
+	scroll_v.add_child(_restore_btn)
 
 	UIThemeHelper.add_popup_header(_card_root, "Get Coins", func() -> void:
 		AudioManager.play_sfx(&"click")
@@ -247,6 +275,8 @@ func close_popup() -> void:
 
 func _refresh_all() -> void:
 	_coins_lbl.text = _format_number(EconomyManager.coins)
+	if _restore_btn != null:
+		_restore_btn.disabled = IAPManager.is_busy()
 	_rebuild_coin_grid()
 
 
@@ -266,7 +296,7 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	var badge_txt := String(pack.get("badge", ""))
 	var is_one_time := bool(pack.get("one_time", false))
 	var already_owned := is_one_time and IAPManager.is_one_time_purchased(sku)
-	var is_featured := (sku == "com.ngpdroid.tidyroom.starter")
+	var is_featured := (sku == IAPManager.SKU_STARTER)
 
 	# Thẻ gói Xu dày dặn kiểu 3D bo tròn lớn (2 ô ngang đều tăm tắp)
 	var tile := PanelContainer.new()
@@ -326,6 +356,8 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	var perk_txt := String(pack["title"])
 	if fill_cnt > 0 and refill_lives:
 		perk_txt = tr("+%dx Fill • Full Lives") % fill_cnt
+	elif refill_lives:
+		perk_txt = tr("+ Full Lives")
 	elif badge_txt.begins_with("+"):
 		perk_txt = tr("%s Bonus") % badge_txt
 	var sub_lbl := Label.new()
@@ -337,16 +369,18 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	v.add_child(sub_lbl)
 
 	# Nút mua giá tiền DÀY & CAO (128px), rộng hết thẻ, chữ cực to nét đậm dễ bấm Mobile
-	var price_txt := "OWNED" if already_owned else String(pack["price_display"])
+	var price_txt := "OWNED" if already_owned else IAPManager.get_formatted_price(sku)
 	var buy_btn := UIMotion.TouchButton.new()
 	buy_btn.text = price_txt
 	buy_btn.custom_minimum_size = Vector2(0.0, 128.0)
 	buy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buy_btn.disabled = already_owned
+	buy_btn.disabled = already_owned or IAPManager.is_busy()
 	UIThemeHelper.style_rect_button(buy_btn, UIThemeHelper.ACTION, 50, 14)
 	buy_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx(&"click")
 		IAPManager.request_purchase(sku)
+		if visible:
+			_refresh_all()
 	)
 	v.add_child(buy_btn)
 
@@ -378,11 +412,41 @@ static func _format_number(n: int) -> String:
 	return ("-" + out) if n < 0 else out
 
 
+func _on_store_state_changed(_ready: bool) -> void:
+	if visible:
+		_refresh_all()
+
+
+func _on_iap_price_updated(_sku_id: String, _formatted_price: String) -> void:
+	if visible:
+		_refresh_all()
+
+
 func _on_iap_completed(_sku_id: String, rewards: Dictionary) -> void:
 	if not visible:
 		return
 	AudioManager.play_sfx(&"win")
-	_show_toast(tr("Received +%s Coins!") % _format_number(int(rewards.get("coins", 0))), Color("#127A69"))
+	var coins_txt := _format_number(int(rewards.get("coins", 0)))
+	if bool(rewards.get("refill_lives", false)):
+		_show_toast(tr("Received +%s Coins & Full Lives!") % coins_txt, Color("#127A69"))
+	else:
+		_show_toast(tr("Received +%s Coins!") % coins_txt, Color("#127A69"))
+	_refresh_all()
+
+
+func _on_iap_pending(_sku_id: String) -> void:
+	if not visible:
+		return
+	AudioManager.play_sfx(&"click")
+	_show_toast("Purchase pending approval...", Color("#B56B12"))
+	_refresh_all()
+
+
+func _on_iap_cancelled(_sku_id: String) -> void:
+	if not visible:
+		return
+	AudioManager.play_sfx(&"click")
+	_show_toast("Purchase cancelled.", Color("#7A5238"))
 	_refresh_all()
 
 
@@ -391,6 +455,22 @@ func _on_iap_unavailable(_sku_id: String, message: String) -> void:
 		return
 	AudioManager.play_sfx(&"click")
 	_show_toast(message, Color("#B53248"))
+	_refresh_all()
+
+
+func _on_iap_restore_completed(status: int, _reason: String) -> void:
+	if not visible:
+		return
+	if status == IAPManager.RestoreResult.FOUND:
+		AudioManager.play_sfx(&"win")
+		_show_toast("Purchases restored!", Color("#127A69"))
+	elif status == IAPManager.RestoreResult.EMPTY:
+		AudioManager.play_sfx(&"click")
+		_show_toast("No previous purchases found.", Color("#7A5238"))
+	else:
+		AudioManager.play_sfx(&"click")
+		_show_toast("Could not restore purchases. Please try again.", Color("#B53248"))
+	_refresh_all()
 
 
 func _show_toast(msg: String, color: Color = Color("#B53248"), seconds: float = 1.8) -> void:

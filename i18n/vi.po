@@ -234,6 +234,39 @@ msgstr "Mua xu"
 msgid "+%dx Fill • Full Lives"
 msgstr "+%d lần gom đồ • Đầy Tim"
 
+msgid "+ Full Lives"
+msgstr "+ Đầy Tim"
+
+msgid "Restore Purchases"
+msgstr "Khôi phục mua hàng"
+
+msgid "Received +%s Coins & Full Lives!"
+msgstr "Đã nhận +%s xu & Đầy Tim!"
+
+msgid "Purchase pending approval..."
+msgstr "Giao dịch đang chờ xử lý..."
+
+msgid "Purchase cancelled."
+msgstr "Đã hủy giao dịch."
+
+msgid "Purchase failed. Please try again."
+msgstr "Thanh toán thất bại. Vui lòng thử lại."
+
+msgid "Store is currently unavailable."
+msgstr "Cửa hàng tạm thời không khả dụng."
+
+msgid "Store request timed out. Please try again."
+msgstr "Hết thời gian kết nối cửa hàng. Vui lòng thử lại."
+
+msgid "Purchases restored!"
+msgstr "Đã khôi phục giao dịch!"
+
+msgid "No previous purchases found."
+msgstr "Không tìm thấy giao dịch nào trước đó."
+
+msgid "Could not restore purchases. Please try again."
+msgstr "Không thể khôi phục giao dịch. Vui lòng thử lại."
+
 msgid "%s Bonus"
 msgstr "Thưởng %s"
 

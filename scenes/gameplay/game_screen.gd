@@ -987,6 +987,8 @@ func _trigger_fail_popup() -> void:
 	_room_world.camera.input_enabled = false
 	AudioManager.play_sfx(&"fail")
 	_fail_popup.show_fail(_tray.get_snapshot(), EndlessLevelProvider.catalog)
+	if not EconomyManager.can_afford(EconomyManager.COST_PLAY_ON_1_SLOT):
+		_on_give_up()
 
 
 func _on_play_on_3() -> void:
