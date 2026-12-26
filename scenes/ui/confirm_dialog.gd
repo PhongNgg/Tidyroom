@@ -28,13 +28,13 @@ func _ready() -> void:
 	_build_ui()
 
 
-static func _format_duration(total_sec: int) -> String:
+func _format_duration(total_sec: int) -> String:
 	var s := maxi(0, total_sec)
 	var h := s / 3600
 	var m := (s % 3600) / 60
 	var rem := s % 60
 	if h > 0:
-		return "%dh %02dm" % [h, m]
+		return tr("%dh %02dm") % [h, m]
 	return "%02d:%02d" % [m, rem]
 
 
@@ -196,7 +196,7 @@ func refresh_lives_view() -> void:
 	if lives >= max_lives:
 		_title_label.text = "Lives Full!"
 		UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#66E85A"), Color("#14521D"), 9, true)
-		_body_label.text = "You have all %d/%d lives ready.\n1 free life regenerates every 30 min." % [lives, max_lives]
+		_body_label.text = tr("You have all %d/%d lives ready.\n1 free life regenerates every 30 min.") % [lives, max_lives]
 		_primary_btn.visible = false
 		_hint_label.visible = false
 		_close_btn.text = "Awesome!"
@@ -212,29 +212,29 @@ func refresh_lives_view() -> void:
 		UIThemeHelper.apply_game_label_style(_title_label, 54, Color("#FF7043"), Color("#7F1D00"), 9, true)
 
 	if missing > 1:
-		_body_label.text = "Next free life in %02d:%02d\nFull %d/%d in %s (1 life / 30 min)" % [
+		_body_label.text = tr("Next free life in %02d:%02d\nFull %d/%d in %s (1 life / 30 min)") % [
 			sec / 60, sec % 60, max_lives, max_lives, _format_duration(total_sec)
 		]
 	else:
-		_body_label.text = "Next free life in %02d:%02d\n(1 free life every 30 min)" % [sec / 60, sec % 60]
+		_body_label.text = tr("Next free life in %02d:%02d\n(1 free life every 30 min)") % [sec / 60, sec % 60]
 
 	var cost := EconomyManager.get_refill_lives_cost()
 	var can_buy := EconomyManager.can_afford(cost)
 	_primary_btn.visible = true
 	_primary_btn.icon = UIThemeHelper.TEX_COIN
 	if missing >= max_lives:
-		_primary_btn.text = "Refill %d Lives  %d" % [max_lives, cost]
+		_primary_btn.text = tr("Refill %d Lives  %d") % [max_lives, cost]
 	elif missing == 1:
-		_primary_btn.text = "Refill +1 Life  %d" % cost
+		_primary_btn.text = tr("Refill +1 Life  %d") % cost
 	else:
-		_primary_btn.text = "Refill +%d Lives  %d" % [missing, cost]
+		_primary_btn.text = tr("Refill +%d Lives  %d") % [missing, cost]
 	_primary_btn.modulate = Color.WHITE if can_buy else Color(0.95, 0.88, 0.78, 0.95)
 	_hint_label.visible = true
 	if can_buy:
-		_hint_label.text = "Your Coins: %d" % EconomyManager.coins
+		_hint_label.text = tr("Your Coins: %d") % EconomyManager.coins
 		_hint_label.add_theme_color_override("font_color", Color("#2E7D32"))
 	else:
-		_hint_label.text = "Not enough Coins (%d / %d) — Tap to visit Shop" % [EconomyManager.coins, cost]
+		_hint_label.text = tr("Not enough Coins (%d / %d) — Tap to visit Shop") % [EconomyManager.coins, cost]
 		_hint_label.add_theme_color_override("font_color", Color("#D84315"))
 	_close_btn.text = "Close"
 

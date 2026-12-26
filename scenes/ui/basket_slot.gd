@@ -192,7 +192,7 @@ func refresh_fill_price() -> void:
 	var paid := EconomyManager.can_afford(cost)
 	_fill_price.visible = paid
 	_fill_btn.icon = null if paid else UIThemeHelper.TEX_REWARDED_VIDEO
-	_fill_btn.accessibility_name = "Fill basket for %d coins" % cost if paid else "Watch a video to fill this basket"
+	_fill_btn.accessibility_name = tr("Fill basket for %d coins") % cost if paid else tr("Watch a video to fill this basket")
 
 
 func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
@@ -202,6 +202,7 @@ func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 	_bin_bg.modulate = EconomyManager.get_selected_skin_tint()
 
 	if not unlocked:
+		_unlock_btn.accessibility_name = tr("Watch a video to unlock the third basket")
 		_fill_btn.visible = false
 		_cat_label.visible = false
 		_count_label.visible = false
@@ -226,12 +227,17 @@ func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 	_bin_container.modulate = Color.WHITE
 	_fill_btn.visible = true
 	refresh_fill_price()
-	var title := String(state_dict.get("display_name", ""))
+	var title := tr(String(state_dict.get("display_name", "")))
 	if title != _cat_label.text:
 		_cat_label.text = title
 		# Fit long single words without splitting them across two lines.
 		var usable := maxf(custom_minimum_size.x, size.x) * 0.84 - 12.0
 		var text_size := 40
+		# Leave space for Vietnamese diacritics above the item counter.
+		if TranslationServer.get_locale() == "vi":
+			var line_width := UIThemeHelper.FONT_DISPLAY.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+			if line_width > usable:
+				text_size = 36
 		for word in title.split(" "):
 			var width := UIThemeHelper.FONT_DISPLAY.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 			if width > usable:

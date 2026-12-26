@@ -12,7 +12,9 @@ const OFF := [Color("#564640"), Color("#796B66"), Color("#CFC4B6"), Color("#968B
 const CREAM := [Color("#AC570E"), Color("#E9A64C"), Color("#FFFEF4"), Color("#FFEABB")]
 const HONEY := [Color("#B8400C"), Color("#F68218"), Color("#FFF8DC"), Color("#FFD46C")]
 
-const FONT_DISPLAY := preload("res://assets/fonts/LilitaOne-Regular.ttf")
+const FONT_DISPLAY := preload("res://assets/fonts/display.tres")
+const FONT_EN := preload("res://assets/fonts/LilitaOne-Regular.ttf")
+const FONT_VI := preload("res://assets/fonts/TidyRound.ttf")
 
 const TEX_FRAME_AVATAR_GOLD := preload("res://assets/sprites/ui/frame_avatar_gold.webp")
 const TEX_FRAME_AVATAR_BLUE := preload("res://assets/sprites/ui/frame_avatar_blue.webp")
@@ -195,12 +197,7 @@ static func make_video_button(description: String) -> Button:
 
 
 static func make_close_button(btn_size: float = 104.0) -> Button:
-	var btn := UIMotion.TouchButton.new()
-	btn.custom_minimum_size = Vector2.ONE * btn_size
-	btn.text = "X"
-	btn.accessibility_name = "Close"
-	style_rect_button(btn, DANGER, roundi(btn_size * 0.57), 0, false, btn_size * 0.5)
-	return btn
+	return _make_circle_vector_button(btn_size, "close", "Close", DANGER)
 
 
 class CircleVectorIcon extends Control:
@@ -213,10 +210,21 @@ class CircleVectorIcon extends Control:
 	func _draw() -> void:
 		var c := size * 0.5
 		var r := minf(size.x, size.y) * 0.5
-		if kind == "settings":
-			_draw_gear(c, r)
-		else:
-			_draw_cart(c, r)
+		match kind:
+			"close":
+				_draw_cross(c, r, r * 0.45, DANGER[0])
+				_draw_cross(c, r, r * 0.27, Color.WHITE)
+			"settings":
+				_draw_gear(c, r)
+			"shop":
+				_draw_cart(c, r)
+
+	func _draw_cross(c: Vector2, r: float, width: float, color: Color) -> void:
+		for direction in [Vector2(1, 1), Vector2(1, -1)]:
+			var arm: Vector2 = direction * (r * 0.32)
+			draw_line(c - arm, c + arm, color, width, true)
+			draw_circle(c - arm, width * 0.5, color, true, -1.0, true)
+			draw_circle(c + arm, width * 0.5, color, true, -1.0, true)
 
 	func _draw_gear(c: Vector2, r: float) -> void:
 		var col := Color.WHITE
@@ -277,13 +285,14 @@ class CircleVectorIcon extends Control:
 			draw_circle(o + Vector2(r * 0.25, r * 0.31), r * 0.088, fill, true, -1.0, true)
 
 
-static func _make_circle_vector_button(btn_size: float, icon_kind: String, a11y_name: String) -> Button:
+static func _make_circle_vector_button(btn_size: float, icon_kind: String, a11y_name: String,
+		palette: Array = AMBER) -> Button:
 	var btn := UIMotion.TouchButton.new()
 	btn.custom_minimum_size = Vector2(btn_size, btn_size)
 	btn.accessibility_name = a11y_name
 	var r := btn_size * 0.5
-	var normal := RaisedStyle.new(AMBER, r, 5.0, 6.0, 5.0, 0.0, 0.0, true)
-	var pressed := RaisedStyle.new(AMBER, r, 5.0, 6.0, 2.0, 0.0, 0.0, true)
+	var normal := RaisedStyle.new(palette, r, 5.0, 6.0, 5.0, 0.0, 0.0, true)
+	var pressed := RaisedStyle.new(palette, r, 5.0, 6.0, 2.0, 0.0, 0.0, true)
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", normal)
 	btn.add_theme_stylebox_override("pressed", pressed)

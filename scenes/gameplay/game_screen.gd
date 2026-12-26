@@ -67,6 +67,11 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _level_data != null:
+		_refresh_header()
+		_refresh_baskets_ui()
+		_refresh_tray_ui()
+		_toast.hide()
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		# Collections and payments are committed before their animations start.
 		# A restored session settles any pending full baskets after the intro.
@@ -243,7 +248,7 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 	)
 
 	if resumed:
-		_show_toast("Welcome back! Continuing Level %d" % level_number, Color("#315681"))
+		_show_toast(tr("Welcome back! Continuing Level %d") % level_number, Color("#315681"))
 	elif _level_data.difficulty_tier == LevelData.DifficultyTier.HARD or _level_data.difficulty_tier == LevelData.DifficultyTier.SUPER_HARD:
 		_show_difficulty_intro_banner(_level_data.difficulty_tier)
 
@@ -362,7 +367,7 @@ func _build_scene_tree() -> void:
 	lv_pill.add_theme_stylebox_override("panel", _make_pill(Color(0.24, 0.19, 0.22, 0.72), Color(1.0, 1.0, 1.0, 0.42), 2, 24))
 	_top_bar.add_child(lv_pill)
 	_level_badge = Label.new()
-	_level_badge.text = "Level 1"
+	_level_badge.text = tr("Level %d") % 1
 	_level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UIThemeHelper.apply_game_label_style(_level_badge, 40, Color.WHITE, Color("#3B1C00"), 6, false)
@@ -1159,11 +1164,11 @@ func _advance_ftue_on_tap() -> void:
 
 
 func _show_combo_banner(combo: int) -> void:
-	var label_txt := "COMBO x%d  •  NICE!" % combo
+	var label_txt := tr("COMBO x%d  •  NICE!") % combo
 	if combo >= 8:
-		label_txt = "COMBO x%d  •  SUPER TIDY!" % combo
+		label_txt = tr("COMBO x%d  •  SUPER TIDY!") % combo
 	elif combo >= 5:
-		label_txt = "COMBO x%d  •  GREAT!" % combo
+		label_txt = tr("COMBO x%d  •  GREAT!") % combo
 	_show_toast(label_txt, Color("#127A69"), 0.9, 1)
 
 
@@ -1213,6 +1218,7 @@ func _show_toast(msg: String, color: Color = Color("#B53248"), seconds: float = 
 	if _toast.visible and priority < _toast_priority:
 		return
 	_toast_priority = priority
+	msg = tr(msg)
 	_toast_label.text = msg
 	var width := UIThemeHelper.FONT_DISPLAY.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	var half := clampf(width * 0.5 + 48.0, 198.0, 470.0)
@@ -1223,7 +1229,7 @@ func _show_toast(msg: String, color: Color = Color("#B53248"), seconds: float = 
 
 
 func _refresh_header() -> void:
-	_level_badge.text = "Level %d" % _level_data.level_number
+	_level_badge.text = tr("Level %d") % _level_data.level_number
 	_coins_badge.text = "%d" % EconomyManager.coins
 	_refresh_lives_pill(true)
 

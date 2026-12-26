@@ -325,9 +325,9 @@ func _make_pack_tile(pack: Dictionary) -> PanelContainer:
 	# Dòng mô tả gọn đậm (tên gói hoặc bonus đi kèm)
 	var perk_txt := String(pack["title"])
 	if fill_cnt > 0 and refill_lives:
-		perk_txt = "+%dx Fill • Full Lives" % fill_cnt
+		perk_txt = tr("+%dx Fill • Full Lives") % fill_cnt
 	elif badge_txt.begins_with("+"):
-		perk_txt = "%s Bonus" % badge_txt
+		perk_txt = tr("%s Bonus") % badge_txt
 	var sub_lbl := Label.new()
 	sub_lbl.text = perk_txt
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -372,7 +372,7 @@ static func _format_number(n: int) -> String:
 	var count := 0
 	for i in range(s.length() - 1, -1, -1):
 		if count > 0 and count % 3 == 0:
-			out = "," + out
+			out = ("." if TranslationServer.get_locale() == "vi" else ",") + out
 		out = s[i] + out
 		count += 1
 	return ("-" + out) if n < 0 else out
@@ -382,7 +382,7 @@ func _on_iap_completed(_sku_id: String, rewards: Dictionary) -> void:
 	if not visible:
 		return
 	AudioManager.play_sfx(&"win")
-	_show_toast("Received +%s Coins!" % _format_number(int(rewards.get("coins", 0))), Color("#127A69"))
+	_show_toast(tr("Received +%s Coins!") % _format_number(int(rewards.get("coins", 0))), Color("#127A69"))
 	_refresh_all()
 
 
@@ -394,6 +394,7 @@ func _on_iap_unavailable(_sku_id: String, message: String) -> void:
 
 
 func _show_toast(msg: String, color: Color = Color("#B53248"), seconds: float = 1.8) -> void:
+	msg = tr(msg)
 	_toast_label.text = msg
 	var width := UIThemeHelper.FONT_DISPLAY.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	var half := clampf(width * 0.5 + 48.0, 198.0, 495.0)

@@ -39,9 +39,9 @@ func refresh_try_again_lives() -> void:
 	var max_lives := EconomyManager.MAX_LIVES
 	var sec := EconomyManager.get_seconds_to_next_life()
 	if lives >= max_lives:
-		_try_again_lives_label.text = "Lives: %d/%d (Full)" % [lives, max_lives]
+		_try_again_lives_label.text = tr("Lives: %d/%d (Full)") % [lives, max_lives]
 	else:
-		_try_again_lives_label.text = "Lives: %d/%d  ·  +1 in %02d:%02d" % [lives, max_lives, sec / 60, sec % 60]
+		_try_again_lives_label.text = tr("Lives: %d/%d  ·  +1 in %02d:%02d") % [lives, max_lives, sec / 60, sec % 60]
 
 
 func _ready() -> void:
@@ -291,7 +291,6 @@ func _build_ui() -> void:
 	lives_row.add_child(h_ic)
 
 	_try_again_lives_label = Label.new()
-	_try_again_lives_label.text = "Lives: 4/5"
 	_try_again_lives_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UIThemeHelper.apply_game_label_style(_try_again_lives_label, 38, Color("#FF5252"), Color("#7F0000"), 7, true)
 	lives_row.add_child(_try_again_lives_label)
@@ -362,7 +361,7 @@ func refresh_balance() -> void:
 	_btn_clear_1.modulate = Color.WHITE if can_1 else Color(0.62, 0.62, 0.66, 0.82)
 	_no_coins_label.visible = not can_1
 	if not can_1:
-		_no_coins_label.text = "Not enough Coins for Play On (Need %d+)" % EconomyManager.COST_PLAY_ON_1_SLOT
+		_no_coins_label.text = tr("Not enough Coins for Play On (Need %d+)") % EconomyManager.COST_PLAY_ON_1_SLOT
 
 
 func show_try_again(level_number: int) -> void:
@@ -374,7 +373,7 @@ func show_try_again(level_number: int) -> void:
 	_dim_bg.modulate.a = 1.0
 	_content_root.modulate.a = 1.0
 	refresh_balance()
-	_try_again_sub_label.text = "Level %d — Ready to give it another shot?" % level_number
+	_try_again_sub_label.text = tr("Level %d — Ready to give it another shot?") % level_number
 	refresh_try_again_lives()
 	UIMotion.enter(_try_again_card)
 
@@ -385,7 +384,7 @@ func hide_popup() -> void:
 
 func _show_not_enough_coins(required_cost: int) -> void:
 	AudioManager.play_sfx(&"blocked")
-	_no_coins_label.text = "Not enough Coins! Need %d (You have %d)" % [required_cost, EconomyManager.coins]
+	_no_coins_label.text = tr("Not enough Coins! Need %d (You have %d)") % [required_cost, EconomyManager.coins]
 	_no_coins_label.visible = true
 	_coin_pill.pivot_offset = _coin_pill.size * 0.5
 	var tw := create_tween()

@@ -3,6 +3,7 @@ extends Control
 ## Popup Cài đặt / Tạm dừng chuẩn ảnh mẫu (chủ đạo vàng cam):
 ## - Khung vàng cam viền trắng + thanh tiêu đề bo tròn nổi đỉnh + nút X đỏ góc trên phải.
 ## - 1 hàng 4 nút vuông viền trắng bật/tắt (Nhạc nền · Âm thanh · Rung · Tự động gợi ý).
+## - Chọn ngôn ngữ ngay trong màn chơi.
 ## - 1 hàng 2 nút hành động ĐỒNG KÍCH THƯỚC: Resume (xanh lá) & Restart (đỏ).
 
 signal resume_pressed()
@@ -14,6 +15,7 @@ var _sfx_toggle: Button
 var _haptic_toggle: Button
 var _hints_toggle: Button
 var _restart_btn: Button
+var _language_buttons: Dictionary[String, Button] = {}
 
 
 func _ready() -> void:
@@ -28,13 +30,13 @@ func _build_ui() -> void:
 	bg.color = UIThemeHelper.DIM
 	add_child(bg)
 
-	# Khung tổng cỡ lớn tối ưu chạm ngón tay Mobile (960x788)
+	# Khung tổng cỡ lớn tối ưu chạm ngón tay Mobile (960x940)
 	_card_root = Control.new()
 	_card_root.set_anchors_preset(Control.PRESET_CENTER)
 	_card_root.offset_left = -480.0
 	_card_root.offset_right = 480.0
-	_card_root.offset_top = -394.0
-	_card_root.offset_bottom = 394.0
+	_card_root.offset_top = -470.0
+	_card_root.offset_bottom = 470.0
 	add_child(_card_root)
 
 	# Thân popup vàng cam viền nổi
@@ -76,6 +78,29 @@ func _build_ui() -> void:
 
 	_hints_toggle = _make_icon_toggle(UIThemeHelper.TEX_ICON_PAUSE_HINT, "hints_enabled")
 	_add_setting(icon_row, _hints_toggle, "Hints")
+
+	var languages := HBoxContainer.new()
+	languages.add_theme_constant_override("separation", 24)
+	v.add_child(languages)
+	var label := Label.new()
+	label.text = "Language"
+	label.custom_minimum_size.x = 200.0
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", UIThemeHelper.FONT_DISPLAY)
+	label.add_theme_font_size_override("font_size", 38)
+	label.add_theme_color_override("font_color", UIThemeHelper.INK)
+	languages.add_child(label)
+	var group := ButtonGroup.new()
+	for code in ["en", "vi"]:
+		var button := UIMotion.TouchButton.new()
+		button.text = "English" if code == "en" else "Tiếng Việt"
+		button.custom_minimum_size.y = UIMotion.MIN_TOUCH
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.toggle_mode = true
+		button.button_group = group
+		button.pressed.connect(_choose_language.bind(code))
+		_language_buttons[code] = button
+		languages.add_child(button)
 
 	# Hai nút hành động có cùng kích thước và độ nổi.
 	var btn_row := HBoxContainer.new()
@@ -127,7 +152,24 @@ func _add_setting(row: HBoxContainer, toggle: Button, caption: String) -> void:
 	column.add_child(label)
 
 
+func _choose_language(code: String) -> void:
+	AudioManager.play_sfx(&"click")
+	GameState.set_language(code)
+	_refresh_languages()
+
+
+func _refresh_languages() -> void:
+	for code in _language_buttons:
+		var button := _language_buttons[code]
+		var selected := code == TranslationServer.get_locale()
+		button.button_pressed = selected
+		UIThemeHelper.style_rect_button(button, UIThemeHelper.ACTION if selected else UIThemeHelper.AMBER, 38, 12)
+		if code == "vi":
+			button.add_theme_font_override("font", UIThemeHelper.FONT_VI)
+
+
 func open_popup(_in_gameplay: bool = true, _has_made_move: bool = false) -> void:
+	_refresh_languages()
 	_set_toggle_state(_bgm_toggle, bool(GameState.get_setting("bgm_enabled", true)))
 	_set_toggle_state(_sfx_toggle, bool(GameState.get_setting("sfx_enabled", true)))
 	_set_toggle_state(_haptic_toggle, bool(GameState.get_setting("haptics_enabled", true)))

@@ -1,0 +1,418 @@
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Paused"
+msgstr "Tạm dừng"
+
+msgid "Music"
+msgstr "Nhạc nền"
+
+msgid "Sound"
+msgstr "Âm thanh"
+
+msgid "Vibrate"
+msgstr "Rung"
+
+msgid "Hints"
+msgstr "Gợi ý"
+
+msgid "Resume"
+msgstr "Tiếp tục"
+
+msgid "Restart"
+msgstr "Chơi lại"
+
+msgid "Settings"
+msgstr "Cài đặt"
+
+msgid "Shop"
+msgstr "Cửa hàng"
+
+msgid "Close"
+msgstr "Đóng"
+
+msgid "Level %d"
+msgstr "Màn %d"
+
+msgid "Full"
+msgstr "Đầy"
+
+msgid "Welcome back! Continuing Level %d"
+msgstr "Chào mừng bạn trở lại màn %d!"
+
+msgid "SUPER HARD LEVEL!"
+msgstr "MÀN SIÊU KHÓ!"
+
+msgid "HARD LEVEL!"
+msgstr "MÀN KHÓ!"
+
+msgid "Something is on top! Clear upper items first."
+msgstr "Có đồ che mất rồi! Hãy dọn lớp trên trước."
+
+msgid "Awesome! Tray items jump into matching baskets automatically!"
+msgstr "Hay lắm! Đồ trong khay sẽ tự chuyển vào đúng giỏ."
+
+msgid "Tap matching items to fill the baskets above!"
+msgstr "Chạm vào đồ vật để xếp vào đúng giỏ phía trên!"
+
+msgid "Pinch to zoom & drag to pan. Clear top items first!"
+msgstr "Dùng hai ngón để thu phóng, kéo để di chuyển. Dọn lớp trên trước nhé!"
+
+msgid "Items that don't match wait in the Tray until needed."
+msgstr "Đồ chưa có giỏ phù hợp sẽ nằm chờ trong khay."
+
+msgid "Tip: Tap 'Fill' on a basket to collect its items instantly!"
+msgstr "Mẹo nhỏ! Chạm nút trên giỏ để tự động thu đủ đồ."
+
+msgid "COMBO x%d  •  NICE!"
+msgstr "COMBO x%d  •  HAY LẮM!"
+
+msgid "COMBO x%d  •  SUPER TIDY!"
+msgstr "COMBO x%d  •  SIÊU GỌN!"
+
+msgid "COMBO x%d  •  GREAT!"
+msgstr "COMBO x%d  •  TUYỆT!"
+
+msgid "One slot left!"
+msgstr "Chỉ còn 1 ô trống!"
+
+msgid "Give Up?"
+msgstr "Bỏ cuộc?"
+
+msgid "If you give up now, you will lose 1 Life and reset your Win Streak!"
+msgstr "Nếu bạn bỏ cuộc, bạn sẽ mất một tim, và chơi lại từ đầu màn"
+
+msgid "Give Up (-1 Life)"
+msgstr "Bỏ cuộc (-1 Tim)"
+
+msgid "Keep Playing"
+msgstr "Chơi tiếp"
+
+msgid "Restart Level?"
+msgstr "Chơi lại màn này?"
+
+msgid "Restarting after making moves will cost 1 Life and reset your Win Streak!"
+msgstr "Bạn đã bắt đầu dọn đồ. Nếu chơi lại, bạn sẽ mất 1 Tim và chuỗi thắng sẽ kết thúc!"
+
+msgid "Restart (-1 Life)"
+msgstr "Chơi lại (-1 Tim)"
+
+msgid "Watch a video to fill this basket"
+msgstr "Xem video để xếp đầy giỏ"
+
+msgid "Watch a video to unlock the third basket"
+msgstr "Xem video để mở giỏ thứ ba"
+
+msgid "Watch a video to unlock tray slot %d"
+msgstr "Xem video để mở ô số %d trên khay"
+
+msgid "Fill basket for %d coins"
+msgstr "Xếp đầy giỏ với %d xu"
+
+msgid "DONE!"
+msgstr "XONG!"
+
+msgid "PERFECT"
+msgstr "TUYỆT!"
+
+msgid "Lives: %d/%d (Full)"
+msgstr "Tim: %d/%d (Đầy)"
+
+msgid "Lives: %d/%d  ·  +1 in %02d:%02d"
+msgstr "Tim: %d/%d  ·  +1 sau %02d:%02d"
+
+msgid "Tray is full!"
+msgstr "Khay đã đầy!"
+
+msgid "Clear 3 slots"
+msgstr "Dọn 3 ô"
+
+msgid "Clear 1 slot"
+msgstr "Dọn 1 ô"
+
+msgid "Play On"
+msgstr "Chơi tiếp"
+
+msgid "Level Failed!"
+msgstr "Chưa qua màn!"
+
+msgid "You were so close! Try tidying again?"
+msgstr "Sắp được rồi! Thử dọn lại nhé?"
+
+msgid "Try Again"
+msgstr "Thử lại"
+
+msgid "Hold to see the room"
+msgstr "Nhấn giữ để xem phòng"
+
+msgid "Not enough Coins for Play On (Need %d+)"
+msgstr "Cần ít nhất %d xu để chơi tiếp"
+
+msgid "Level %d — Ready to give it another shot?"
+msgstr "Màn %d — Thử lại nhé?"
+
+msgid "Not enough Coins! Need %d (You have %d)"
+msgstr "Cần %d xu, bạn mới có %d xu"
+
+msgid "%dh %02dm"
+msgstr "%d giờ %02d phút"
+
+msgid "Lose a Life?"
+msgstr "Mất 1 Tim?"
+
+msgid "Leave (-1 Life)"
+msgstr "Thoát (-1 Tim)"
+
+msgid "Life Ready!"
+msgstr "Đã hồi Tim!"
+
+msgid "A life has regenerated! You're ready to play."
+msgstr "Bạn đã hồi 1 Tim. Chơi tiếp thôi!"
+
+msgid "Play Now!"
+msgstr "Chơi ngay!"
+
+msgid "Lives Full!"
+msgstr "Đã đầy Tim!"
+
+msgid "You have all %d/%d lives ready.\n1 free life regenerates every 30 min."
+msgstr "Bạn đã có đủ %d/%d Tim.\nCứ 30 phút sẽ hồi 1 Tim miễn phí."
+
+msgid "Awesome!"
+msgstr "Tuyệt!"
+
+msgid "Out of Lives!"
+msgstr "Hết Tim!"
+
+msgid "Lives"
+msgstr "Tim"
+
+msgid "Next free life in %02d:%02d\nFull %d/%d in %s (1 life / 30 min)"
+msgstr "Hồi 1 Tim sau %02d:%02d\nĐủ %d/%d sau %s (1 Tim / 30 phút)"
+
+msgid "Next free life in %02d:%02d\n(1 free life every 30 min)"
+msgstr "Hồi 1 Tim sau %02d:%02d\n(Mỗi 30 phút hồi 1 Tim miễn phí)"
+
+msgid "Refill %d Lives  %d"
+msgstr "Hồi %d Tim  %d"
+
+msgid "Refill +1 Life  %d"
+msgstr "Hồi 1 Tim  %d"
+
+msgid "Refill +%d Lives  %d"
+msgstr "Hồi thêm %d Tim  %d"
+
+msgid "Your Coins: %d"
+msgstr "Xu của bạn: %d"
+
+msgid "Not enough Coins (%d / %d) — Tap to visit Shop"
+msgstr "Thiếu xu (%d / %d) — Chạm để vào cửa hàng"
+
+msgid "In-App Purchases will be activated at store launch."
+msgstr "Bạn có thể mua xu khi game chính thức ra mắt."
+
+msgid "Get Coins"
+msgstr "Mua xu"
+
+msgid "+%dx Fill • Full Lives"
+msgstr "+%d lần gom đồ • Đầy Tim"
+
+msgid "%s Bonus"
+msgstr "Thưởng %s"
+
+msgid "OWNED"
+msgstr "ĐÃ MUA"
+
+msgid "Received +%s Coins!"
+msgstr "Đã nhận %s xu!"
+
+msgid "BEST VALUE"
+msgstr "ĐÁNG TIỀN NHẤT"
+
+msgid "POPULAR"
+msgstr "YÊU THÍCH"
+
+msgid "BEST DEAL"
+msgstr "GIÁ TỐT NHẤT"
+
+msgid "Starter Bundle"
+msgstr "Gói khởi đầu"
+
+msgid "Handful of Coins"
+msgstr "Nắm xu"
+
+msgid "Bag of Coins"
+msgstr "Túi xu"
+
+msgid "Chest of Coins"
+msgstr "Rương xu"
+
+msgid "Vault of Coins"
+msgstr "Kho xu"
+
+msgid "Mega Treasury"
+msgstr "Đại kho báu"
+
+msgid "Pack not found."
+msgstr "Không tìm thấy gói này."
+
+msgid "Already purchased!"
+msgstr "Bạn đã mua gói này!"
+
+msgid "Store payments coming soon!"
+msgstr "Sắp có tính năng thanh toán!"
+
+msgid "Bottled Drink"
+msgstr "Nước đóng chai"
+
+msgid "Sauce Bottle"
+msgstr "Chai sốt"
+
+msgid "Onion Rings"
+msgstr "Hành tây chiên"
+
+msgid "Burger"
+msgstr "Hamburger"
+
+msgid "French Fries"
+msgstr "Khoai tây chiên"
+
+msgid "Popcorn"
+msgstr "Bắp rang"
+
+msgid "Coffee Cup"
+msgstr "Cốc cà phê"
+
+msgid "Ceramic Mug"
+msgstr "Cốc sứ"
+
+msgid "Milkshake"
+msgstr "Sữa lắc"
+
+msgid "Croissant"
+msgstr "Bánh sừng bò"
+
+msgid "Sandwich"
+msgstr "Bánh mì kẹp"
+
+msgid "Pizza Box"
+msgstr "Hộp pizza"
+
+msgid "Notebook"
+msgstr "Sổ tay"
+
+msgid "Textbook"
+msgstr "Sách giáo khoa"
+
+msgid "Comic Book"
+msgstr "Truyện tranh"
+
+msgid "Paint Brush"
+msgstr "Cọ vẽ"
+
+msgid "Pencil"
+msgstr "Bút chì"
+
+msgid "Paint Jar"
+msgstr "Lọ màu"
+
+msgid "Art Frame"
+msgstr "Khung tranh"
+
+msgid "Scissors"
+msgstr "Kéo"
+
+msgid "Laptop"
+msgstr "Máy tính xách tay"
+
+msgid "Clapperboard"
+msgstr "Bảng phim"
+
+msgid "3D Glasses"
+msgstr "Kính 3D"
+
+msgid "Eyeglasses"
+msgstr "Mắt kính"
+
+msgid "Speaker"
+msgstr "Loa"
+
+msgid "Headphones"
+msgstr "Tai nghe"
+
+msgid "Plush Toy"
+msgstr "Thú bông"
+
+msgid "Dino Toy"
+msgstr "Khủng long"
+
+msgid "Bowling Ball"
+msgstr "Bóng bowling"
+
+msgid "Pillow"
+msgstr "Gối"
+
+msgid "Alarm Clock"
+msgstr "Đồng hồ báo thức"
+
+msgid "Mirror"
+msgstr "Gương"
+
+msgid "Night Lamp"
+msgstr "Đèn ngủ"
+
+msgid "Phone"
+msgstr "Điện thoại"
+
+msgid "Tissue Box"
+msgstr "Hộp khăn giấy"
+
+msgid "T-Shirt"
+msgstr "Áo thun"
+
+msgid "Shirt"
+msgstr "Áo sơ mi"
+
+msgid "Pants"
+msgstr "Quần dài"
+
+msgid "Dress"
+msgstr "Váy liền"
+
+msgid "Skirt"
+msgstr "Chân váy"
+
+msgid "Scarf"
+msgstr "Khăn choàng"
+
+msgid "Backpack"
+msgstr "Ba lô"
+
+msgid "Shampoo"
+msgstr "Dầu gội"
+
+msgid "Rolled Towel"
+msgstr "Khăn cuộn"
+
+msgid "Rubber Duck"
+msgstr "Vịt cao su"
+
+msgid "Toothbrush"
+msgstr "Bàn chải"
+
+msgid "Wrench"
+msgstr "Cờ lê"
+
+msgid "Screwdriver"
+msgstr "Tua vít"
+
+msgid "Spray Can"
+msgstr "Bình xịt"
+
+msgid "Toy Block"
+msgstr "Khối xếp hình"

@@ -103,7 +103,7 @@ func _build_ui() -> void:
 		cell.add_child(icon)
 		_slot_icons.append(icon)
 
-		var btn := UIThemeHelper.make_video_button("Watch a video to unlock tray slot %d" % (i + 1))
+		var btn := UIThemeHelper.make_video_button("")
 		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		btn.visible = false
 		btn.pressed.connect(unlock_slot_pressed.emit.bind(i))
@@ -134,6 +134,17 @@ func _build_ui() -> void:
 	_overflow_label.add_theme_color_override("font_outline_color", Color("#6D3B00"))
 	_overflow_label.add_theme_constant_override("outline_size", 7)
 	_overflow_root.add_child(_overflow_label)
+	_refresh_slot_names()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_slot_names()
+
+
+func _refresh_slot_names() -> void:
+	for i in _slot_unlock_btns.size():
+		_slot_unlock_btns[i].accessibility_name = tr("Watch a video to unlock tray slot %d") % (i + 1)
 
 
 func update_view(snapshot: Dictionary, catalog: ContentCatalog) -> void:

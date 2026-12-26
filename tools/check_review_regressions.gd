@@ -47,6 +47,7 @@ func _run() -> void:
 		quit(1)
 		return
 	save.data = save.get_default_data()
+	save.data.settings.bgm_enabled = false
 	root.get_node("EconomyManager")._sync_from_save()
 	root.size = Vector2i(540, 960)
 	await process_frame

@@ -73,6 +73,7 @@ func _run() -> void:
 		quit(1)
 		return
 	save.data = save.get_default_data()
+	root.get_node("GameState").set_language("en")
 	root.get_node("EconomyManager")._sync_from_save()
 	root.size = Vector2i(540, 960)
 	await process_frame
@@ -152,6 +153,7 @@ func _run() -> void:
 	for toggle: Button in toggles:
 		_check(settings_card.encloses(toggle.get_global_rect()), "Settings toggle exceeds popup")
 		_check(toggle.size.x >= UIMotion.MIN_TOUCH and toggle.size.y >= UIMotion.MIN_TOUCH, "Small settings toggle")
+	await _check_language(game)
 	var close: BaseButton = game._settings_popup._card_root.get_child(-1)
 	var x := close.get_global_rect().get_center()
 	_click(x, true)
@@ -234,7 +236,10 @@ func _run() -> void:
 	var card_rect: Rect2 = game._shop_popup._card_root.get_global_rect()
 	var toast_rect: Rect2 = game._shop_popup._toast_panel.get_global_rect()
 	_check(game._shop_popup._toast_panel.visible and toast_rect.position.y >= card_rect.end.y, "Shop toast overlaps popup card")
-	game._shop_popup.close_popup()
+	var shop_close: Button = game._shop_popup._card_root.get_child(-1)
+	var close_pos := shop_close.get_global_rect().get_center()
+	_click(close_pos, true)
+	_click(close_pos, false)
 	await create_timer(0.24).timeout
 	_check(not game._shop_popup.visible, "Shop did not close cleanly")
 	await _check_video_unlocks(game)
@@ -250,6 +255,44 @@ func _run() -> void:
 	await create_timer(0.15).timeout
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)
+
+
+func _check_language(game: Node) -> void:
+	var buttons: Dictionary = game._settings_popup._language_buttons
+	var close: Button = game._settings_popup._card_root.get_child(-1)
+	var close_rect := close.get_global_rect()
+	_check(close.text.is_empty() and close.get_child(0) is UIThemeHelper.CircleVectorIcon, "Close icon must be drawn without a font")
+	var baskets: Array = game._baskets.get_snapshot()
+	var tray: Dictionary = game._tray.get_snapshot()
+	var slot: Control = game._basket_slots_ui[0]
+	var original_title: String = slot._cat_label.text
+	for code in ["vi", "en"]:
+		var button: Button = buttons[code]
+		var rect := button.get_global_rect()
+		_check(game._settings_popup._card_root.get_global_rect().encloses(rect), "Language button outside popup")
+		_check(rect.size.y >= UIMotion.MIN_TOUCH, "Small language button")
+		_click(rect.get_center(), true)
+		_click(rect.get_center(), false)
+		await process_frame
+		_check(TranslationServer.get_locale() == code and button.button_pressed, "Language switch failed")
+		_check(close.get_global_rect().is_equal_approx(close_rect), "Language switch moved the close button")
+		_check(root.get_node("GameState").get_setting("language") == code, "Language choice not saved")
+		_check(game._settings_popup.visible and not game._room_world.camera.input_enabled, "Language switch resumed play")
+		if code == "vi":
+			_check(game._level_badge.text == "Màn 3", "Level number was not localized")
+			_check(slot._cat_label.text == tr(original_title), "Current basket did not update")
+			_check(game._tray_bar_ui._slot_unlock_btns[5].accessibility_name.ends_with("6 trên khay"), "Tray translation missing")
+			for category in root.get_node("EndlessLevelProvider").catalog.categories.values():
+				var title: String = category.display_name
+				slot.update_view({"unlocked": true, "has_order": true, "display_name": title, "required": 5})
+				await process_frame
+				_check(slot._cat_label.text != title, "Missing translation for " + title)
+				_check(slot._cat_label.get_line_count() <= 2, "Basket title overflow for " + title)
+				for ch in slot._cat_label.text:
+					_check(UIThemeHelper.FONT_DISPLAY.has_char(ch.unicode_at(0)), "Missing glyph " + ch)
+		else:
+			_check(game._level_badge.text == "Level 3" and slot._cat_label.text == original_title, "English did not return")
+	_check(game._baskets.get_snapshot() == baskets and game._tray.get_snapshot() == tray, "Language switch changed progress")
 
 
 func _check_top_rebound(camera: RoomCamera) -> void:

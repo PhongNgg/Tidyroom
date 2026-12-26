@@ -42,11 +42,15 @@ enabled=PackedStringArray("res://addons/tidy_room_editor/plugin.cfg")
 
 [gui]
 
-theme/custom_font="res://assets/fonts/LilitaOne-Regular.ttf"
+theme/custom_font="res://assets/fonts/display.tres"
 
 [input_devices]
 
 buffering/agile_event_flushing=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/vi.po")
 
 [rendering]
 

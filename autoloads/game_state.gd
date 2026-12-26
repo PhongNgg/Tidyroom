@@ -9,6 +9,8 @@ var room_album: Dictionary = {}
 
 
 func _ready() -> void:
+	var device_language := TranslationServer.get_locale().get_slice("_", 0)
+	_apply_language(String(get_setting("language", device_language)))
 	current_level = maxi(1, int(SaveManager.data.get("current_level", 1)))
 	highest_cleared_level = maxi(0, int(SaveManager.data.get("highest_cleared_level", 0)))
 	win_streak = maxi(0, int(SaveManager.data.get("win_streak", 0)))
@@ -82,6 +84,19 @@ func get_streak_bonus_percent() -> int:
 func is_hints_enabled() -> bool:
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	return bool(settings.get("hints_enabled", true))
+
+
+func set_language(code: String) -> void:
+	if code in ["en", "vi"]:
+		_apply_language(code)
+		set_setting("language", code)
+
+
+func _apply_language(code: String) -> void:
+	var locale := "vi" if code == "vi" else "en"
+	var display_font: FontVariation = UIThemeHelper.FONT_DISPLAY
+	display_font.base_font = UIThemeHelper.FONT_VI if locale == "vi" else UIThemeHelper.FONT_EN
+	TranslationServer.set_locale(locale)
 
 
 func set_setting(key: String, value: Variant) -> void:
