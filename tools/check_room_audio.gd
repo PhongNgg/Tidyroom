@@ -59,7 +59,7 @@ func _run() -> void:
 	manager.play_sfx(&"fail")
 	await create_timer(1.4).timeout
 	_check(is_equal_approx(player.volume_linear, 1.0), "Result fade did not recover")
-	player.stop()
-	await create_timer(0.15).timeout
+	# Exercise normal teardown with a live stream. Check the engine log after quit.
+	_check(player.has_stream_playback(), "Expected live music at shutdown")
 	print("Room audio failures: ", _failures)
 	quit(1 if _failures else 0)

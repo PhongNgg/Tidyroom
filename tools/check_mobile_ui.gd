@@ -250,9 +250,6 @@ func _run() -> void:
 	await _check_regen_in_shop(game)
 	await _check_retry_shop(game)
 	await _check_victory(game)
-	# Let the audio thread release the looping stream before headless teardown.
-	root.get_node("AudioManager")._bgm_player.stop()
-	await create_timer(0.15).timeout
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)
 

@@ -2,6 +2,7 @@ extends Node
 ## Nhạc nền xuyên suốt các màn, hiệu ứng tương tác và rung trên thiết bị di động.
 
 const ROOM_MUSIC := preload("res://assets/audio/music/sunlit_shelves.ogg")
+const SHUTDOWN_TIMEOUT_USEC := 150_000
 
 var _players: Array[AudioStreamPlayer] = []
 var _bgm_player: AudioStreamPlayer = null
@@ -25,14 +26,33 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _music_fade != null and _music_fade.is_valid():
+		_music_fade.kill()
+	var had_playback := _bgm_player != null and _bgm_player.has_stream_playback()
 	if _bgm_player != null:
 		_bgm_player.stop()
 		_bgm_player.stream = null
 	for p in _players:
 		if is_instance_valid(p):
+			had_playback = had_playback or p.has_stream_playback()
 			p.stop()
 			p.stream = null
 	_streams.clear()
+	if had_playback and not OS.has_feature("web"):
+		_wait_for_final_mix()
+
+
+func _wait_for_final_mix() -> void:
+	# Godot 4.7 retires stopped streams on the next audio mix. The tree
+	# cannot await another frame here. Bound the wait for suspended drivers.
+	var stopped_at := Time.get_ticks_usec()
+	var elapsed := 0
+	while elapsed < SHUTDOWN_TIMEOUT_USEC:
+		if AudioServer.get_time_since_last_mix() * 1_000_000 < elapsed:
+			return
+		var until_mix := ceili(AudioServer.get_time_to_next_mix() * 1_000_000)
+		OS.delay_usec(mini(maxi(until_mix, 1000), SHUTDOWN_TIMEOUT_USEC - elapsed))
+		elapsed = Time.get_ticks_usec() - stopped_at
 
 
 func play_sfx(sound_name: StringName, pitch_jitter: float = 0.04, base_pitch: float = 1.0) -> void:
