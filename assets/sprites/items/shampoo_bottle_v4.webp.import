@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8g4y1lw66oky"
-path="res://.godot/imported/shampoo_bottle_v4.webp-90b2e7ce68a87c535ae944217c9e899e.ctex"
+path.s3tc="res://.godot/imported/shampoo_bottle_v4.webp-90b2e7ce68a87c535ae944217c9e899e.s3tc.ctex"
+path.etc2="res://.godot/imported/shampoo_bottle_v4.webp-90b2e7ce68a87c535ae944217c9e899e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/shampoo_bottle_v4.webp"
-dest_files=["res://.godot/imported/shampoo_bottle_v4.webp-90b2e7ce68a87c535ae944217c9e899e.ctex"]
+dest_files=["res://.godot/imported/shampoo_bottle_v4.webp-90b2e7ce68a87c535ae944217c9e899e.s3tc.ctex", "res://.godot/imported/shampoo_bottle_v4.webp-90b2e7ce68a87c535ae944217c9e899e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

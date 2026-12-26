@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0kye87u1eqne"
-path="res://.godot/imported/eyeglasses_v2.webp-bc366ebb33b02bbba871525e9d7c1563.ctex"
+path.s3tc="res://.godot/imported/eyeglasses_v2.webp-bc366ebb33b02bbba871525e9d7c1563.s3tc.ctex"
+path.etc2="res://.godot/imported/eyeglasses_v2.webp-bc366ebb33b02bbba871525e9d7c1563.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/eyeglasses_v2.webp"
-dest_files=["res://.godot/imported/eyeglasses_v2.webp-bc366ebb33b02bbba871525e9d7c1563.ctex"]
+dest_files=["res://.godot/imported/eyeglasses_v2.webp-bc366ebb33b02bbba871525e9d7c1563.s3tc.ctex", "res://.godot/imported/eyeglasses_v2.webp-bc366ebb33b02bbba871525e9d7c1563.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

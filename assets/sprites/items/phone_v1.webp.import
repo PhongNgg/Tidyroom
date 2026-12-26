@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwe2c41u2k2et"
-path="res://.godot/imported/phone_v1.webp-8accb456705029e2731d9bcbaf32268a.ctex"
+path.s3tc="res://.godot/imported/phone_v1.webp-8accb456705029e2731d9bcbaf32268a.s3tc.ctex"
+path.etc2="res://.godot/imported/phone_v1.webp-8accb456705029e2731d9bcbaf32268a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/phone_v1.webp"
-dest_files=["res://.godot/imported/phone_v1.webp-8accb456705029e2731d9bcbaf32268a.ctex"]
+dest_files=["res://.godot/imported/phone_v1.webp-8accb456705029e2731d9bcbaf32268a.s3tc.ctex", "res://.godot/imported/phone_v1.webp-8accb456705029e2731d9bcbaf32268a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

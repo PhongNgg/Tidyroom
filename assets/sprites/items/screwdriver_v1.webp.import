@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c628eb85cmuub"
-path="res://.godot/imported/screwdriver_v1.webp-b4355a4da71b187e30ab91dea6b5235d.ctex"
+path.s3tc="res://.godot/imported/screwdriver_v1.webp-b4355a4da71b187e30ab91dea6b5235d.s3tc.ctex"
+path.etc2="res://.godot/imported/screwdriver_v1.webp-b4355a4da71b187e30ab91dea6b5235d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/screwdriver_v1.webp"
-dest_files=["res://.godot/imported/screwdriver_v1.webp-b4355a4da71b187e30ab91dea6b5235d.ctex"]
+dest_files=["res://.godot/imported/screwdriver_v1.webp-b4355a4da71b187e30ab91dea6b5235d.s3tc.ctex", "res://.godot/imported/screwdriver_v1.webp-b4355a4da71b187e30ab91dea6b5235d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

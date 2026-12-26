@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmsnqt1bkki78"
-path="res://.godot/imported/notebook_v2.webp-3afb0e41ef2ed3503533e52c98147944.ctex"
+path.s3tc="res://.godot/imported/notebook_v2.webp-3afb0e41ef2ed3503533e52c98147944.s3tc.ctex"
+path.etc2="res://.godot/imported/notebook_v2.webp-3afb0e41ef2ed3503533e52c98147944.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/notebook_v2.webp"
-dest_files=["res://.godot/imported/notebook_v2.webp-3afb0e41ef2ed3503533e52c98147944.ctex"]
+dest_files=["res://.godot/imported/notebook_v2.webp-3afb0e41ef2ed3503533e52c98147944.s3tc.ctex", "res://.godot/imported/notebook_v2.webp-3afb0e41ef2ed3503533e52c98147944.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

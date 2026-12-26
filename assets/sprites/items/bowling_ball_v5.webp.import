@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cydoqud0hxocr"
-path="res://.godot/imported/bowling_ball_v5.webp-4232b9e55d41f91f6a9a8f8a84fc3456.ctex"
+path.s3tc="res://.godot/imported/bowling_ball_v5.webp-4232b9e55d41f91f6a9a8f8a84fc3456.s3tc.ctex"
+path.etc2="res://.godot/imported/bowling_ball_v5.webp-4232b9e55d41f91f6a9a8f8a84fc3456.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/bowling_ball_v5.webp"
-dest_files=["res://.godot/imported/bowling_ball_v5.webp-4232b9e55d41f91f6a9a8f8a84fc3456.ctex"]
+dest_files=["res://.godot/imported/bowling_ball_v5.webp-4232b9e55d41f91f6a9a8f8a84fc3456.s3tc.ctex", "res://.godot/imported/bowling_ball_v5.webp-4232b9e55d41f91f6a9a8f8a84fc3456.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

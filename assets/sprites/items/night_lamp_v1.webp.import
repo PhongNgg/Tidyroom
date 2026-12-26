@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dy85mvja28ayd"
-path="res://.godot/imported/night_lamp_v1.webp-8fb1acdc553ad9dc069c713f7a856746.ctex"
+path.s3tc="res://.godot/imported/night_lamp_v1.webp-8fb1acdc553ad9dc069c713f7a856746.s3tc.ctex"
+path.etc2="res://.godot/imported/night_lamp_v1.webp-8fb1acdc553ad9dc069c713f7a856746.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/night_lamp_v1.webp"
-dest_files=["res://.godot/imported/night_lamp_v1.webp-8fb1acdc553ad9dc069c713f7a856746.ctex"]
+dest_files=["res://.godot/imported/night_lamp_v1.webp-8fb1acdc553ad9dc069c713f7a856746.s3tc.ctex", "res://.godot/imported/night_lamp_v1.webp-8fb1acdc553ad9dc069c713f7a856746.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

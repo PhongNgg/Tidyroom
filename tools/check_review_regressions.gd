@@ -76,13 +76,18 @@ func _test_catalog_and_new_categories() -> void:
 
 	var missing_tex: Array[String] = []
 	var missing_hull: Array[String] = []
+	var missing_mask: Array[String] = []
+	var masks := load(ItemDef.MASK_PATH) as Resource
 	for id: StringName in catalog.items:
 		var def: ItemDef = catalog.items[id]
 		if def.texture == null:
 			missing_tex.append(String(id))
+		if masks == null or not masks.has_meta(id) or def.get_hit_bitmap() != masks.get_meta(id):
+			missing_mask.append(String(id))
 		if ItemSilhouettes.get_local_hull(id).size() < 3:
 			missing_hull.append(String(id))
 	_check(missing_tex.is_empty(), "All 250 catalog items have textures", "missing: %s" % [missing_tex])
+	_check(missing_mask.is_empty(), "Catalog uses baked hit masks", "missing: %s" % [missing_mask])
 	_check(missing_hull.is_empty(), "All 250 catalog items have silhouette hulls", "missing: %s" % [missing_hull])
 
 	var new_cats: Array[StringName] = [&"alarm_clock", &"mirror", &"night_lamp", &"phone", &"tissue_box", &"pillow"]

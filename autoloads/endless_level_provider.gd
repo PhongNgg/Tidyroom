@@ -21,15 +21,16 @@ var _result: LevelData
 func _ready() -> void:
 	catalog = ContentCatalog.new()
 	catalog.build_default_catalog(true)
-	_texture_count = catalog.pending_textures.size()
 	_master_seed = int(SaveManager.data.get("master_seed", 20261222))
 	DirAccess.make_dir_recursive_absolute(_get_versioned_cache_dir())
 	_anchor = GameState.current_level
-	# The first frames load the catalog before starting the level worker.
+	# Generation only uses logical sizes. Wait for its item IDs before loading sprites.
 	set_process(true)
 
 
 func get_texture_progress() -> float:
+	if not _mem_cache.has(_anchor):
+		return 0.0
 	return 1.0 - float(catalog.pending_textures.size()) / maxi(1, _texture_count)
 
 
@@ -41,19 +42,29 @@ func get_level(level_number: int) -> LevelData:
 	if not _mem_cache.has(lv):
 		# Direct jump outside the window while another level is still loading.
 		_mem_cache[lv] = _load_or_generate(lv)
+		_prepare_textures()
+	# Direct requests and fast transitions can arrive before the last batch.
+	catalog.load_texture_batch()
 	_queue_next()
 	return _mem_cache[lv]
 
 
 func ensure_lookahead(from_level: int) -> void:
-	# Direct level requests (tools and standalone gameplay) remain synchronous.
-	if not catalog.pending_textures.is_empty():
-		catalog.load_texture_batch()
-	_anchor = maxi(1, from_level)
-	for lv: int in _mem_cache.keys():
-		if not _in_window(lv):
-			_mem_cache.erase(lv)
+	var target := maxi(1, from_level)
+	if _anchor != target:
+		_anchor = target
+		for lv: int in _mem_cache.keys():
+			if not _in_window(lv):
+				_mem_cache.erase(lv)
+		catalog.pending_textures.clear()
+		if _mem_cache.has(_anchor):
+			_prepare_textures()
 	_queue_next()
+
+
+func _prepare_textures() -> void:
+	catalog.prepare_level_textures(_mem_cache[_anchor])
+	_texture_count = catalog.pending_textures.size()
 
 
 func _in_window(lv: int) -> bool:
@@ -61,6 +72,8 @@ func _in_window(lv: int) -> bool:
 
 
 func get_ready_buffer_end(from_level: int) -> int:
+	if from_level == _anchor and not catalog.pending_textures.is_empty():
+		return from_level - 1
 	var lv := maxi(1, from_level)
 	while _mem_cache.has(lv):
 		lv += 1
@@ -80,7 +93,7 @@ func _queue_next() -> void:
 				_task = WorkerThreadPool.add_task(_prepare.bind(lv), false, "LoadLevel%d" % lv)
 			set_process(true)
 			return
-	set_process(false)
+	set_process(not catalog.pending_textures.is_empty())
 
 
 func _prepare(lv: int) -> void:
@@ -89,10 +102,10 @@ func _prepare(lv: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _loading == 0:
+	if not catalog.pending_textures.is_empty():
 		catalog.load_texture_batch(STARTUP_BATCH_USEC)
-		if catalog.pending_textures.is_empty():
-			_queue_next()
+	if _loading == 0:
+		_queue_next()
 		return
 	if _reading != "":
 		if ResourceLoader.load_threaded_get_status(_reading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -117,6 +130,8 @@ func _finish_task() -> void:
 	_loading = 0
 	if _in_window(lv):
 		_mem_cache[lv] = _result
+		if lv == _anchor:
+			_prepare_textures()
 	_result = null
 
 

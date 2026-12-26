@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caqnhny4t5dxb"
-path="res://.godot/imported/skirt_v2.webp-048dee7a521a0c1c178d418afc0b90bb.ctex"
+path.s3tc="res://.godot/imported/skirt_v2.webp-048dee7a521a0c1c178d418afc0b90bb.s3tc.ctex"
+path.etc2="res://.godot/imported/skirt_v2.webp-048dee7a521a0c1c178d418afc0b90bb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/skirt_v2.webp"
-dest_files=["res://.godot/imported/skirt_v2.webp-048dee7a521a0c1c178d418afc0b90bb.ctex"]
+dest_files=["res://.godot/imported/skirt_v2.webp-048dee7a521a0c1c178d418afc0b90bb.s3tc.ctex", "res://.godot/imported/skirt_v2.webp-048dee7a521a0c1c178d418afc0b90bb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

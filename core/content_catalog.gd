@@ -25,10 +25,12 @@ var items: Dictionary = {}               # StringName -> ItemDef
 var room_blueprints: Array[RoomBlueprint] = []
 var room_by_id: Dictionary = {}          # StringName -> RoomBlueprint
 var pending_textures: Array[ItemDef] = []
+var _sprite_items: Array[ItemDef] = []
 
 
 func build_default_catalog(defer_textures: bool = false) -> void:
 	pending_textures.clear()
+	_sprite_items.clear()
 	categories.clear()
 	items.clear()
 	room_blueprints.clear()
@@ -36,9 +38,23 @@ func build_default_catalog(defer_textures: bool = false) -> void:
 
 	_register_all_categories_and_items()
 	if not defer_textures:
+		pending_textures.assign(_sprite_items)
 		load_texture_batch()
 	_register_all_room_blueprints()
 	_load_optional_resource_overrides()
+
+
+func prepare_level_textures(level: LevelData) -> void:
+	# Include collected items as well: a resumed tray can still display them.
+	var needed := {}
+	for placed in level.placed_items:
+		needed[placed.item_id] = true
+	pending_textures.clear()
+	for item in _sprite_items:
+		if not needed.has(item.id):
+			item.texture = null
+		elif item.texture == null and items[item.id] == item:
+			pending_textures.append(item)
 
 
 func load_texture_batch(budget_usec: int = 0) -> void:
@@ -162,7 +178,7 @@ func _register_all_categories_and_items() -> void:
 			idef.detail_color = base_col.lightened(0.42)
 			idef.accent_color = base_col.darkened(0.45)
 			if has_textures:
-				pending_textures.append(idef)
+				_sprite_items.append(idef)
 			items[idef.id] = idef
 
 

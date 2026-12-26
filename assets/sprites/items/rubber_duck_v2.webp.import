@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do60xldpibdje"
-path="res://.godot/imported/rubber_duck_v2.webp-de25b9d6ffadf39ff0bb404e921a06de.ctex"
+path.s3tc="res://.godot/imported/rubber_duck_v2.webp-de25b9d6ffadf39ff0bb404e921a06de.s3tc.ctex"
+path.etc2="res://.godot/imported/rubber_duck_v2.webp-de25b9d6ffadf39ff0bb404e921a06de.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/rubber_duck_v2.webp"
-dest_files=["res://.godot/imported/rubber_duck_v2.webp-de25b9d6ffadf39ff0bb404e921a06de.ctex"]
+dest_files=["res://.godot/imported/rubber_duck_v2.webp-de25b9d6ffadf39ff0bb404e921a06de.s3tc.ctex", "res://.godot/imported/rubber_duck_v2.webp-de25b9d6ffadf39ff0bb404e921a06de.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

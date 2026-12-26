@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnwjdan5atwwh"
-path="res://.godot/imported/ceramic_mug_v2.webp-5feba388387074a9b2cfbe454501abcc.ctex"
+path.s3tc="res://.godot/imported/ceramic_mug_v2.webp-5feba388387074a9b2cfbe454501abcc.s3tc.ctex"
+path.etc2="res://.godot/imported/ceramic_mug_v2.webp-5feba388387074a9b2cfbe454501abcc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/ceramic_mug_v2.webp"
-dest_files=["res://.godot/imported/ceramic_mug_v2.webp-5feba388387074a9b2cfbe454501abcc.ctex"]
+dest_files=["res://.godot/imported/ceramic_mug_v2.webp-5feba388387074a9b2cfbe454501abcc.s3tc.ctex", "res://.godot/imported/ceramic_mug_v2.webp-5feba388387074a9b2cfbe454501abcc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

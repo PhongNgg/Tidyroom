@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2aq0fmop6rm0"
-path="res://.godot/imported/backpack_v4.webp-a835216ada1ff2777b978c7a54f357b4.ctex"
+path.s3tc="res://.godot/imported/backpack_v4.webp-a835216ada1ff2777b978c7a54f357b4.s3tc.ctex"
+path.etc2="res://.godot/imported/backpack_v4.webp-a835216ada1ff2777b978c7a54f357b4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/backpack_v4.webp"
-dest_files=["res://.godot/imported/backpack_v4.webp-a835216ada1ff2777b978c7a54f357b4.ctex"]
+dest_files=["res://.godot/imported/backpack_v4.webp-a835216ada1ff2777b978c7a54f357b4.s3tc.ctex", "res://.godot/imported/backpack_v4.webp-a835216ada1ff2777b978c7a54f357b4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

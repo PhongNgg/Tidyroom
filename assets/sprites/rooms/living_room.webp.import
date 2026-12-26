@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bng78mc75ei2"
-path="res://.godot/imported/living_room.webp-d437471e6b4ce62b66142dadfcda575e.ctex"
+path.s3tc="res://.godot/imported/living_room.webp-d437471e6b4ce62b66142dadfcda575e.s3tc.ctex"
+path.etc2="res://.godot/imported/living_room.webp-d437471e6b4ce62b66142dadfcda575e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/rooms/living_room.webp"
-dest_files=["res://.godot/imported/living_room.webp-d437471e6b4ce62b66142dadfcda575e.ctex"]
+dest_files=["res://.godot/imported/living_room.webp-d437471e6b4ce62b66142dadfcda575e.s3tc.ctex", "res://.godot/imported/living_room.webp-d437471e6b4ce62b66142dadfcda575e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

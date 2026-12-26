@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://po7nn07666ju"
-path="res://.godot/imported/paint_brush_v2.webp-9b7b3c188e9d6c946fd8ba04ebd4ccf4.ctex"
+path.s3tc="res://.godot/imported/paint_brush_v2.webp-9b7b3c188e9d6c946fd8ba04ebd4ccf4.s3tc.ctex"
+path.etc2="res://.godot/imported/paint_brush_v2.webp-9b7b3c188e9d6c946fd8ba04ebd4ccf4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/paint_brush_v2.webp"
-dest_files=["res://.godot/imported/paint_brush_v2.webp-9b7b3c188e9d6c946fd8ba04ebd4ccf4.ctex"]
+dest_files=["res://.godot/imported/paint_brush_v2.webp-9b7b3c188e9d6c946fd8ba04ebd4ccf4.s3tc.ctex", "res://.godot/imported/paint_brush_v2.webp-9b7b3c188e9d6c946fd8ba04ebd4ccf4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

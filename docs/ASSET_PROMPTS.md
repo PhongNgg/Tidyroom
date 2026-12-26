@@ -1,7 +1,19 @@
 # Tidy Room — Bộ Prompt Chuẩn Hóa Hình Ảnh & Animation (Asset Swap Guide)
 
 > Toàn bộ gameplay, thuật toán Playliner, Solver và hệ thống Endless Pre-Gen đã hoàn chỉnh trên **Godot 4.7**.
-> Khi sinh xong tài nguyên thật từ các Prompt dưới đây, chỉ cần đặt file vào `res://assets/sprites/` và gán vào `.tres` tương ứng trong `res://data/items/` hoặc `res://data/rooms/` — **không cần sửa bất kỳ dòng code gameplay nào**.
+> Đặt ảnh WebP vào `assets/sprites/items/` hoặc `assets/sprites/rooms/`. Giữ đúng tên ID trong catalog.
+
+### Import cho mobile và cập nhật vùng chạm
+
+- Với vật phẩm và nền phòng, chọn **VRAM Compressed**, tắt **High Quality** để xuất ETC2 cho Android và lưu file `.import` cùng ảnh. Giữ UI ở **Lossless**.
+- Khi thêm, thay hoặc xóa ảnh vật phẩm, chạy các lệnh sau từ thư mục dự án và lưu `data/item_hit_masks.res` cùng thay đổi. Game dùng vùng chạm từ alpha của WebP gốc để tránh sai lệch ở viền khi nén.
+
+```sh
+godot --headless --import
+godot --headless --script tools/bake_item_masks.gd
+```
+
+Chạy `godot --headless --script tools/bake_item_masks.gd -- --check` để đối chiếu vùng chạm với ảnh gốc mà không ghi file.
 
 ---
 

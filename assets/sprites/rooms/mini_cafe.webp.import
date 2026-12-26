@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkx8n4vt67oyl"
-path="res://.godot/imported/mini_cafe.webp-6ca2a6d84652d8377668061c7cf2acaf.ctex"
+path.s3tc="res://.godot/imported/mini_cafe.webp-6ca2a6d84652d8377668061c7cf2acaf.s3tc.ctex"
+path.etc2="res://.godot/imported/mini_cafe.webp-6ca2a6d84652d8377668061c7cf2acaf.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/rooms/mini_cafe.webp"
-dest_files=["res://.godot/imported/mini_cafe.webp-6ca2a6d84652d8377668061c7cf2acaf.ctex"]
+dest_files=["res://.godot/imported/mini_cafe.webp-6ca2a6d84652d8377668061c7cf2acaf.s3tc.ctex", "res://.godot/imported/mini_cafe.webp-6ca2a6d84652d8377668061c7cf2acaf.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

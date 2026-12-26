@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb14a5e7kk4p2"
-path="res://.godot/imported/laptop_v4.webp-88c01d6594e1fb7ddd115fad0bc4f48e.ctex"
+path.s3tc="res://.godot/imported/laptop_v4.webp-88c01d6594e1fb7ddd115fad0bc4f48e.s3tc.ctex"
+path.etc2="res://.godot/imported/laptop_v4.webp-88c01d6594e1fb7ddd115fad0bc4f48e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/laptop_v4.webp"
-dest_files=["res://.godot/imported/laptop_v4.webp-88c01d6594e1fb7ddd115fad0bc4f48e.ctex"]
+dest_files=["res://.godot/imported/laptop_v4.webp-88c01d6594e1fb7ddd115fad0bc4f48e.s3tc.ctex", "res://.godot/imported/laptop_v4.webp-88c01d6594e1fb7ddd115fad0bc4f48e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

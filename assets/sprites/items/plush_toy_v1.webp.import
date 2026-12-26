@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://w5im1gwci8q1"
-path="res://.godot/imported/plush_toy_v1.webp-61f6a25756e08c5f20ec1554af510bc2.ctex"
+path.s3tc="res://.godot/imported/plush_toy_v1.webp-61f6a25756e08c5f20ec1554af510bc2.s3tc.ctex"
+path.etc2="res://.godot/imported/plush_toy_v1.webp-61f6a25756e08c5f20ec1554af510bc2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/plush_toy_v1.webp"
-dest_files=["res://.godot/imported/plush_toy_v1.webp-61f6a25756e08c5f20ec1554af510bc2.ctex"]
+dest_files=["res://.godot/imported/plush_toy_v1.webp-61f6a25756e08c5f20ec1554af510bc2.s3tc.ctex", "res://.godot/imported/plush_toy_v1.webp-61f6a25756e08c5f20ec1554af510bc2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

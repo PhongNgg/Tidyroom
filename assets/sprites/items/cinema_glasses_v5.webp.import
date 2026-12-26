@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://t77ho585rgfw"
-path="res://.godot/imported/cinema_glasses_v5.webp-75b5cc5e4ad532eca79b38fbd843dea6.ctex"
+path.s3tc="res://.godot/imported/cinema_glasses_v5.webp-75b5cc5e4ad532eca79b38fbd843dea6.s3tc.ctex"
+path.etc2="res://.godot/imported/cinema_glasses_v5.webp-75b5cc5e4ad532eca79b38fbd843dea6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/cinema_glasses_v5.webp"
-dest_files=["res://.godot/imported/cinema_glasses_v5.webp-75b5cc5e4ad532eca79b38fbd843dea6.ctex"]
+dest_files=["res://.godot/imported/cinema_glasses_v5.webp-75b5cc5e4ad532eca79b38fbd843dea6.s3tc.ctex", "res://.godot/imported/cinema_glasses_v5.webp-75b5cc5e4ad532eca79b38fbd843dea6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

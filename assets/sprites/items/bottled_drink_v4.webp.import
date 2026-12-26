@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bposo3fx62e4h"
-path="res://.godot/imported/bottled_drink_v4.webp-87c661274441a8e8f583813dc2d539ea.ctex"
+path.s3tc="res://.godot/imported/bottled_drink_v4.webp-87c661274441a8e8f583813dc2d539ea.s3tc.ctex"
+path.etc2="res://.godot/imported/bottled_drink_v4.webp-87c661274441a8e8f583813dc2d539ea.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/bottled_drink_v4.webp"
-dest_files=["res://.godot/imported/bottled_drink_v4.webp-87c661274441a8e8f583813dc2d539ea.ctex"]
+dest_files=["res://.godot/imported/bottled_drink_v4.webp-87c661274441a8e8f583813dc2d539ea.s3tc.ctex", "res://.godot/imported/bottled_drink_v4.webp-87c661274441a8e8f583813dc2d539ea.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

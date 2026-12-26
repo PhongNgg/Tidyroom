@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1jeihmhuy2e7"
-path="res://.godot/imported/toy_block_v1.webp-e99776fd42fb3b9203307e12b2719341.ctex"
+path.s3tc="res://.godot/imported/toy_block_v1.webp-e99776fd42fb3b9203307e12b2719341.s3tc.ctex"
+path.etc2="res://.godot/imported/toy_block_v1.webp-e99776fd42fb3b9203307e12b2719341.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/toy_block_v1.webp"
-dest_files=["res://.godot/imported/toy_block_v1.webp-e99776fd42fb3b9203307e12b2719341.ctex"]
+dest_files=["res://.godot/imported/toy_block_v1.webp-e99776fd42fb3b9203307e12b2719341.s3tc.ctex", "res://.godot/imported/toy_block_v1.webp-e99776fd42fb3b9203307e12b2719341.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1m6q8x6ibkop"
-path="res://.godot/imported/scissors_v1.webp-b8fc9ed807ef30bce4698b6b34659f6e.ctex"
+path.s3tc="res://.godot/imported/scissors_v1.webp-b8fc9ed807ef30bce4698b6b34659f6e.s3tc.ctex"
+path.etc2="res://.godot/imported/scissors_v1.webp-b8fc9ed807ef30bce4698b6b34659f6e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/scissors_v1.webp"
-dest_files=["res://.godot/imported/scissors_v1.webp-b8fc9ed807ef30bce4698b6b34659f6e.ctex"]
+dest_files=["res://.godot/imported/scissors_v1.webp-b8fc9ed807ef30bce4698b6b34659f6e.s3tc.ctex", "res://.godot/imported/scissors_v1.webp-b8fc9ed807ef30bce4698b6b34659f6e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://droxdgwriw0ua"
-path="res://.godot/imported/dress_v4.webp-4a8b0cccc9ec65c9900a3e8ff4ef84d3.ctex"
+path.s3tc="res://.godot/imported/dress_v4.webp-4a8b0cccc9ec65c9900a3e8ff4ef84d3.s3tc.ctex"
+path.etc2="res://.godot/imported/dress_v4.webp-4a8b0cccc9ec65c9900a3e8ff4ef84d3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/dress_v4.webp"
-dest_files=["res://.godot/imported/dress_v4.webp-4a8b0cccc9ec65c9900a3e8ff4ef84d3.ctex"]
+dest_files=["res://.godot/imported/dress_v4.webp-4a8b0cccc9ec65c9900a3e8ff4ef84d3.s3tc.ctex", "res://.godot/imported/dress_v4.webp-4a8b0cccc9ec65c9900a3e8ff4ef84d3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjgi87f5ck4jr"
-path="res://.godot/imported/mirror_v2.webp-f1de3e54b79c9ee2c5d3da3c86fa24f0.ctex"
+path.s3tc="res://.godot/imported/mirror_v2.webp-f1de3e54b79c9ee2c5d3da3c86fa24f0.s3tc.ctex"
+path.etc2="res://.godot/imported/mirror_v2.webp-f1de3e54b79c9ee2c5d3da3c86fa24f0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/mirror_v2.webp"
-dest_files=["res://.godot/imported/mirror_v2.webp-f1de3e54b79c9ee2c5d3da3c86fa24f0.ctex"]
+dest_files=["res://.godot/imported/mirror_v2.webp-f1de3e54b79c9ee2c5d3da3c86fa24f0.s3tc.ctex", "res://.godot/imported/mirror_v2.webp-f1de3e54b79c9ee2c5d3da3c86fa24f0.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

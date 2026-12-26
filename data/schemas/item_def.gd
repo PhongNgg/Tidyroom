@@ -22,6 +22,12 @@ enum PlaceholderShape {
 
 ## Hệ số kích thước hiển thị trực quan cho sprite thật trên sàn phòng isometric.
 const SPRITE_VISUAL_BOOST := 1.00
+const DEFAULT_ALPHA_THRESHOLD := 0.2
+const MASK_PATH := "res://data/item_hit_masks.res"
+
+# Shared CPU masks avoid a GPU readback and preserve the uncompressed tap outline.
+# The offline baker must also be able to run before the resource exists.
+static var _masks: Resource = load(MASK_PATH) if ResourceLoader.exists(MASK_PATH) else null
 
 @export var id: StringName = &""
 @export var category_id: StringName = &""
@@ -33,24 +39,29 @@ const SPRITE_VISUAL_BOOST := 1.00
 @export var base_color: Color = Color(0.95, 0.55, 0.35)
 @export var detail_color: Color = Color(1.0, 0.92, 0.78)
 @export var accent_color: Color = Color(0.22, 0.16, 0.14)
-@export var alpha_threshold: float = 0.2
+@export var alpha_threshold: float = DEFAULT_ALPHA_THRESHOLD
 
 var _cached_bitmap: BitMap = null
 
 
 func get_hit_bitmap() -> BitMap:
+	if texture == null:
+		return null
 	if _cached_bitmap != null:
 		return _cached_bitmap
-	if texture != null:
-		var img: Image = texture.get_image()
-		if img != null and not img.is_empty():
-			if img.is_compressed():
-				img.decompress()
-			var bm := BitMap.new()
-			bm.create_from_image_alpha(img, alpha_threshold)
-			_cached_bitmap = bm
+	if _masks != null and _masks.has_meta(id) and alpha_threshold == DEFAULT_ALPHA_THRESHOLD \
+			and texture.resource_path == "res://assets/sprites/items/%s.webp" % id:
+		var mask := _masks.get_meta(id) as BitMap
+		if mask != null and mask.get_size() == Vector2i(texture.get_size()):
+			_cached_bitmap = mask
 			return _cached_bitmap
-	return null
+	# Custom textures and thresholds still use their own alpha.
+	var img := texture.get_image()
+	if img == null or img.is_empty() or (img.is_compressed() and img.decompress() != OK):
+		return null
+	_cached_bitmap = BitMap.new()
+	_cached_bitmap.create_from_image_alpha(img, alpha_threshold)
+	return _cached_bitmap
 
 
 func get_occlusion_size() -> Vector2:

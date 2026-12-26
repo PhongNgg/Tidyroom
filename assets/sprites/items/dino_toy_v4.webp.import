@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6scorjccmmmn"
-path="res://.godot/imported/dino_toy_v4.webp-7409a75842305696542e7c1ee21f20be.ctex"
+path.s3tc="res://.godot/imported/dino_toy_v4.webp-7409a75842305696542e7c1ee21f20be.s3tc.ctex"
+path.etc2="res://.godot/imported/dino_toy_v4.webp-7409a75842305696542e7c1ee21f20be.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/dino_toy_v4.webp"
-dest_files=["res://.godot/imported/dino_toy_v4.webp-7409a75842305696542e7c1ee21f20be.ctex"]
+dest_files=["res://.godot/imported/dino_toy_v4.webp-7409a75842305696542e7c1ee21f20be.s3tc.ctex", "res://.godot/imported/dino_toy_v4.webp-7409a75842305696542e7c1ee21f20be.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

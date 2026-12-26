@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wttxu1aoqdmp"
-path="res://.godot/imported/pizza_box_v3.webp-674c1bf9350576a2a57c2addf133a36e.ctex"
+path.s3tc="res://.godot/imported/pizza_box_v3.webp-674c1bf9350576a2a57c2addf133a36e.s3tc.ctex"
+path.etc2="res://.godot/imported/pizza_box_v3.webp-674c1bf9350576a2a57c2addf133a36e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/pizza_box_v3.webp"
-dest_files=["res://.godot/imported/pizza_box_v3.webp-674c1bf9350576a2a57c2addf133a36e.ctex"]
+dest_files=["res://.godot/imported/pizza_box_v3.webp-674c1bf9350576a2a57c2addf133a36e.s3tc.ctex", "res://.godot/imported/pizza_box_v3.webp-674c1bf9350576a2a57c2addf133a36e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

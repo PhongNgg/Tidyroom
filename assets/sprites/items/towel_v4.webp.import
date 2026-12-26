@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds1dyu2qitfoi"
-path="res://.godot/imported/towel_v4.webp-2e686101cb75a7c4e338f5dee43a756e.ctex"
+path.s3tc="res://.godot/imported/towel_v4.webp-2e686101cb75a7c4e338f5dee43a756e.s3tc.ctex"
+path.etc2="res://.godot/imported/towel_v4.webp-2e686101cb75a7c4e338f5dee43a756e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/towel_v4.webp"
-dest_files=["res://.godot/imported/towel_v4.webp-2e686101cb75a7c4e338f5dee43a756e.ctex"]
+dest_files=["res://.godot/imported/towel_v4.webp-2e686101cb75a7c4e338f5dee43a756e.s3tc.ctex", "res://.godot/imported/towel_v4.webp-2e686101cb75a7c4e338f5dee43a756e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

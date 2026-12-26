@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cq4tsfspqe42q"
-path="res://.godot/imported/shirt_v8.webp-202a27284ebd4f1428e86dd5e7b6327d.ctex"
+path.s3tc="res://.godot/imported/shirt_v8.webp-202a27284ebd4f1428e86dd5e7b6327d.s3tc.ctex"
+path.etc2="res://.godot/imported/shirt_v8.webp-202a27284ebd4f1428e86dd5e7b6327d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/items/shirt_v8.webp"
-dest_files=["res://.godot/imported/shirt_v8.webp-202a27284ebd4f1428e86dd5e7b6327d.ctex"]
+dest_files=["res://.godot/imported/shirt_v8.webp-202a27284ebd4f1428e86dd5e7b6327d.s3tc.ctex", "res://.godot/imported/shirt_v8.webp-202a27284ebd4f1428e86dd5e7b6327d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
