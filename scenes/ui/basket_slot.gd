@@ -11,7 +11,7 @@ signal unlock_pressed()
 const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
 const AD_ICON_SIZE := UIThemeHelper.VIDEO_ICON_SIZE
 const AD_ROW_SEPARATION := 8
-const AD_LABEL_OUTLINE := 6
+const AD_LABEL_OUTLINE := 5
 
 var slot_index: int = 0
 
@@ -123,20 +123,47 @@ func _notification(what: int) -> void:
 func _make_basket_button(description: String, top: float) -> Button:
 	var button := UIThemeHelper.make_video_button(description)
 	button.icon = null
-	button.anchor_left = 0.09
-	button.anchor_right = 0.91
+	button.anchor_left = 0.12
+	button.anchor_right = 0.88
 	button.anchor_top = top
-	button.anchor_bottom = top + 0.33
+	button.anchor_bottom = top + 0.21
 	_bin_container.add_child(button)
 	return button
 
 
-func _build_ad_row(button: Button, text_key: String) -> Dictionary:
+static func _make_fill_tab_style(bg: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = Color("#6D2A05")
+	sb.border_width_left = 5
+	sb.border_width_right = 5
+	sb.border_width_top = 5
+	sb.border_width_bottom = 0
+	sb.corner_radius_top_left = 22
+	sb.corner_radius_top_right = 22
+	sb.corner_radius_bottom_left = 0
+	sb.corner_radius_bottom_right = 0
+	sb.corner_detail = 16
+	sb.anti_aliasing = true
+	sb.anti_aliasing_size = 1.5
+	return sb
+
+
+static func _apply_fill_tab_style(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", _make_fill_tab_style(Color("#FFBD33")))
+	button.add_theme_stylebox_override("hover", _make_fill_tab_style(Color("#FFCC54")))
+	button.add_theme_stylebox_override("pressed", _make_fill_tab_style(Color("#E69214")))
+	button.add_theme_stylebox_override("disabled", _make_fill_tab_style(Color("#C2B6A8")))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+
+func _build_ad_row(button: Button, text_key: String, top_inset: float = 0.0, bottom_inset: float = -4.0) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 12.0
-	row.offset_right = -12.0
-	row.offset_bottom = -8.0
+	row.offset_left = 10.0
+	row.offset_right = -10.0
+	row.offset_top = top_inset
+	row.offset_bottom = bottom_inset
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", AD_ROW_SEPARATION)
 	row.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
@@ -155,7 +182,7 @@ func _build_ad_row(button: Button, text_key: String) -> Dictionary:
 	label.text = text_key
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(label, 34, Color.WHITE, Color("#6D3200"), AD_LABEL_OUTLINE, true)
+	UIThemeHelper.apply_game_label_style(label, 28, Color.WHITE, Color("#6D3200"), AD_LABEL_OUTLINE, true)
 	row.add_child(label)
 	return {"row": row, "label": label}
 
@@ -164,13 +191,13 @@ func _fit_ad_label(button: Button, label: Label) -> void:
 	if button == null or label == null:
 		return
 	var btn_w := maxf(button.size.x, custom_minimum_size.x * (button.anchor_right - button.anchor_left))
-	var usable_text_w := maxf(64.0, btn_w - 36.0 - AD_ICON_SIZE.x - float(AD_ROW_SEPARATION) - float(AD_LABEL_OUTLINE * 2))
-	var base_size := 31 if TranslationServer.get_locale() == "vi" else 34
+	var usable_text_w := maxf(64.0, btn_w - 32.0 - AD_ICON_SIZE.x - float(AD_ROW_SEPARATION) - float(AD_LABEL_OUTLINE * 2))
+	var base_size := 26 if TranslationServer.get_locale() == "vi" else 28
 	var display_text := tr(label.text)
 	var text_w := UIThemeHelper.FONT_DISPLAY.get_string_size(display_text, HORIZONTAL_ALIGNMENT_LEFT, -1, base_size).x
 	var fitted := base_size
 	if text_w > usable_text_w and text_w > 0.0:
-		fitted = maxi(22, floori(float(base_size) * usable_text_w / text_w))
+		fitted = maxi(20, floori(float(base_size) * usable_text_w / text_w))
 	label.add_theme_font_size_override("font_size", fitted)
 
 
@@ -189,13 +216,16 @@ func _build_ui() -> void:
 	_bin_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bin_container.add_child(_bin_bg)
 
-	# Nút Fill cỡ lớn dễ chạm ngón tay đặt gọn vào tai trên của giỏ mở
+	# Nút Fill dạng tai phía trên nắp thùng, nằm gọn hoàn toàn trong vùng 0..0.21 không đè lên viền nắp
 	_fill_btn = _make_basket_button("Watch a video to fill this basket", 0.0)
+	_apply_fill_tab_style(_fill_btn)
+	_bin_container.move_child(_fill_btn, 0)
 	_fill_btn.pressed.connect(func() -> void: fill_pressed.emit(slot_index))
 
 	_fill_price = HBoxContainer.new()
 	_fill_price.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fill_price.offset_bottom = -8.0
+	_fill_price.offset_top = 5.0
+	_fill_price.offset_bottom = -2.0
 	_fill_price.alignment = BoxContainer.ALIGNMENT_CENTER
 	_fill_price.add_theme_constant_override("separation", 6)
 	_fill_price.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
@@ -204,7 +234,7 @@ func _build_ui() -> void:
 	var coin := TextureRect.new()
 	coin.texture = UIThemeHelper.TEX_COIN
 	coin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	coin.custom_minimum_size = Vector2(56, 56)
+	coin.custom_minimum_size = Vector2(34, 34)
 	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -214,10 +244,10 @@ func _build_ui() -> void:
 	_fill_label.text = str(EconomyManager.COST_FILL_BASKET)
 	_fill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(_fill_label, 42, Color.WHITE, Color("#6D3200"), 7, true)
+	UIThemeHelper.apply_game_label_style(_fill_label, 32, Color.WHITE, Color("#6D3200"), 5, true)
 	_fill_price.add_child(_fill_label)
 
-	var fill_ad := _build_ad_row(_fill_btn, "Fill")
+	var fill_ad := _build_ad_row(_fill_btn, "Fill", 5.0, -2.0)
 	_fill_ad_row = fill_ad["row"]
 	_fill_ad_label = fill_ad["label"]
 	refresh_fill_price()
@@ -247,10 +277,11 @@ func _build_ui() -> void:
 	UIThemeHelper.apply_game_label_style(_count_label, 36, Color.WHITE, Color("#5A2200"), 6, false)
 	_bin_container.add_child(_count_label)
 
-	_unlock_btn = _make_basket_button("Watch a video to unlock the third basket", 0.535)
+	_unlock_btn = _make_basket_button("Watch a video to unlock the third basket", 0.595)
+	UIThemeHelper.style_rect_button(_unlock_btn, UIThemeHelper.AMBER, 18, 4, true)
 	_unlock_btn.visible = false
 	_unlock_btn.pressed.connect(func() -> void: unlock_pressed.emit())
-	var unlock_ad := _build_ad_row(_unlock_btn, "Unlock")
+	var unlock_ad := _build_ad_row(_unlock_btn, "Unlock", 0.0, -4.0)
 	_unlock_ad_label = unlock_ad["label"]
 	_refresh_ad_labels()
 
