@@ -3,6 +3,12 @@ msgstr ""
 "Language: vi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Tidy Pile: Sort"
+msgstr "Dọn Phòng: Xếp Đồ"
+
+msgid "Loading..."
+msgstr "Đang tải..."
+
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -110,6 +116,12 @@ msgstr "Xem video để mở giỏ thứ ba"
 
 msgid "Watch a video to unlock tray slot %d"
 msgstr "Xem video để mở ô số %d trên khay"
+
+msgid "Fill"
+msgstr "Xếp đầy"
+
+msgid "Unlock"
+msgstr "Mở khóa"
 
 msgid "Fill basket for %d coins"
 msgstr "Xếp đầy giỏ với %d xu"

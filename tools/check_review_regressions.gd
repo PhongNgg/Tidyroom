@@ -182,7 +182,7 @@ func _test_out_of_lives_restart_does_not_bypass() -> void:
 	economy.lives = 1
 	economy.coins = 0
 	root.add_child(main)
-	await create_timer(0.35).timeout
+	await main.startup_finished
 
 	var game: Node = main._game_instance
 	economy.lives = 1

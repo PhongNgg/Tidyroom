@@ -1,6 +1,9 @@
 extends Node
 
+signal startup_finished
+
 const GAME_SCENE := preload("res://scenes/gameplay/game_screen.tscn")
+const LoadingScreen := preload("res://scenes/ui/loading_screen.gd")
 
 var _game_instance: GameScreen = null
 var _fade_layer: CanvasLayer = null
@@ -10,13 +13,27 @@ var _is_transitioning: bool = false
 
 func _ready() -> void:
 	_build_transition_overlay()
-	EventBus.return_home_requested.connect(_on_return_home)
+	var splash := LoadingScreen.new()
+	_fade_layer.add_child(splash)
+	var level := GameState.current_level
+	# Smooth the actual catalog and first-room milestones even on a warm cache.
+	while splash.bar.value < 0.9:
+		await get_tree().process_frame
+		var ready := EndlessLevelProvider.get_ready_buffer_end(level) >= level
+		var target := 0.9 if ready else 0.08 + 0.69 * EndlessLevelProvider.get_texture_progress()
+		splash.bar.value = move_toward(splash.bar.value, target, get_process_delta_time())
 
-	# Luồng tối giản: chỉ có Gameplay + Cài đặt — mở game vào thẳng màn chơi hiện tại!
 	EconomyManager.refresh_life_regeneration()
-	_mount_game_screen(GameState.current_level)
-	if EconomyManager.lives <= 0 and _game_instance != null:
-		_game_instance.show_out_of_lives_gate.call_deferred()
+	_mount_game_screen(level)
+	if EconomyManager.lives <= 0:
+		_game_instance.show_out_of_lives_gate()
+	var reveal := create_tween()
+	reveal.tween_property(splash.bar, "value", 1.0, 0.1)
+	reveal.tween_property(splash, "modulate:a", 0.0, 0.16)
+	await reveal.finished
+	splash.queue_free()
+	EventBus.return_home_requested.connect(_on_return_home)
+	startup_finished.emit()
 
 
 func _build_transition_overlay() -> void:

@@ -97,6 +97,11 @@ func _apply_language(code: String) -> void:
 	var display_font: FontVariation = UIThemeHelper.FONT_DISPLAY
 	display_font.base_font = UIThemeHelper.FONT_VI if locale == "vi" else UIThemeHelper.FONT_EN
 	TranslationServer.set_locale(locale)
+	var localized_names: Dictionary = ProjectSettings.get_setting("application/config/name_localized", {})
+	var app_name := String(localized_names.get(locale, ProjectSettings.get_setting("application/config/name", "Tidy Pile: Sort")))
+	var win := get_window()
+	if win != null:
+		win.title = app_name
 
 
 func set_setting(key: String, value: Variant) -> void:

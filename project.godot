@@ -10,10 +10,15 @@ config_version=5
 
 [application]
 
-config/name="Tidy Room"
+config/name="Tidy Pile: Sort"
+config/name_localized={
+"vi": "Dọn Phòng: Xếp Đồ"
+}
 config/description="Stack-Sort Hidden Object Puzzle with Playliner Difficulty & Endless Pre-Generated Rooms"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.137, 0.655, 0.855, 1)
 config/icon="res://assets/icons/android/ic_launcher_512.png"
 
 [autoload]
@@ -54,9 +59,6 @@ locale/translations=PackedStringArray("res://i18n/vi.po")
 
 [rendering]
 
-textures/canvas_textures/default_texture_filter=1
 renderer/rendering_method="mobile"
-textures/default_filters/anisotropic_filtering_level=2
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_2d=0
 environment/defaults/default_clear_color=Color(0.16, 0.14, 0.2, 1)

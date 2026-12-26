@@ -5,8 +5,10 @@ extends Node
 const CACHE_DIR := "user://level_cache"
 const GENERATOR_VERSION := 22
 const LOOKAHEAD_BUFFER := 3
+const STARTUP_BATCH_USEC := 6000
 
 var catalog: ContentCatalog
+var _texture_count: int
 var _mem_cache: Dictionary = {}
 var _master_seed := 20261222
 var _anchor := 1
@@ -18,10 +20,17 @@ var _result: LevelData
 
 func _ready() -> void:
 	catalog = ContentCatalog.new()
-	catalog.build_default_catalog()
+	catalog.build_default_catalog(true)
+	_texture_count = catalog.pending_textures.size()
 	_master_seed = int(SaveManager.data.get("master_seed", 20261222))
 	DirAccess.make_dir_recursive_absolute(_get_versioned_cache_dir())
-	ensure_lookahead(GameState.current_level)
+	_anchor = GameState.current_level
+	# The first frames load the catalog before starting the level worker.
+	set_process(true)
+
+
+func get_texture_progress() -> float:
+	return 1.0 - float(catalog.pending_textures.size()) / maxi(1, _texture_count)
 
 
 func get_level(level_number: int) -> LevelData:
@@ -37,6 +46,9 @@ func get_level(level_number: int) -> LevelData:
 
 
 func ensure_lookahead(from_level: int) -> void:
+	# Direct level requests (tools and standalone gameplay) remain synchronous.
+	if not catalog.pending_textures.is_empty():
+		catalog.load_texture_batch()
 	_anchor = maxi(1, from_level)
 	for lv: int in _mem_cache.keys():
 		if not _in_window(lv):
@@ -77,6 +89,11 @@ func _prepare(lv: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _loading == 0:
+		catalog.load_texture_batch(STARTUP_BATCH_USEC)
+		if catalog.pending_textures.is_empty():
+			_queue_next()
+		return
 	if _reading != "":
 		if ResourceLoader.load_threaded_get_status(_reading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return

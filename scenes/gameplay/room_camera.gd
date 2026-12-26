@@ -8,9 +8,13 @@ signal gesture_started
 signal motion_changed(active: bool)
 
 const DEFAULT_ZOOM_MULTIPLIER := 1.75
-const MIN_ZOOM := 0.54
+const MIN_ZOOM := 0.605
 const HUD_HEIGHT := 606.0
 const MAX_ZOOM := 3.20
+const ROOM_HALF_WIDTH := 892.5
+const ROOM_VISUAL_TOP_Y := -910.0
+const ROOM_VISUAL_BOTTOM_Y := 1050.0
+const OVERVIEW_BLEND_SPAN := 0.12
 const TAP_DEADZONE_PX := 14.0
 const ZOOM_SMOOTH_RATE := 20.0
 const INERTIA_DECEL := 8.8
@@ -162,8 +166,8 @@ func reset_view(animate: bool = true, duration: float = 0.25, overview: bool = f
 	var base_zoom := maxf(DEFAULT_ZOOM_MULTIPLIER, min_zoom)
 	var center := area.get_center() - Vector2.DOWN * (_hud_bottom - bottom) * 0.5 / base_zoom
 	if overview:
-		base_zoom = maxf(min_zoom, minf(fit, 1.0))
-		center = Vector2(0.0, 60.0)
+		base_zoom = min_zoom
+		center = Vector2(0.0, (ROOM_VISUAL_TOP_Y + ROOM_VISUAL_BOTTOM_Y) * 0.5 - (_hud_bottom - bottom) * 0.5 / base_zoom)
 	var target_zoom := Vector2(base_zoom, base_zoom)
 	var target_pos := clamp_world_pos(center, base_zoom)
 	_cancel_input()
@@ -247,10 +251,8 @@ func reveal_hint(point: Vector2, immediate: bool = false) -> void:
 		)
 
 
-func _minimum_zoom(view_height: float) -> float:
-	if not bg_world_rect.has_area():
-		return MIN_ZOOM
-	return maxf(MIN_ZOOM, view_height / bg_world_rect.size.y)
+func _minimum_zoom(_view_height: float) -> float:
+	return MIN_ZOOM
 
 
 func _apply_zoom_immediate(before: Vector2, after: Vector2, new_zoom: float) -> void:
@@ -298,7 +300,7 @@ func _apply_pan_delta(screen_rel: Vector2) -> void:
 func _top_rebound_speed() -> float:
 	# Exponential friction carries the camera about speed / INERTIA_DECEL.
 	# Reflect only Y and keep the travel in screen pixels at every zoom.
-	if not bg_world_rect.has_area():
+	if not bg_world_rect.has_area() or zoom.y <= MIN_ZOOM + 0.001:
 		return 0.0
 	var travel := clampf(-_pan_velocity.y * zoom.y * 0.22 / INERTIA_DECEL, TOP_REBOUND_MIN_PX, TOP_REBOUND_MAX_PX)
 	return travel * INERTIA_DECEL / zoom.y
@@ -483,27 +485,36 @@ func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
 
 	var vp_sz := get_viewport().get_visible_rect().size if is_inside_tree() and get_viewport() != null else Vector2(1080.0, 1920.0)
 	var half_view := vp_sz * 0.5 / maxf(z, 0.01)
+	var safe := UIThemeHelper.get_safe_margins(get_viewport())
+	var safe_bottom := float(safe.get("bottom", 0.0))
+	var zoom_blend := clampf((z - MIN_ZOOM) / OVERVIEW_BLEND_SPAN, 0.0, 1.0)
+	var bottom := lerpf(safe_bottom, maxf(_bottom_inset, safe_bottom), zoom_blend)
 
-	var bg_min_x := bg_world_rect.position.x + half_view.x
-	var bg_max_x := bg_world_rect.end.x - half_view.x
+	var play_half_x := ROOM_HALF_WIDTH
+	if _play_area.has_area():
+		play_half_x = maxf(play_half_x, maxf(absf(_play_area.position.x), absf(_play_area.end.x)))
+	var max_room_half_x := lerpf(ROOM_HALF_WIDTH, minf(play_half_x, bg_world_rect.size.x * 0.5), zoom_blend)
+	var min_x := -max_room_half_x + half_view.x
+	var max_x := max_room_half_x - half_view.x
 	var cx: float
-	if bg_min_x > bg_max_x:
-		cx = bg_world_rect.get_center().x
+	if min_x >= max_x:
+		cx = 0.0
 	else:
-		var lim_min_x := maxf(bg_min_x, room_bounds.position.x * 0.72)
-		var lim_max_x := minf(bg_max_x, room_bounds.end.x * 0.72)
-		cx = clampf(pos.x, minf(lim_min_x, lim_max_x), maxf(lim_min_x, lim_max_x))
+		cx = clampf(pos.x, min_x, max_x)
 
-	# The HUD is translucent. The backdrop must cover the whole viewport.
-	var bg_min_y := bg_world_rect.position.y + half_view.y
-	var bg_max_y := bg_world_rect.end.y - half_view.y
+	# Keep the entire room centered below the trays/baskets at MIN_ZOOM, without HUD overlap.
+	var room_top_y := ROOM_VISUAL_TOP_Y
+	var room_bot_y := ROOM_VISUAL_BOTTOM_Y
+	if _play_area.has_area():
+		room_top_y = lerpf(room_top_y, minf(room_top_y, _play_area.position.y), zoom_blend)
+		room_bot_y = lerpf(room_bot_y, maxf(room_bot_y, _play_area.end.y), zoom_blend)
+	var min_y := room_top_y + half_view.y - _hud_bottom / maxf(z, 0.01)
+	var max_y := room_bot_y - half_view.y + bottom / maxf(z, 0.01)
 	var cy: float
-	if bg_min_y > bg_max_y:
-		cy = bg_min_y
+	if min_y >= max_y:
+		cy = (min_y + max_y) * 0.5
 	else:
-		var lim_min_y := maxf(bg_min_y, minf(room_bounds.position.y * 0.72, _play_area.position.y + half_view.y - _hud_bottom / z))
-		var lim_max_y := minf(bg_max_y, room_bounds.end.y * 0.72)
-		cy = clampf(pos.y, lim_min_y, maxf(lim_min_y, lim_max_y))
+		cy = clampf(pos.y, min_y, max_y)
 
 	return Vector2(cx, cy)
 

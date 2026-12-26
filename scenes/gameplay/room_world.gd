@@ -19,8 +19,8 @@ var _sheen_mat: ShaderMaterial = null
 
 func _ready() -> void:
 	_backdrop_rect = ColorRect.new()
-	_backdrop_rect.size = Vector2(4400.0, 4400.0)
-	_backdrop_rect.position = Vector2(-2200.0, -2200.0)
+	_backdrop_rect.size = Vector2(6400.0, 8000.0)
+	_backdrop_rect.position = Vector2(-3200.0, -4000.0)
 	_backdrop_rect.color = Color("#FCEEE2")
 	_backdrop_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_backdrop_rect.z_index = -200

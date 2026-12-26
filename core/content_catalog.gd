@@ -24,17 +24,30 @@ var categories: Dictionary = {}          # StringName -> CategoryDef
 var items: Dictionary = {}               # StringName -> ItemDef
 var room_blueprints: Array[RoomBlueprint] = []
 var room_by_id: Dictionary = {}          # StringName -> RoomBlueprint
+var pending_textures: Array[ItemDef] = []
 
 
-func build_default_catalog() -> void:
+func build_default_catalog(defer_textures: bool = false) -> void:
+	pending_textures.clear()
 	categories.clear()
 	items.clear()
 	room_blueprints.clear()
 	room_by_id.clear()
 
 	_register_all_categories_and_items()
+	if not defer_textures:
+		load_texture_batch()
 	_register_all_room_blueprints()
 	_load_optional_resource_overrides()
+
+
+func load_texture_batch(budget_usec: int = 0) -> void:
+	var deadline := Time.get_ticks_usec() + budget_usec
+	while not pending_textures.is_empty():
+		var item: ItemDef = pending_textures.pop_back()
+		item.texture = ResourceLoader.load("res://assets/sprites/items/%s.webp" % item.id) as Texture2D
+		if budget_usec > 0 and Time.get_ticks_usec() >= deadline:
+			break
 
 
 func get_category(cat_id: StringName) -> CategoryDef:
@@ -149,8 +162,7 @@ func _register_all_categories_and_items() -> void:
 			idef.detail_color = base_col.lightened(0.42)
 			idef.accent_color = base_col.darkened(0.45)
 			if has_textures:
-				var item_tex_path := "res://assets/sprites/items/%s.webp" % String(idef.id)
-				idef.texture = ResourceLoader.load(item_tex_path) as Texture2D
+				pending_textures.append(idef)
 			items[idef.id] = idef
 
 

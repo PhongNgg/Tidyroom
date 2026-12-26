@@ -9,6 +9,8 @@ signal fill_pressed(slot_index: int)
 signal unlock_pressed()
 
 const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
+const AD_ICON_SIZE := Vector2(48.0, 34.0)
+const AD_ROW_SEPARATION := 8
 
 var slot_index: int = 0
 
@@ -16,10 +18,13 @@ var _bin_container: Control
 var _bin_bg: BasketVectorBg
 var _fill_btn: Button
 var _fill_price: HBoxContainer
+var _fill_ad_row: HBoxContainer
+var _fill_ad_label: Label
 var _fill_label: Label
 var _cat_label: Label
 var _count_label: Label
 var _unlock_btn: Button
+var _unlock_ad_label: Label
 var _basket_motion: Tween
 
 
@@ -106,16 +111,71 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(304.0, 286.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_build_ui()
+	resized.connect(_refresh_ad_labels)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_ad_labels()
 
 
 func _make_basket_button(description: String, top: float) -> Button:
 	var button := UIThemeHelper.make_video_button(description)
-	button.anchor_left = 0.12
-	button.anchor_right = 0.88
+	button.icon = null
+	button.anchor_left = 0.09
+	button.anchor_right = 0.91
 	button.anchor_top = top
 	button.anchor_bottom = top + 0.33
 	_bin_container.add_child(button)
 	return button
+
+
+func _build_ad_row(button: Button, text_key: String) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 12.0
+	row.offset_right = -12.0
+	row.offset_bottom = -8.0
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", AD_ROW_SEPARATION)
+	row.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	button.add_child(row)
+
+	var icon := TextureRect.new()
+	icon.texture = UIThemeHelper.TEX_REWARDED_VIDEO
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.custom_minimum_size = AD_ICON_SIZE
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+
+	var label := Label.new()
+	label.text = text_key
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	UIThemeHelper.apply_game_label_style(label, 34, Color.WHITE, Color("#6D3200"), 6, true)
+	row.add_child(label)
+	return {"row": row, "label": label}
+
+
+func _fit_ad_label(button: Button, label: Label) -> void:
+	if button == null or label == null:
+		return
+	var btn_w := maxf(button.size.x, custom_minimum_size.x * (button.anchor_right - button.anchor_left))
+	var usable_text_w := maxf(64.0, btn_w - 36.0 - AD_ICON_SIZE.x - float(AD_ROW_SEPARATION))
+	var base_size := 31 if TranslationServer.get_locale() == "vi" else 34
+	var display_text := tr(label.text)
+	var text_w := UIThemeHelper.FONT_DISPLAY.get_string_size(display_text, HORIZONTAL_ALIGNMENT_LEFT, -1, base_size).x
+	var fitted := base_size
+	if text_w > usable_text_w and text_w > 0.0:
+		fitted = maxi(22, floori(float(base_size) * usable_text_w / text_w))
+	label.add_theme_font_size_override("font_size", fitted)
+
+
+func _refresh_ad_labels() -> void:
+	_fit_ad_label(_fill_btn, _fill_ad_label)
+	_fit_ad_label(_unlock_btn, _unlock_ad_label)
 
 
 func _build_ui() -> void:
@@ -155,6 +215,10 @@ func _build_ui() -> void:
 	_fill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UIThemeHelper.apply_game_label_style(_fill_label, 42, Color.WHITE, Color("#6D3200"), 7, true)
 	_fill_price.add_child(_fill_label)
+
+	var fill_ad := _build_ad_row(_fill_btn, "Fill")
+	_fill_ad_row = fill_ad["row"]
+	_fill_ad_label = fill_ad["label"]
 	refresh_fill_price()
 
 	# Tên danh mục chữ trắng viền nâu đậm căn giữa mặt trước giỏ
@@ -185,14 +249,19 @@ func _build_ui() -> void:
 	_unlock_btn = _make_basket_button("Watch a video to unlock the third basket", 0.535)
 	_unlock_btn.visible = false
 	_unlock_btn.pressed.connect(func() -> void: unlock_pressed.emit())
+	var unlock_ad := _build_ad_row(_unlock_btn, "Unlock")
+	_unlock_ad_label = unlock_ad["label"]
+	_refresh_ad_labels()
 
 
 func refresh_fill_price() -> void:
 	var cost := EconomyManager.COST_FILL_BASKET
 	var paid := EconomyManager.can_afford(cost)
 	_fill_price.visible = paid
-	_fill_btn.icon = null if paid else UIThemeHelper.TEX_REWARDED_VIDEO
+	_fill_ad_row.visible = not paid
 	_fill_btn.accessibility_name = tr("Fill basket for %d coins") % cost if paid else tr("Watch a video to fill this basket")
+	if not paid:
+		_fit_ad_label(_fill_btn, _fill_ad_label)
 
 
 func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
@@ -208,6 +277,7 @@ func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 		_count_label.visible = false
 		_unlock_btn.visible = can_unlock_more
 		_unlock_btn.disabled = not can_unlock_more
+		_fit_ad_label(_unlock_btn, _unlock_ad_label)
 		_bin_bg.is_locked = true
 		_bin_container.modulate = Color.WHITE if can_unlock_more else Color(0.75, 0.75, 0.80, 0.55)
 		return
