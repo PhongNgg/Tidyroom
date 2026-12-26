@@ -8,6 +8,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _bgm_player: AudioStreamPlayer = null
 var _music_fade: Tween
 var _music_enabled := false
+var _ad_audio_paused := false
 var _streams: Dictionary = {}
 var _rr_index: int = 0
 const POOL_SIZE := 8
@@ -56,6 +57,8 @@ func _wait_for_final_mix() -> void:
 
 
 func play_sfx(sound_name: StringName, pitch_jitter: float = 0.04, base_pitch: float = 1.0) -> void:
+	if _ad_audio_paused:
+		return
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	if not bool(settings.get("sfx_enabled", true)):
 		return
@@ -94,6 +97,8 @@ func play_item_pickup_sfx(silhouette_group: int, combo_count: int = 1) -> void:
 
 
 func trigger_haptic(duration_ms: int = 18) -> void:
+	if _ad_audio_paused:
+		return
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	if not bool(settings.get("haptics_enabled", true)):
 		return
@@ -114,6 +119,35 @@ func start_room_music() -> void:
 	_apply_bgm_setting()
 
 
+func set_ad_audio_paused(paused: bool) -> void:
+	if paused == _ad_audio_paused:
+		return
+	_ad_audio_paused = paused
+	if paused:
+		if _music_fade != null and _music_fade.is_valid():
+			_music_fade.kill()
+		if _bgm_player != null:
+			_bgm_player.stream_paused = true
+		for p in _players:
+			if is_instance_valid(p) and p.playing:
+				p.stop()
+	else:
+		if _bgm_player == null:
+			return
+		var settings: Dictionary = SaveManager.data.get("settings", {})
+		var enabled := bool(settings.get("bgm_enabled", true))
+		_music_enabled = enabled
+		if enabled:
+			_bgm_player.volume_linear = 0.0
+			if _bgm_player.stream_paused:
+				_bgm_player.stream_paused = false
+			elif not _bgm_player.playing:
+				_bgm_player.play()
+			_fade_music(1.0, 0.25)
+		else:
+			_bgm_player.stream_paused = true
+
+
 func _on_settings_changed(_settings: Dictionary) -> void:
 	_apply_bgm_setting()
 
@@ -126,6 +160,9 @@ func _apply_bgm_setting() -> void:
 	if enabled == _music_enabled:
 		return
 	_music_enabled = enabled
+	if _ad_audio_paused:
+		_bgm_player.stream_paused = true
+		return
 	if enabled:
 		if _bgm_player.stream_paused:
 			_bgm_player.stream_paused = false

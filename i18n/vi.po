@@ -461,3 +461,12 @@ msgstr "Bình xịt"
 
 msgid "Toy Block"
 msgstr "Khối xếp hình"
+
+msgid "Watch the full video to get the reward."
+msgstr "Hãy xem hết video để nhận phần thưởng."
+
+msgid "Ad not ready. Please try again."
+msgstr "Quảng cáo chưa sẵn sàng. Vui lòng thử lại."
+
+msgid "Loading ad..."
+msgstr "Đang tải quảng cáo..."

@@ -82,6 +82,8 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	if _is_session_ended or _is_intro_locked or _is_transitioning or _level_data == null:
 		return
+	if AdManager.is_ad_in_progress():
+		return
 	if _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible:
 		return
 	_elapsed_time += delta
@@ -103,7 +105,8 @@ func _process(delta: float) -> void:
 				_clear_active_hint()
 
 	# Tự động gợi ý bằng bàn tay chỉ thẳng vào đồ vật khớp khi người chơi đợi lâu (bật/tắt trong Cài đặt)
-	if _hints != null and _hints.tick(delta, GameState.is_hints_enabled(), not _room_world.camera.is_interacting() and _flying_count == 0 and _swapping_count == 0):
+	var can_hint := not _tutorial_ui.is_showing_tip() and not _room_world.camera.is_interacting() and _flying_count == 0 and _swapping_count == 0
+	if _hints != null and _hints.tick(delta, GameState.is_hints_enabled(), can_hint):
 		trigger_auto_hint_now()
 
 
@@ -550,6 +553,7 @@ func _build_scene_tree() -> void:
 
 	# Overlays & Popups
 	_tutorial_ui = TutorialOverlayUI.new()
+	_tutorial_ui.tip_hidden.connect(_clear_active_hint)
 	_hud_layer.add_child(_tutorial_ui)
 
 	_fail_popup = FailPopupUI.new()
@@ -606,6 +610,7 @@ func _input_blocked() -> bool:
 	# Reserve the final move immediately. Flights and automatic transfers
 	# still settle before deciding whether the player needs a rescue.
 	return (_level_data == null or _is_session_ended or _is_intro_locked or _is_transitioning or not _room_world.camera.input_enabled
+		or AdManager.is_ad_in_progress()
 		or _tray.is_full() or _room_world.room_items.is_empty()
 		or _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible)
 
@@ -888,7 +893,20 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 	if st == null or not st.is_active() or st.is_full():
 		return
 
-	if not EconomyManager.spend_coins(EconomyManager.COST_FILL_BASKET) and not _play_rewarded_ad():
+	if EconomyManager.spend_coins(EconomyManager.COST_FILL_BASKET):
+		_execute_fill_basket(slot_index)
+		return
+
+	_request_rewarded_ad("fill_basket", func() -> void:
+		_execute_fill_basket(slot_index)
+	)
+
+
+func _execute_fill_basket(slot_index: int) -> void:
+	if _is_session_ended or _fail_popup.visible or _win_popup.visible or _swap_pending.get(slot_index, false):
+		return
+	var st := _baskets.get_slot_state(slot_index)
+	if st == null or not st.is_active() or st.is_full():
 		return
 
 	_hints.reset_idle()
@@ -943,18 +961,62 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 		_evaluate_post_move_state()
 
 
-static func _play_rewarded_ad() -> bool:
-	# Temporary mock: a tap immediately earns the reward until an ad SDK is connected.
-	return true
+func _restore_camera_input_if_playable() -> void:
+	if _room_world == null or _room_world.camera == null:
+		return
+	if _is_session_ended or _is_intro_locked or _is_transitioning or AdManager.is_ad_in_progress():
+		return
+	if _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible:
+		return
+	_room_world.camera.input_enabled = true
+
+
+func _request_rewarded_ad(placement: String, on_granted: Callable) -> void:
+	if not AdManager.is_rewarded_ready():
+		_show_toast("Loading ad...", Color("#2C6E8A"), 1.2, 1)
+	var gen := _session_generation
+	if _room_world != null and _room_world.camera != null:
+		_room_world.camera.input_enabled = false
+	var started := AdManager.show_rewarded(placement, func() -> void:
+		if gen != _session_generation:
+			return
+		_restore_camera_input_if_playable()
+		if _is_session_ended or _fail_popup.visible or _win_popup.visible:
+			return
+		on_granted.call()
+	, func(reason: String) -> void:
+		if gen != _session_generation:
+			return
+		_restore_camera_input_if_playable()
+		_on_rewarded_ad_not_completed(reason)
+	)
+	if not started:
+		_restore_camera_input_if_playable()
+
+
+func _on_rewarded_ad_not_completed(reason: String) -> void:
+	if _is_session_ended:
+		return
+	if reason == "dismissed":
+		_show_toast("Watch the full video to get the reward.")
+	else:
+		_show_toast("Ad not ready. Please try again.")
 
 
 func _on_unlock_basket_pressed() -> void:
-	if _input_blocked():
+	if _input_blocked() or _flying_count > 0 or _swapping_count > 0:
 		return
 	if not _baskets.can_unlock_extra_basket():
 		_refresh_baskets_ui()
 		return
-	if not _play_rewarded_ad():
+	_request_rewarded_ad("unlock_basket", _execute_unlock_basket)
+
+
+func _execute_unlock_basket() -> void:
+	if _is_session_ended or _fail_popup.visible or _win_popup.visible:
+		return
+	if not _baskets.can_unlock_extra_basket():
+		_refresh_baskets_ui()
 		return
 	var unlocked_idx := _baskets.unlock_extra_basket()
 	if unlocked_idx != -1:
@@ -968,9 +1030,17 @@ func _on_unlock_basket_pressed() -> void:
 
 
 func _on_unlock_tray_slot_pressed(slot_index: int) -> void:
-	if _input_blocked() or not _tray.can_unlock_slot(slot_index):
+	if _input_blocked() or _flying_count > 0 or _swapping_count > 0 or not _tray.can_unlock_slot(slot_index):
 		return
-	if not _play_rewarded_ad() or not _tray.unlock_extra_slot(slot_index):
+	_request_rewarded_ad("unlock_tray_slot", func() -> void:
+		_execute_unlock_tray_slot(slot_index)
+	)
+
+
+func _execute_unlock_tray_slot(slot_index: int) -> void:
+	if _is_session_ended or _fail_popup.visible or _win_popup.visible:
+		return
+	if not _tray.can_unlock_slot(slot_index) or not _tray.unlock_extra_slot(slot_index):
 		return
 	_hints.reset_idle()
 	_clear_active_hint()
@@ -1121,17 +1191,19 @@ func _setup_ftue_for_level() -> void:
 			_tutorial_ui.show_tip("Tap matching items to fill the baskets above!")
 			_point_hand_to_first_matching_item()
 		"occlusion_zoom":
-			_tutorial_ui.show_tip("Pinch to zoom & drag to pan. Clear top items first!", 4.5)
+			_tutorial_ui.show_tip("Pinch to zoom & drag to pan. Clear top items first!")
 		"tray_autotransfer":
-			_tutorial_ui.show_tip("Items that don't match wait in the Tray until needed.", 4.5)
+			_tutorial_ui.show_tip("Items that don't match wait in the Tray until needed.")
 		"boosters_intro":
-			_tutorial_ui.show_tip("Tip: Tap 'Fill' on a basket to collect its items instantly!", 4.5)
+			_tutorial_ui.show_tip("Tip: Tap 'Fill' on a basket to collect its items instantly!")
 		_:
 			_tutorial_ui.hide_all()
 
 
 func _point_hand_to_first_matching_item() -> void:
-	if _is_session_ended or _level_data.tutorial_step_type != "tap_basic" or _ftue_taps_done >= 3 or not GameState.is_hints_enabled():
+	if _is_session_ended or not _tutorial_ui.is_showing_tip() or not GameState.is_hints_enabled():
+		return
+	if _level_data.tutorial_step_type != "tap_basic" or _ftue_taps_done >= 3:
 		return
 	var free_ids := _occlusion.get_all_free_ids()
 	# Prefer an item already inside the usable viewport before moving the camera.

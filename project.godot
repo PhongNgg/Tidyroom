@@ -8,6 +8,10 @@
 
 config_version=5
 
+[admob]
+
+general/android/enable_r8_optimization=true
+
 [application]
 
 config/name="Tidy Pile: Sort"
@@ -27,6 +31,7 @@ EventBus="*res://autoloads/event_bus.gd"
 SaveManager="*res://autoloads/save_manager.gd"
 EconomyManager="*res://autoloads/economy_manager.gd"
 IAPManager="*res://autoloads/iap_manager.gd"
+AdManager="*res://autoloads/ad_manager.gd"
 AudioManager="*res://autoloads/audio_manager.gd"
 GameState="*res://autoloads/game_state.gd"
 EndlessLevelProvider="*res://autoloads/endless_level_provider.gd"
@@ -43,7 +48,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/tidy_room_editor/plugin.cfg", "res://addons/GodotGooglePlayBilling/plugin.cfg")
+enabled=PackedStringArray("res://addons/tidy_room_editor/plugin.cfg", "res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/admob/plugin.cfg")
 
 [gui]
 
