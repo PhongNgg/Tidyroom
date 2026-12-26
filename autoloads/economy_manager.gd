@@ -8,7 +8,7 @@ const LIFE_REGEN_SECONDS := 1800 # 30 phút hồi 1 tim
 
 const COST_PLAY_ON_3_SLOTS := 900
 const COST_PLAY_ON_1_SLOT := 350
-const COST_PER_LIFE := 180
+const COST_PER_LIFE := 350
 const COST_REFILL_LIVES := MAX_LIVES * COST_PER_LIFE
 const COST_FILL_BASKET := 350
 
@@ -163,20 +163,47 @@ func consume_life() -> bool:
 	return true
 
 
-func get_refill_lives_cost() -> int:
-	return maxi(0, MAX_LIVES - lives) * COST_PER_LIFE
+func get_missing_lives() -> int:
+	return maxi(0, MAX_LIVES - lives)
+
+
+func get_max_affordable_lives() -> int:
+	return mini(get_missing_lives(), maxi(0, coins) / COST_PER_LIFE)
+
+
+func get_refill_lives_cost(count: int = -1) -> int:
+	var missing := get_missing_lives()
+	var qty := missing if count < 0 else clampi(count, 0, missing)
+	return qty * COST_PER_LIFE
+
+
+func buy_lives_with_coins(count: int) -> int:
+	refresh_life_regeneration()
+	var missing := get_missing_lives()
+	var qty := mini(mini(maxi(0, count), missing), maxi(0, coins) / COST_PER_LIFE)
+	if qty <= 0:
+		return 0
+	if not spend_coins(qty * COST_PER_LIFE):
+		return 0
+	lives = mini(MAX_LIVES, lives + qty)
+	if lives >= MAX_LIVES:
+		next_life_regen_unix = 0
+	elif next_life_regen_unix <= 0:
+		next_life_regen_unix = int(Time.get_unix_time_from_system()) + LIFE_REGEN_SECONDS
+	_persist()
+	EventBus.lives_changed.emit(lives)
+	return qty
+
+
+func buy_max_affordable_lives() -> int:
+	return buy_lives_with_coins(get_max_affordable_lives())
 
 
 func refill_all_lives_with_coins() -> bool:
-	if lives >= MAX_LIVES:
+	var missing := get_missing_lives()
+	if missing <= 0:
 		return true
-	if not spend_coins(get_refill_lives_cost()):
-		return false
-	lives = MAX_LIVES
-	next_life_regen_unix = 0
-	_persist()
-	EventBus.lives_changed.emit(lives)
-	return true
+	return buy_lives_with_coins(missing) == missing
 
 
 func get_seconds_to_next_life() -> int:

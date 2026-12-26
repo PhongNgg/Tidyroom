@@ -9,7 +9,7 @@ signal fill_pressed(slot_index: int)
 signal unlock_pressed()
 
 const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
-const AD_ICON_SIZE := Vector2(48.0, 34.0)
+const AD_ICON_SIZE := UIThemeHelper.VIDEO_ICON_SIZE
 const AD_ROW_SEPARATION := 8
 const AD_LABEL_OUTLINE := 6
 

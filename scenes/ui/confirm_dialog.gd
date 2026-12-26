@@ -218,16 +218,18 @@ func refresh_lives_view() -> void:
 	else:
 		_body_label.text = tr("Next free life in %02d:%02d\n(1 free life every 30 min)") % [sec / 60, sec % 60]
 
-	var cost := EconomyManager.get_refill_lives_cost()
-	var can_buy := EconomyManager.can_afford(cost)
+	var affordable := EconomyManager.get_max_affordable_lives()
+	var can_buy := affordable > 0
+	var buy_count := affordable if can_buy else 1
+	var cost := EconomyManager.get_refill_lives_cost(buy_count)
 	_primary_btn.visible = true
 	_primary_btn.icon = UIThemeHelper.TEX_COIN
-	if missing >= max_lives:
+	if buy_count >= max_lives:
 		_primary_btn.text = tr("Refill %d Lives  %d") % [max_lives, cost]
-	elif missing == 1:
+	elif buy_count == 1:
 		_primary_btn.text = tr("Refill +1 Life  %d") % cost
 	else:
-		_primary_btn.text = tr("Refill +%d Lives  %d") % [missing, cost]
+		_primary_btn.text = tr("Refill +%d Lives  %d") % [buy_count, cost]
 	_primary_btn.modulate = Color.WHITE if can_buy else Color(0.95, 0.88, 0.78, 0.95)
 	_hint_label.visible = true
 	if can_buy:
@@ -261,7 +263,7 @@ func _on_primary_pressed() -> void:
 			var cb_ready := _on_confirm
 			UIMotion.dismiss(self, _card, cb_ready)
 			return
-		if EconomyManager.refill_all_lives_with_coins():
+		if EconomyManager.buy_max_affordable_lives() > 0:
 			AudioManager.play_sfx(&"basket_done")
 			var cb := _on_confirm
 			UIMotion.dismiss(self, _card, cb)

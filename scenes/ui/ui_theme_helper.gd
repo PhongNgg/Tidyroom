@@ -41,7 +41,8 @@ const TEX_ARROW_CURVED_GREEN := preload("res://assets/sprites/ui/icon_arrow_curv
 const TEX_ICON_HAND := preload("res://assets/sprites/ui/icon_hand_pointer.webp")
 const TEX_COIN := preload("res://assets/sprites/ui/icon_coin_gold.webp")
 const TEX_REWARDED_VIDEO := preload("res://assets/sprites/ui/icon_rewarded_video.svg")
-const VIDEO_ICON_WIDTH := 64
+const VIDEO_ICON_WIDTH := 48
+const VIDEO_ICON_SIZE := Vector2(48.0, 34.0)
 
 
 static var icon_filter := _make_icon_filter()
@@ -191,6 +192,8 @@ static func make_video_button(description: String) -> Button:
 	btn.icon = TEX_REWARDED_VIDEO
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	btn.expand_icon = false
 	btn.add_theme_constant_override("icon_max_width", VIDEO_ICON_WIDTH)
 	style_rect_button(btn, AMBER, 28, 8, true)
 	return btn
