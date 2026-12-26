@@ -26,6 +26,7 @@ func _ready() -> void:
 	_sky.use_hdr = false
 
 	logo.texture = load(LOGO_VI if TranslationServer.get_locale() == "vi" else LOGO_EN)
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
