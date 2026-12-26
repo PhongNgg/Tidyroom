@@ -156,11 +156,28 @@ func load_room(
 	queue_redraw()
 
 
+func remove_free_item(graph: OcclusionGraph, instance_id: int) -> void:
+	# A normal pick has no blockers. Only the items below it can change
+	# depth, including deeper layers reached through multiple paths.
+	var pending := graph.get_blocking_children(instance_id)
+	graph.remove_item(instance_id)
+	var visited := {}
+	while not pending.is_empty():
+		var id: int = pending.pop_back()
+		if visited.has(id):
+			continue
+		visited[id] = true
+		var item := get_room_item(id)
+		if item != null:
+			item.sync_graph(graph, true, _blueprint)
+		pending.append_array(graph.get_blocking_children(id))
+
+
 func sync_occlusion_visuals(graph: OcclusionGraph) -> void:
-	for iid in room_items.keys():
-		var n: RoomItem = room_items[iid]
-		if is_instance_valid(n) and not n.is_collected:
-			n.sync_graph(graph, true, _blueprint)
+	# Fill can also remove buried items, changing supports above them.
+	for id in room_items:
+		var item: RoomItem = room_items[id]
+		item.sync_graph(graph, true, _blueprint)
 
 
 func focus_camera_on_world_pos(world_pos: Vector2) -> void:
@@ -196,13 +213,6 @@ func get_room_item(instance_id: int) -> RoomItem:
 
 func remove_room_item_ref(instance_id: int) -> void:
 	room_items.erase(instance_id)
-
-
-func clear_all_hints() -> void:
-	for iid in room_items.keys():
-		var item: RoomItem = room_items[iid]
-		if is_instance_valid(item):
-			item.set_hint_active(false)
 
 
 func play_victory_sheen() -> void:

@@ -357,23 +357,28 @@ static func make_tidy_white_pill(min_w: float = 152.0, min_h: float = 54.0) -> P
 	return p
 
 
-static func make_green_plus_badge(sz: float = 34.0) -> PanelContainer:
-	var badge := PanelContainer.new()
-	badge.custom_minimum_size = Vector2(sz, sz)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#2ECC40")
-	sb.border_color = Color.WHITE
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(int(sz * 0.5))
-	sb.corner_detail = 16
-	sb.anti_aliasing = true
-	sb.anti_aliasing_size = 1.5
-	badge.add_theme_stylebox_override("panel", sb)
-	var l := Label.new()
-	l.text = "+"
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 22)
-	l.add_theme_color_override("font_color", Color.WHITE)
-	badge.add_child(l)
-	return badge
+class GreenPlusBadge extends Control:
+	func _init(sz: float = 36.0) -> void:
+		custom_minimum_size = Vector2(sz, sz)
+		size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var r := minf(size.x, size.y) * 0.5
+		if r <= 2.0:
+			return
+		var c := size * 0.5
+		var ci := get_canvas_item()
+		RaisedStyle.draw_circle_aa(ci, c, r, Color.WHITE, Color("#E6F5E8"))
+		var inner_r := maxf(2.0, r - maxf(2.5, r * 0.16))
+		RaisedStyle.draw_circle_aa(ci, c, inner_r, Color("#46DE55"), Color("#1FA630"))
+		var bar_len := inner_r * 1.18
+		var bar_thick := maxf(3.6, inner_r * 0.34)
+		var bar_r := bar_thick * 0.5
+		RaisedStyle.draw_round_rect(ci, Rect2(c.x - bar_len * 0.5, c.y - bar_thick * 0.5, bar_len, bar_thick), bar_r, Color.WHITE, Color.WHITE)
+		RaisedStyle.draw_round_rect(ci, Rect2(c.x - bar_thick * 0.5, c.y - bar_len * 0.5, bar_thick, bar_len), bar_r, Color.WHITE, Color.WHITE)
+
+
+static func make_green_plus_badge(sz: float = 36.0) -> Control:
+	return GreenPlusBadge.new(sz)

@@ -1,6 +1,8 @@
 extends Node
 ## EconomyManager quản lý Coins, Lives (hồi theo thời gian thực) và chi phí Booster (không Ads).
 
+signal life_timer_tick()
+
 const MAX_LIVES := 5
 const LIFE_REGEN_SECONDS := 1800 # 30 phút hồi 1 tim
 
@@ -36,8 +38,11 @@ func _process(delta: float) -> void:
 		return
 	_regen_check_timer += delta
 	if _regen_check_timer >= 1.0:
-		_regen_check_timer = 0.0
+		_regen_check_timer = fmod(_regen_check_timer, 1.0)
+		var previous := lives
 		refresh_life_regeneration()
+		if lives == previous:
+			life_timer_tick.emit()
 
 
 func _sync_from_save() -> void:

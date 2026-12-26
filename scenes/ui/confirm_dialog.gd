@@ -20,23 +20,12 @@ var _close_btn: Button
 var _mode: String = "" # "lose_life" | "out_of_lives" | "lives_info"
 var _on_confirm: Callable = Callable()
 var _on_cancel: Callable = Callable()
-var _last_rendered_sec: int = -1
-var _last_rendered_lives: int = -1
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
-
-
-func _process(_delta: float) -> void:
-	if not visible or (_mode != "out_of_lives" and _mode != "lives_info"):
-		return
-	EconomyManager.refresh_life_regeneration()
-	var sec := EconomyManager.get_seconds_to_next_life()
-	if sec != _last_rendered_sec or EconomyManager.lives != _last_rendered_lives:
-		refresh_lives_view()
 
 
 static func _format_duration(total_sec: int) -> String:
@@ -188,8 +177,6 @@ func refresh_lives_view() -> void:
 	var lives := EconomyManager.lives
 	var max_lives := EconomyManager.MAX_LIVES
 	var sec := EconomyManager.get_seconds_to_next_life()
-	_last_rendered_sec = sec
-	_last_rendered_lives = lives
 	_heart_badge_label.text = "%d/%d" % [lives, max_lives]
 	_secondary_btn.visible = false
 	_close_btn.visible = true

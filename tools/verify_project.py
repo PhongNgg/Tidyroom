@@ -19,10 +19,11 @@ import bake_starter_levels as baker
 
 
 def project_directories():
-    # Godot's editor cache retains paths to previously opened scripts.
+    # Match Godot's resource scan. Skill examples and local test captures
+    # can reference scenes from unrelated projects.
     for root, dirs, files in os.walk(PROJECT_ROOT):
-        if root == PROJECT_ROOT:
-            dirs[:] = [name for name in dirs if name not in (".godot", ".git")]
+        dirs[:] = [name for name in dirs if not name.startswith(".")
+                   and not os.path.isfile(os.path.join(root, name, ".gdignore"))]
         yield root, files
 
 

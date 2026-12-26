@@ -240,8 +240,14 @@ func _run() -> void:
 	await _check_video_unlocks(game)
 	await _check_fill_race(game)
 	await _check_pause_during_fill(game)
+	await _check_basket_arrivals(game)
+	await _check_full_tray(game)
+	await _check_regen_in_shop(game)
 	await _check_retry_shop(game)
 	await _check_victory(game)
+	# Let the audio thread release the looping stream before headless teardown.
+	root.get_node("AudioManager")._bgm_player.stop()
+	await create_timer(0.15).timeout
 	print("Mobile UI failures: ", _failures)
 	quit(1 if _failures else 0)
 
@@ -310,6 +316,11 @@ func _check_video_unlocks(game: Node) -> void:
 	var seventh: Button = ui._slot_unlock_btns[6]
 	var basket: Button = game._basket_slots_ui[2]._unlock_btn
 	var fill: Button = game._basket_slots_ui[0]._fill_btn
+	for i in range(2):
+		var open_btn: Button = game._basket_slots_ui[i]._fill_btn
+		_check(basket.size.is_equal_approx(open_btn.size), "Locked basket video button size differs from Fill")
+		_check(UIMotion.hit_rect(basket).size.is_equal_approx(UIMotion.hit_rect(open_btn).size),
+			"Locked basket video touch area differs from Fill")
 	for btn: Button in [sixth, seventh, basket, fill]:
 		_check(btn.visible and btn.text.is_empty() and btn.icon == UIThemeHelper.TEX_REWARDED_VIDEO, "Expected a video icon only")
 		_check(btn.get_theme_constant("icon_max_width") == UIThemeHelper.VIDEO_ICON_WIDTH, "Video icon size mismatch")
@@ -400,6 +411,101 @@ func _check_pause_during_fill(game: Node) -> void:
 	game._on_fill_basket_pressed(0)
 	_check(economy.coins == 0 and not ui._fill_price.visible, "Exact balance must buy the fill and switch to video")
 	await create_timer(1.3).timeout
+
+
+func _check_basket_arrivals(game: Node) -> void:
+	game.start_level(1, false)
+	await create_timer(0.45).timeout
+	var slot = game._baskets.slots[0]
+	var ui = game._basket_slots_ui[0]
+	var target: Vector2 = ui.get_drop_target_screen_pos()
+	var order = slot.order
+	# Isolate the final two flights and deliver the callbacks separately.
+	slot.collected = order.required_count - 2
+	game._flying_count = 2
+	var first: Callable = game._begin_basket_flight(0)
+	var last: Callable = game._begin_basket_flight(0)
+	game._flying_count -= 1
+	first.call()
+	_check(game._swapping_count == 0 and ui._count_label.text == "%d/%d" % [order.required_count - 1, order.required_count],
+		"Basket swapped or counted an item before its arrival")
+	game._flying_count -= 1
+	last.call()
+	_check(game._swapping_count == 1, "Final arrival should start one swap")
+	await create_timer(0.2).timeout
+	_check(ui.get_drop_target_screen_pos().is_equal_approx(target), "Swap moved the transfer target")
+	await create_timer(0.46).timeout
+	_check(slot.order != order and ui._bin_container.scale.is_equal_approx(Vector2.ONE), "Basket failed to settle")
+
+
+func _check_full_tray(game: Node) -> void:
+	var economy := root.get_node("EconomyManager")
+	economy.coins = 1200
+	game.start_level(15, false)
+	await create_timer(0.45).timeout
+	var header: Rect2 = game._top_bar.get_global_rect()
+	var match_id := -1
+	for id in game._occlusion.get_all_free_ids():
+		if game._baskets.find_matching_slot(game._item_data_by_id[id].category_id) != -1:
+			match_id = id
+		elif game._tray.can_accept():
+			game._on_room_item_picked(id)
+	_check(match_id >= 0 and game._tray.is_full() and game._flying_count == 5, "Expected five simultaneous tray flights")
+	game._on_room_item_picked(match_id)
+	game._on_unlock_tray_slot_pressed(5)
+	game._top_bar.get_child(-1).pressed.emit()
+	_check(game._occlusion.is_active(match_id) and game._tray.unlocked_slots == 5,
+		"Extra input changed the outcome after the last tray slot was filled")
+	await create_timer(0.6).timeout
+	_check(game._fail_popup.visible and not game._settings_popup.visible, "Full tray must exclusively own input")
+	if not game._fail_popup.visible:
+		return
+	game._fail_popup._btn_clear_1.pressed.emit()
+	await create_timer(0.25).timeout
+	_check(economy.coins == 850 and game._tray.overflow_items.size() == 1 and game._tray.items.size() == 4,
+		"Play On should move one item to overflow and charge once")
+	_check(game._top_bar.get_global_rect().is_equal_approx(header), "Overflow box shifted the HUD")
+	_check(game._room_world.camera.input_enabled and not game._fail_popup.visible, "Play On left the room locked")
+	# Check incremental updates before resume rebuilds every visual.
+	for item: RoomItem in game._room_world.room_items.values():
+		var id := item.placed_data.instance_id
+		_check(item.burial_depth == game._occlusion.get_burial_depth(id)
+			and item.is_blocking_lower == game._occlusion.is_blocking_any(id), "Stale occlusion for item %d" % id)
+	game.start_level(15, true)
+	await create_timer(0.45).timeout
+	_check(game._tray.overflow_items.size() == 1 and game._tray.items.size() == 4, "Play On lost items on resume")
+	# With no direct match a suggested blocker would immediately lose the level.
+	var empty_baskets := BasketController.new()
+	var hints := HintSystem.new()
+	_check(hints.find_best_hint_item(game._item_data_by_id, empty_baskets, game._occlusion, false) == -1,
+		"Hint suggested filling the final tray slot")
+	_check(game.trigger_auto_hint_now() and game._baskets.find_matching_slot(
+		game._item_data_by_id[game._active_hint_item_id].category_id) >= 0, "Safe matching hint missing")
+	game._clear_active_hint()
+	for item: RoomItem in game._room_world.room_items.values():
+		_check(not item._hint_active, "Stale highlight after clearing hint")
+
+
+func _check_regen_in_shop(game: Node) -> void:
+	var economy := root.get_node("EconomyManager")
+	game.start_level(5, false)
+	economy.coins = 0
+	economy.lives = 0
+	economy.next_life_regen_unix = int(Time.get_unix_time_from_system()) + 60
+	game.show_out_of_lives_gate()
+	economy.next_life_regen_unix -= 30
+	economy._process(1.0)
+	_check(game._lives_timer_label.text in ["00:29", "00:30"] and game._confirm_dialog._body_label.text.contains(
+		game._lives_timer_label.text), "HUD and life dialog countdown disagree")
+	game._confirm_dialog._primary_btn.pressed.emit()
+	await create_timer(0.4).timeout
+	_check(game._shop_popup.visible, "Insufficient refill coins should open the shop")
+	economy.next_life_regen_unix = int(Time.get_unix_time_from_system()) - 1
+	economy.refresh_life_regeneration()
+	game._shop_popup.close_popup()
+	await create_timer(0.85).timeout
+	_check(economy.lives == 1 and not game._input_blocked(), "Regeneration in Shop left the room locked")
+	economy.refill_all_lives_free()
 
 
 func _check_retry_shop(game: Node) -> void:

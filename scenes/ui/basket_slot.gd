@@ -20,6 +20,7 @@ var _fill_label: Label
 var _cat_label: Label
 var _count_label: Label
 var _unlock_btn: Button
+var _basket_motion: Tween
 
 
 class BasketVectorBg extends Control:
@@ -43,20 +44,18 @@ class BasketVectorBg extends Control:
 			_draw_open(ci, w, h, s, stroke)
 
 	func _draw_open(ci: RID, w: float, h: float, s: float, stroke: float) -> void:
-		# Soft drop shadow under basket body
-		RaisedStyle.draw_round_rect(ci, Rect2(w * 0.04, h * 0.36, w * 0.92, h * 0.62), 34.0 * s, Color(0.20, 0.07, 0.02, 0.24), Color(0.20, 0.07, 0.02, 0.34))
-		# Main orange basket body
-		var body_outer := Rect2(w * 0.03, h * 0.31, w * 0.94, h * 0.65)
+		# Main orange basket body (tight bounds so no shadow bleeds onto the tray below)
+		var body_outer := Rect2(w * 0.03, h * 0.31, w * 0.94, h * 0.64)
 		RaisedStyle.draw_round_rect(ci, body_outer, 34.0 * s, Color("#6D2A05"), Color("#561F02"))
 		var body := body_outer.grow(-stroke)
 		RaisedStyle.draw_round_rect(ci, body, 29.0 * s, Color("#FFC74B"), Color("#E67208"))
 		# Subtle recessed front label panel
-		var inset_outer := Rect2(w * 0.095, h * 0.42, w * 0.81, h * 0.44)
+		var inset_outer := Rect2(w * 0.095, h * 0.42, w * 0.81, h * 0.43)
 		RaisedStyle.draw_round_rect(ci, inset_outer, 20.0 * s, Color("#C95D07"), Color("#FFD97A"))
 		var inset := inset_outer.grow(-3.2 * s)
 		RaisedStyle.draw_round_rect(ci, inset, 17.0 * s, Color("#FFB333"), Color("#EC7C0C"))
 		# Dark recessed pill at bottom for counter "0/5"
-		var pill := Rect2(w * 0.23, h * 0.77, w * 0.54, h * 0.145)
+		var pill := Rect2(w * 0.23, h * 0.765, w * 0.54, h * 0.145)
 		RaisedStyle.draw_round_rect(ci, pill, 18.0 * s, Color("#B44A05"), Color("#873103"))
 		# Top overhanging rim + dark mouth opening
 		var rim_outer := Rect2(0.0, h * 0.21, w, h * 0.185)
@@ -67,10 +66,8 @@ class BasketVectorBg extends Control:
 		RaisedStyle.draw_round_rect(ci, mouth, 12.0 * s, Color("#883303"), Color("#C65A0A"))
 
 	func _draw_locked(ci: RID, w: float, h: float, s: float, stroke: float) -> void:
-		# Drop shadow
-		RaisedStyle.draw_round_rect(ci, Rect2(w * 0.04, h * 0.36, w * 0.92, h * 0.62), 34.0 * s, Color(0.20, 0.08, 0.02, 0.24), Color(0.20, 0.08, 0.02, 0.34))
 		# Chest body
-		var body_outer := Rect2(w * 0.03, h * 0.34, w * 0.94, h * 0.62)
+		var body_outer := Rect2(w * 0.03, h * 0.34, w * 0.94, h * 0.61)
 		RaisedStyle.draw_round_rect(ci, body_outer, 34.0 * s, Color("#6E320B"), Color("#562304"))
 		var body := body_outer.grow(-stroke)
 		RaisedStyle.draw_round_rect(ci, body, 29.0 * s, Color("#E9AB5D"), Color("#BD732C"))
@@ -111,6 +108,16 @@ func _ready() -> void:
 	_build_ui()
 
 
+func _make_basket_button(description: String, top: float) -> Button:
+	var button := UIThemeHelper.make_video_button(description)
+	button.anchor_left = 0.12
+	button.anchor_right = 0.88
+	button.anchor_top = top
+	button.anchor_bottom = top + 0.33
+	_bin_container.add_child(button)
+	return button
+
+
 func _build_ui() -> void:
 	_bin_container = Control.new()
 	_bin_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -122,13 +129,8 @@ func _build_ui() -> void:
 	_bin_container.add_child(_bin_bg)
 
 	# Nút Fill cỡ lớn dễ chạm ngón tay đặt gọn vào tai trên của giỏ mở
-	_fill_btn = UIThemeHelper.make_video_button("Watch a video to fill this basket")
-	_fill_btn.anchor_left = 0.12
-	_fill_btn.anchor_right = 0.88
-	_fill_btn.anchor_top = 0.00
-	_fill_btn.anchor_bottom = 0.33
+	_fill_btn = _make_basket_button("Watch a video to fill this basket", 0.0)
 	_fill_btn.pressed.connect(func() -> void: fill_pressed.emit(slot_index))
-	_bin_container.add_child(_fill_btn)
 
 	_fill_price = HBoxContainer.new()
 	_fill_price.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -180,14 +182,9 @@ func _build_ui() -> void:
 	UIThemeHelper.apply_game_label_style(_count_label, 36, Color.WHITE, Color("#5A2200"), 6, false)
 	_bin_container.add_child(_count_label)
 
-	_unlock_btn = UIThemeHelper.make_video_button("Watch a video to unlock the third basket")
-	_unlock_btn.anchor_left = 0.22
-	_unlock_btn.anchor_right = 0.78
-	_unlock_btn.anchor_top = 0.51
-	_unlock_btn.anchor_bottom = 0.89
+	_unlock_btn = _make_basket_button("Watch a video to unlock the third basket", 0.535)
 	_unlock_btn.visible = false
 	_unlock_btn.pressed.connect(func() -> void: unlock_pressed.emit())
-	_bin_container.add_child(_unlock_btn)
 
 
 func refresh_fill_price() -> void:
@@ -244,20 +241,34 @@ func update_view(state_dict: Dictionary, can_unlock_more: bool = true) -> void:
 
 
 func get_drop_target_screen_pos() -> Vector2:
-	return _bin_container.global_position + Vector2(_bin_container.size.x * 0.5, _bin_container.size.y * 0.30)
+	# Transfers start while the previous basket is scaled down to 5%.
+	# Aim at the mouth of the replacement in its resting pose.
+	return get_global_transform_with_canvas() * (size * Vector2(0.5, 0.30))
+
+
+func reset_motion() -> void:
+	if _basket_motion != null and _basket_motion.is_valid():
+		_basket_motion.kill()
+	_bin_container.scale = Vector2.ONE
+
+
+func _start_motion() -> Tween:
+	if _basket_motion != null and _basket_motion.is_valid():
+		_basket_motion.kill()
+	_bin_container.pivot_offset = _bin_container.size * 0.5
+	_basket_motion = create_tween()
+	return _basket_motion
 
 
 func play_collect_bounce() -> void:
-	_bin_container.pivot_offset = _bin_container.size * 0.5
-	var tw := create_tween()
+	var tw := _start_motion()
 	tw.tween_property(_bin_container, "scale", Vector2(1.09, 0.92), 0.07).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(_bin_container, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func play_complete_swap_anim(on_mid_swap: Callable) -> void:
-	_bin_container.pivot_offset = _bin_container.size * 0.5
 	_spawn_complete_sparkles()
-	var tw := create_tween()
+	var tw := _start_motion()
 	tw.tween_property(_bin_container, "scale", Vector2(1.16, 0.88), 0.08).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(_bin_container, "scale", Vector2(1.14, 1.16), 0.08).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(_bin_container, "scale", Vector2(0.05, 0.05), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)

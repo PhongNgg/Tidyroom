@@ -1,9 +1,12 @@
 extends Node
-## AudioManager phát âm thanh ASMR tổng hợp bằng Procedural AudioStreamWAV
-## khi chưa thay file .ogg/.wav thật, đồng thời hỗ trợ Haptics nhẹ trên Mobile.
+## Nhạc nền xuyên suốt các màn, hiệu ứng tương tác và rung trên thiết bị di động.
+
+const ROOM_MUSIC := preload("res://assets/audio/music/sunlit_shelves.ogg")
 
 var _players: Array[AudioStreamPlayer] = []
 var _bgm_player: AudioStreamPlayer = null
+var _music_fade: Tween
+var _music_enabled := false
 var _streams: Dictionary = {}
 var _rr_index: int = 0
 const POOL_SIZE := 8
@@ -14,10 +17,10 @@ func _ready() -> void:
 	for i in range(POOL_SIZE):
 		var p := AudioStreamPlayer.new()
 		p.name = "SfxPlayer_%d" % i
+		p.bus = &"SFX"
 		add_child(p)
 		_players.append(p)
 	_build_procedural_sfx()
-	_setup_cozy_bgm()
 	EventBus.settings_changed.connect(_on_settings_changed)
 
 
@@ -48,8 +51,9 @@ func play_sfx(sound_name: StringName, pitch_jitter: float = 0.04, base_pitch: fl
 		_rr_index = (_rr_index + 1) % _players.size()
 	chosen.stream = _streams[sound_name]
 	chosen.pitch_scale = clampf(base_pitch + randf_range(-pitch_jitter, pitch_jitter), 0.5, 2.4)
-	chosen.volume_db = -6.0
 	chosen.play()
+	if sound_name == &"win" or sound_name == &"fail":
+		_duck_for_result()
 
 
 func play_item_pickup_sfx(silhouette_group: int, combo_count: int = 1) -> void:
@@ -77,11 +81,15 @@ func trigger_haptic(duration_ms: int = 18) -> void:
 		Input.vibrate_handheld(duration_ms)
 
 
-func _setup_cozy_bgm() -> void:
+func start_room_music() -> void:
+	# Only a playable room needs a music stream. Keep it across restarts.
+	if _bgm_player != null:
+		return
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.name = "CozyBgmPlayer"
-	_bgm_player.stream = _synth_cozy_bgm_loop()
-	_bgm_player.volume_db = -17.0
+	_bgm_player.stream = ROOM_MUSIC
+	_bgm_player.bus = &"Music"
+	_bgm_player.volume_linear = 0.0
 	add_child(_bgm_player)
 	_apply_bgm_setting()
 
@@ -95,10 +103,35 @@ func _apply_bgm_setting() -> void:
 		return
 	var settings: Dictionary = SaveManager.data.get("settings", {})
 	var enabled := bool(settings.get("bgm_enabled", true))
-	if enabled and not _bgm_player.playing:
-		_bgm_player.play()
-	elif not enabled and _bgm_player.playing:
-		_bgm_player.stop()
+	if enabled == _music_enabled:
+		return
+	_music_enabled = enabled
+	if enabled:
+		if _bgm_player.stream_paused:
+			_bgm_player.stream_paused = false
+		elif not _bgm_player.playing:
+			_bgm_player.play()
+		_fade_music(1.0, 0.45)
+	else:
+		_fade_music(0.0, 0.12)
+		_music_fade.tween_callback(func() -> void: _bgm_player.stream_paused = true)
+
+
+func _fade_music(gain: float, seconds: float) -> void:
+	# One envelope owns the player. A settings change cancels any pending
+	# recovery or pause, while the bus keeps the baseline mix unchanged.
+	if _music_fade != null and _music_fade.is_valid():
+		_music_fade.kill()
+	_music_fade = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_music_fade.tween_property(_bgm_player, "volume_linear", gain, seconds)
+
+
+func _duck_for_result() -> void:
+	if not _music_enabled:
+		return
+	_fade_music(minf(_bgm_player.volume_linear, 0.5), 0.07)
+	_music_fade.tween_interval(0.38)
+	_music_fade.tween_property(_bgm_player, "volume_linear", 1.0, 0.65)
 
 
 func _build_procedural_sfx() -> void:
@@ -119,56 +152,6 @@ func _build_procedural_sfx() -> void:
 	_streams[&"click"] = _synth_tone(540.0, 620.0, 0.045, 0.22)
 	_streams[&"undo"] = _synth_tone(580.0, 340.0, 0.11, 0.26)
 	_streams[&"streak"] = _synth_chord([659.25, 783.99, 1046.5, 1318.5], 0.32, 0.30)
-
-
-func _synth_cozy_bgm_loop() -> AudioStreamWAV:
-	## Tổng hợp vòng hợp âm Cozy Kalimba / Lo-Fi êm dịu (Cmaj7 -> Am7 -> Fmaj7 -> G6, lặp 8 giây).
-	var sample_rate := 16000
-	var chord_sec := 2.0
-	var chords: Array = [
-		[261.63, 329.63, 392.00, 493.88], # Cmaj7
-		[220.00, 261.63, 329.63, 392.00], # Am7
-		[174.61, 220.00, 261.63, 329.63], # Fmaj7
-		[196.00, 246.94, 293.66, 329.63], # G6
-	]
-	var total_sec := chord_sec * float(chords.size())
-	var count := int(sample_rate * total_sec)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	var samples_per_chord := int(sample_rate * chord_sec)
-
-	for c_idx in range(chords.size()):
-		var notes: Array = chords[c_idx]
-		var base_i := c_idx * samples_per_chord
-		for j in range(samples_per_chord):
-			var idx := base_i + j
-			if idx >= count:
-				break
-			var t_local := float(j) / float(sample_rate)
-			var norm_t := float(j) / float(samples_per_chord)
-			# Pad nền ấm mờ nhẹ
-			var pad_env := sin(norm_t * PI)
-			var val := 0.0
-			for n_idx in range(notes.size()):
-				var f: float = float(notes[n_idx])
-				val += sin(TAU * f * t_local) * 0.18 * pad_env
-				# Nốt kalimba rải chậm từng 0.45s
-				var pluck_t := t_local - float(n_idx) * 0.45
-				if pluck_t >= 0.0:
-					var pluck_env := exp(-pluck_t * 3.8) * minf(1.0, pluck_t * 45.0)
-					val += sin(TAU * (f * 2.0) * pluck_t) * 0.14 * pluck_env
-			var sample := clampi(int(val * 0.28 * 32767.0), -32768, 32767)
-			data.encode_s16(idx * 2, sample)
-
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = sample_rate
-	wav.stereo = false
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wav.loop_begin = 0
-	wav.loop_end = count
-	wav.data = data
-	return wav
 
 
 func _synth_tone(freq_start: float, freq_end: float, duration: float, amp: float) -> AudioStreamWAV:

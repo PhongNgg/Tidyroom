@@ -16,7 +16,7 @@ var _slot_icons: Array[TextureRect] = []
 var _slot_unlock_btns: Array[Button] = []
 var _overflow_root: Control
 var _overflow_label: Label
-var _warning_pulse: bool = false
+var _base_tint := Color.WHITE
 var _pulse_time: float = 0.0
 
 
@@ -30,31 +30,30 @@ class TrayVectorBg extends Control:
 		var sx := w / TRAY_REF_SIZE.x
 		var sy := h / TRAY_REF_SIZE.y
 		var s := minf(sx, sy)
-		# Soft drop shadow
-		RaisedStyle.draw_round_rect(ci, Rect2(2.0 * sx, 8.0 * sy, w - 4.0 * sx, h - 6.0 * sy), 42.0 * s, Color(0.24, 0.09, 0.02, 0.22), Color(0.24, 0.09, 0.02, 0.34))
-		# Outer dark-brown border & golden-orange bevel frame
-		var outer := Rect2(0.0, 2.0 * sy, w, h - 10.0 * sy)
+		# Outer dark-brown border & golden-orange bevel frame (clean edges, no excess top shadow)
+		var outer := Rect2(0.0, 2.0 * sy, w, h - 8.0 * sy)
 		RaisedStyle.draw_round_rect(ci, outer, 42.0 * s, Color("#7A3306"), Color("#5C2202"))
 		var frame := outer.grow(-5.5 * s)
 		RaisedStyle.draw_round_rect(ci, frame, 36.0 * s, Color("#FFD460"), Color("#DA6C08"))
 		# Top glossy rim highlight
-		var gloss := Rect2(frame.position.x + 12.0 * sx, frame.position.y + 3.0 * sy, frame.size.x - 24.0 * sx, 16.0 * sy)
-		RaisedStyle.draw_round_rect(ci, gloss, 12.0 * s, Color("#FFF4C2D8"), Color("#FFE08220"))
-		# Inner recessed cream bed
-		var bed_outer := Rect2(19.0 * sx, 19.0 * sy, w - 38.0 * sx, h - 46.0 * sy)
-		RaisedStyle.draw_round_rect(ci, bed_outer, 28.0 * s, Color("#A45112"), Color("#FFE4AA"))
-		var bed := bed_outer.grow(-3.5 * s)
-		RaisedStyle.draw_round_rect(ci, bed, 24.0 * s, Color("#F6DFC2"), Color("#FFF7EB"))
-		# 7 recessed rounded slot wells aligned to exact cell anchors
+		var gloss := Rect2(frame.position.x + 12.0 * sx, frame.position.y + 3.0 * sy, frame.size.x - 24.0 * sx, 14.0 * sy)
+		RaisedStyle.draw_round_rect(ci, gloss, 11.0 * s, Color("#FFF4C2D8"), Color("#FFE08220"))
+		# Inner recessed cream bed evenly framing the 7 slots
+		var bed_outer := Rect2(19.0 * sx, 18.0 * sy, w - 38.0 * sx, h - 42.0 * sy)
+		RaisedStyle.draw_round_rect(ci, bed_outer, 28.0 * s, Color("#B45E1A"), Color("#E6A14A"))
+		var bed := bed_outer.grow(-3.0 * s)
+		RaisedStyle.draw_round_rect(ci, bed, 24.0 * s, Color("#F9E7CF"), Color("#FFF7EB"))
+		# 7 recessed rounded slot wells with clean, even soft border on all 4 sides
 		for i in range(7):
 			var left := (42.0 + 121.0 * i) * sx
 			var well_outer := Rect2(left - 2.0 * sx, 31.0 * sy, 114.0 * sx, 81.0 * sy)
-			RaisedStyle.draw_round_rect(ci, well_outer, 16.0 * s, Color("#C9A582"), Color("#FFF7EB"))
-			var well := well_outer.grow(-3.0 * s)
-			RaisedStyle.draw_round_rect(ci, well, 13.0 * s, Color("#E7CCB0"), Color("#F6E6D3"))
+			RaisedStyle.draw_round_rect(ci, well_outer, 16.0 * s, Color("#DFC2A3"), Color("#EBD3B8"))
+			var well := well_outer.grow(-2.5 * s)
+			RaisedStyle.draw_round_rect(ci, well, 13.5 * s, Color("#EEDAC3"), Color("#F5E7D6"))
 
 
 func _ready() -> void:
+	set_process(false)
 	custom_minimum_size = Vector2(960.0, 158.0)
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -63,13 +62,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var base_col := EconomyManager.get_selected_skin_tint()
-	if not _warning_pulse:
-		_tray_bg.modulate = base_col
-		return
 	_pulse_time += delta
 	var a := 0.5 + 0.5 * sin(_pulse_time * 7.5)
-	_tray_bg.modulate = base_col.lerp(Color(1.0, 0.55, 0.50), a * 0.55)
+	_tray_bg.modulate = _base_tint.lerp(Color(1.0, 0.55, 0.50), a * 0.55)
 
 
 func _build_ui() -> void:
@@ -147,7 +142,11 @@ func update_view(snapshot: Dictionary, catalog: ContentCatalog) -> void:
 	var overflow_cnt: int = int(snapshot.get("overflow_count", 0))
 	var one_left: bool = bool(snapshot.get("is_one_slot_left", false))
 
-	_warning_pulse = one_left or bool(snapshot.get("is_full", false))
+	_base_tint = EconomyManager.get_selected_skin_tint()
+	set_process(one_left or bool(snapshot.get("is_full", false)))
+	if not is_processing():
+		_tray_bg.modulate = _base_tint
+		_pulse_time = 0.0
 
 	for i in range(7):
 		var icon := _slot_icons[i]
@@ -167,6 +166,8 @@ func update_view(snapshot: Dictionary, catalog: ContentCatalog) -> void:
 				icon.visible = false
 
 	_overflow_root.visible = overflow_cnt > 0
+	# Keep the tray and overflow box inside the 1008 px header.
+	_tray_root.custom_minimum_size.x = 890.0 if overflow_cnt > 0 else 924.0
 	_overflow_label.text = "%d" % overflow_cnt
 
 

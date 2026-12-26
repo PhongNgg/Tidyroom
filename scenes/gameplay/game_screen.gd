@@ -40,6 +40,7 @@ var _hints: HintSystem
 var _item_data_by_id: Dictionary = {} # instance_id -> PlacedItemData
 
 var _flying_count: int = 0
+var _basket_flights: Dictionary[int, int] = {}
 var _swapping_count: int = 0
 var _swap_pending: Dictionary = {} # slot_index -> bool
 var _session_generation: int = 0
@@ -58,9 +59,11 @@ const COMBO_WINDOW_SEC := 2.6
 
 
 func _ready() -> void:
+	AudioManager.start_room_music()
 	_build_scene_tree()
 	EventBus.coins_changed.connect(_on_coins_changed)
 	EventBus.lives_changed.connect(_on_lives_changed)
+	EconomyManager.life_timer_tick.connect(_on_lives_changed)
 
 
 func _notification(what: int) -> void:
@@ -72,7 +75,6 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	_refresh_lives_pill()
 	if _is_session_ended or _is_intro_locked or _is_transitioning or _level_data == null:
 		return
 	if _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible:
@@ -102,15 +104,15 @@ func _process(delta: float) -> void:
 
 func trigger_auto_hint_now() -> bool:
 	## Kích hoạt ngay gợi ý trực quan: làm sáng vật phẩm khớp tốt nhất + hiện bàn tay chỉ thẳng vào vật đó.
-	if _hints == null or _level_data == null or _is_session_ended:
+	if _hints == null or _input_blocked() or not GameState.is_hints_enabled():
 		return false
-	var best_iid := _hints.find_best_hint_item(_item_data_by_id, _baskets, _occlusion)
+	var best_iid := _hints.find_best_hint_item(_item_data_by_id, _baskets, _occlusion, not _tray.is_one_slot_left())
 	if best_iid == -1:
 		return false
 	var r_item := _room_world.get_room_item(best_iid)
 	if r_item == null or r_item.is_collected:
 		return false
-	_room_world.clear_all_hints()
+	_clear_active_hint()
 	r_item.set_hint_active(true)
 	_active_hint_item_id = best_iid
 	_room_world.focus_camera_on_world_pos(r_item.global_position)
@@ -119,11 +121,13 @@ func trigger_auto_hint_now() -> bool:
 
 
 func _clear_active_hint() -> void:
+	if _active_hint_item_id == -1:
+		return
+	var item := _room_world.get_room_item(_active_hint_item_id)
+	if item != null:
+		item.set_hint_active(false)
 	_active_hint_item_id = -1
-	if _room_world != null:
-		_room_world.clear_all_hints()
-	if _tutorial_ui != null:
-		_tutorial_ui.hide_hand()
+	_tutorial_ui.hide_hand()
 
 
 func _prepare_background(level_number: int) -> void:
@@ -144,8 +148,11 @@ func start_level(level_number: int, allow_resume: bool = true) -> void:
 	_is_intro_locked = true
 	_has_made_move = false
 	_flying_count = 0
+	_basket_flights.clear()
 	_swapping_count = 0
 	_swap_pending.clear()
+	for slot in _basket_slots_ui:
+		slot.reset_motion()
 	_elapsed_time = 0.0
 	_ftue_taps_done = 0
 	_active_hint_item_id = -1
@@ -348,20 +355,23 @@ func _build_scene_tree() -> void:
 	header_v.add_child(_top_bar)
 
 	var lv_pill := PanelContainer.new()
-	lv_pill.custom_minimum_size = Vector2(0.0, 74.0)
+	lv_pill.name = "LevelPill"
+	lv_pill.custom_minimum_size = Vector2(216.0, 74.0)
+	lv_pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	lv_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lv_pill.add_theme_stylebox_override("panel", _make_pill(Color(0.24, 0.19, 0.22, 0.72), Color(1.0, 1.0, 1.0, 0.42), 2, 24))
 	_top_bar.add_child(lv_pill)
 	_level_badge = Label.new()
 	_level_badge.text = "Level 1"
+	_level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UIThemeHelper.apply_game_label_style(_level_badge, 40, Color.WHITE, Color("#3B1C00"), 6, false)
 	lv_pill.add_child(_level_badge)
 
-	# Pill Trái tim chuẩn Circle Games: kích thước cố định 236x74 đủ chứa tim + MM:SS + dấu '+', bằng chiều cao Level pill
+	# Pill Trái tim chuẩn Circle Games: kích thước cố định 244x74 đủ chứa tim + MM:SS + dấu '+' tròn bằng chiều cao chữ giờ
 	var lives_btn := UIMotion.TouchButton.new()
 	lives_btn.name = "LivesPill"
-	lives_btn.custom_minimum_size = Vector2(236.0, 74.0)
+	lives_btn.custom_minimum_size = Vector2(244.0, 74.0)
 	lives_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	lives_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var lives_sb := _make_pill(Color("#FFF8EB"), Color("#FF9800"), 3, 24)
@@ -429,9 +439,7 @@ func _build_scene_tree() -> void:
 	UIThemeHelper.apply_game_label_style(_lives_timer_label, 30, Color("#6D3200"), Color.WHITE, 4, false)
 	lives_row.add_child(_lives_timer_label)
 
-	_lives_plus_badge = UIThemeHelper.make_green_plus_badge(30.0)
-	_lives_plus_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_lives_plus_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lives_plus_badge = UIThemeHelper.make_green_plus_badge(36.0)
 	_lives_plus_badge.visible = false
 	lives_row.add_child(_lives_plus_badge)
 
@@ -573,7 +581,8 @@ func _build_scene_tree() -> void:
 	_shop_popup.closed.connect(func() -> void:
 		if _fail_popup.visible:
 			_fail_popup.refresh_balance()
-		elif EconomyManager.lives <= 0 and _level_data != null:
+		elif _is_session_ended and not _win_popup.visible and not _is_transitioning:
+			# A life may have regenerated while the refill shop was open.
 			show_out_of_lives_gate()
 		elif not _is_session_ended and not _is_intro_locked and not _settings_popup.visible and not _win_popup.visible and not _confirm_dialog.visible:
 			_room_world.camera.input_enabled = true
@@ -589,7 +598,10 @@ func _build_scene_tree() -> void:
 
 
 func _input_blocked() -> bool:
-	return (_is_session_ended or _is_intro_locked or _is_transitioning or not _room_world.camera.input_enabled
+	# Reserve the final move immediately. Flights and automatic transfers
+	# still settle before deciding whether the player needs a rescue.
+	return (_level_data == null or _is_session_ended or _is_intro_locked or _is_transitioning or not _room_world.camera.input_enabled
+		or _tray.is_full() or _room_world.room_items.is_empty()
 		or _fail_popup.visible or _win_popup.visible or _settings_popup.visible or _shop_popup.visible or _confirm_dialog.visible)
 
 
@@ -619,13 +631,12 @@ func _on_room_item_picked(instance_id: int) -> void:
 
 	_has_made_move = true
 	var pi: PlacedItemData = _item_data_by_id[instance_id]
-	var gen := _session_generation
+	_room_world.remove_free_item(_occlusion, instance_id)
+	_room_world.remove_room_item_ref(instance_id)
 
 	# 2. Kiểm tra có khớp giỏ nào đang mở (và không đang chạy hiệu ứng đổi giỏ) không
 	var match_slot := _baskets.find_matching_slot(pi.category_id)
 	if match_slot != -1 and not _swap_pending.get(match_slot, false):
-		_baskets.collect_into_slot(match_slot)
-		_remove_item_from_graph_and_update_visuals(instance_id)
 		_combo_count += 1
 		_combo_timer = COMBO_WINDOW_SEC
 		var cat_def := EndlessLevelProvider.catalog.get_category(pi.category_id)
@@ -636,46 +647,46 @@ func _on_room_item_picked(instance_id: int) -> void:
 			_show_combo_banner(_combo_count)
 
 		var target_screen := _basket_slots_ui[match_slot].get_drop_target_screen_pos()
-		_room_world.remove_room_item_ref(instance_id)
-		_spawn_room_item_fly_to_hud(r_item, target_screen, func() -> void:
-			_basket_slots_ui[match_slot].play_collect_bounce()
-			_refresh_baskets_ui()
-			_check_basket_completion(match_slot)
-			_evaluate_post_move_state()
-		)
+		_spawn_room_item_fly_to_hud(r_item, target_screen, _begin_basket_flight(match_slot))
 		_advance_ftue_on_tap()
 		return
 
 	# 3. Không khớp giỏ nào -> Đưa vào Holding Tray
-	if not _tray.can_accept():
-		if _flying_count > 0 or _swapping_count > 0:
-			AudioManager.play_sfx(&"blocked")
-			return
-		_trigger_fail_popup()
-		return
-
 	_combo_count = 0
 	_combo_timer = 0.0
 	var tray_slot_idx := _tray.add_item(pi.instance_id, pi.item_id, pi.category_id)
-	_remove_item_from_graph_and_update_visuals(instance_id)
+	var warn_on_arrival := _tray.is_one_slot_left()
 	AudioManager.play_sfx(&"pop_tray")
 	AudioManager.trigger_haptic(12)
 
 	var tray_screen := _tray_bar_ui.get_slot_screen_pos(tray_slot_idx)
-	_room_world.remove_room_item_ref(instance_id)
 	_spawn_room_item_fly_to_hud(r_item, tray_screen, func() -> void:
 		_refresh_tray_ui()
-		if _tray.is_one_slot_left():
+		if warn_on_arrival and _tray.is_one_slot_left():
 			_show_one_slot_warning()
 		_evaluate_post_move_state()
 	)
 	_advance_ftue_on_tap()
 
 
-func _remove_item_from_graph_and_update_visuals(instance_id: int, defer_sync: bool = false) -> void:
-	_occlusion.remove_item(instance_id)
-	if not defer_sync:
-		_room_world.sync_occlusion_visuals(_occlusion)
+func _begin_basket_flight(slot_index: int, auto_transfer: bool = false) -> Callable:
+	# Commit immediately for saving, but wait for each basket's own last
+	# arrival before swapping it. Flights to other baskets can continue.
+	_baskets.collect_into_slot(slot_index)
+	_basket_flights[slot_index] = _basket_flights.get(slot_index, 0) + 1
+	return _on_basket_arrival.bind(slot_index, auto_transfer)
+
+
+func _on_basket_arrival(slot_index: int, auto_transfer: bool) -> void:
+	_basket_flights[slot_index] -= 1
+	if auto_transfer:
+		AudioManager.play_sfx(&"auto_transfer")
+	_refresh_baskets_ui()
+	if _basket_flights[slot_index] == 0 and _baskets.is_slot_completed(slot_index):
+		_check_basket_completion(slot_index)
+	else:
+		_basket_slots_ui[slot_index].play_collect_bounce()
+	_evaluate_post_move_state()
 
 
 func _check_basket_completion(slot_index: int) -> void:
@@ -703,7 +714,6 @@ func _check_basket_completion(slot_index: int) -> void:
 func _run_auto_transfer() -> void:
 	## Hút tự động mọi item khớp từ Hộp Vàng Overflow & Holding Tray bay thật lên Giỏ mới mở!
 	var any_transferred := false
-	var gen := _session_generation
 	var stagger_idx := 0
 
 	for st in _baskets.slots:
@@ -717,7 +727,6 @@ func _run_auto_transfer() -> void:
 		var target_slot_idx := st.slot_index
 
 		for entry in pulled:
-			_baskets.collect_into_slot(target_slot_idx)
 			var src_kind := String(entry["source"])
 			var src_idx := int(entry["source_index"])
 			var start_screen := _tray_bar_ui.get_overflow_screen_pos() if src_kind == "overflow" else _tray_bar_ui.get_slot_screen_pos(src_idx)
@@ -725,15 +734,7 @@ func _run_auto_transfer() -> void:
 
 			var delay := float(stagger_idx) * 0.06
 			stagger_idx += 1
-			_spawn_hud_fly_sprite(item_id, start_screen, target_screen, delay, func() -> void:
-				if gen != _session_generation:
-					return
-				AudioManager.play_sfx(&"auto_transfer")
-				_basket_slots_ui[target_slot_idx].play_collect_bounce()
-				_refresh_baskets_ui()
-				_check_basket_completion(target_slot_idx)
-				_evaluate_post_move_state()
-			)
+			_spawn_hud_fly_sprite(item_id, start_screen, target_screen, delay, _begin_basket_flight(target_slot_idx, true))
 
 		_refresh_tray_ui()
 
@@ -889,7 +890,6 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 	_clear_active_hint()
 	_has_made_move = true
 	AudioManager.play_sfx(&"basket_done")
-	var gen := _session_generation
 	var cat_id := st.order.category_id
 	var needed := st.remaining()
 	var target_screen := _basket_slots_ui[slot_index].get_drop_target_screen_pos()
@@ -898,19 +898,11 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 	var pulled := _tray.extract_matching_items(cat_id, needed)
 	var pull_idx := 0
 	for entry in pulled:
-		_baskets.collect_into_slot(slot_index)
 		var src_kind := String(entry["source"])
 		var src_idx := int(entry["source_index"])
 		var start_screen := _tray_bar_ui.get_overflow_screen_pos() if src_kind == "overflow" else _tray_bar_ui.get_slot_screen_pos(src_idx)
 		var item_id: StringName = entry.get("item_id", &"")
-		_spawn_hud_fly_sprite(item_id, start_screen, target_screen, float(pull_idx) * 0.05, func() -> void:
-			if gen != _session_generation:
-				return
-			_refresh_baskets_ui()
-			if _flying_count == 0:
-				_check_basket_completion(slot_index)
-				_evaluate_post_move_state()
-		)
+		_spawn_hud_fly_sprite(item_id, start_screen, target_screen, float(pull_idx) * 0.05, _begin_basket_flight(slot_index))
 		pull_idx += 1
 	needed = st.remaining()
 	_refresh_tray_ui()
@@ -928,19 +920,14 @@ func _on_fill_basket_pressed(slot_index: int) -> void:
 
 	var room_pull_idx := 0
 	for iid in room_matches:
-		_baskets.collect_into_slot(slot_index)
-		_remove_item_from_graph_and_update_visuals(iid, true)
+		_occlusion.remove_item(iid)
 		var r_item := _room_world.get_room_item(iid)
 		if r_item != null:
 			_room_world.remove_room_item_ref(iid)
-			_spawn_room_item_fly_to_hud(r_item, target_screen, func() -> void:
-				_basket_slots_ui[slot_index].play_collect_bounce()
-				_refresh_baskets_ui()
-				if _flying_count == 0:
-					_check_basket_completion(slot_index)
-					_evaluate_post_move_state()
-			, float(room_pull_idx) * 0.04)
+			_spawn_room_item_fly_to_hud(r_item, target_screen, _begin_basket_flight(slot_index), float(room_pull_idx) * 0.04)
 			room_pull_idx += 1
+		else:
+			_baskets.collect_into_slot(slot_index)
 	if not room_matches.is_empty():
 		_room_world.sync_occlusion_visuals(_occlusion)
 	# Persist both the fill and its cost before the flight animations finish.
@@ -1137,6 +1124,8 @@ func _setup_ftue_for_level() -> void:
 
 
 func _point_hand_to_first_matching_item() -> void:
+	if _is_session_ended or _level_data.tutorial_step_type != "tap_basic" or _ftue_taps_done >= 3 or not GameState.is_hints_enabled():
+		return
 	var free_ids := _occlusion.get_all_free_ids()
 	# Prefer an item already inside the usable viewport before moving the camera.
 	var cam := _room_world.camera
@@ -1153,6 +1142,7 @@ func _point_hand_to_first_matching_item() -> void:
 	if best != -1:
 		var node := _room_world.get_room_item(best)
 		if node != null:
+			_clear_active_hint()
 			_active_hint_item_id = best
 			_room_world.camera.reveal_hint(node.global_position, _ftue_taps_done == 0)
 			node.set_hint_active(true)
@@ -1257,16 +1247,19 @@ func _refresh_lives_pill(force: bool = false) -> void:
 		_lives_plus_badge.visible = not is_full
 
 
-func _on_lives_changed(_new_lives: int) -> void:
-	_refresh_lives_pill(true)
+func _on_lives_changed(_new_lives: int = 0) -> void:
+	_refresh_lives_pill()
 	if _confirm_dialog != null and _confirm_dialog.visible:
 		_confirm_dialog.refresh_lives_view()
+	if _fail_popup != null and _fail_popup.visible:
+		_fail_popup.refresh_try_again_lives()
 
 
 func _refresh_baskets_ui() -> void:
 	var snap := _baskets.get_snapshot()
 	var can_unlock := _baskets.can_unlock_extra_basket()
 	for i in range(mini(snap.size(), _basket_slots_ui.size())):
+		snap[i]["collected"] -= _basket_flights.get(i, 0)
 		_basket_slots_ui[i].update_view(snap[i], can_unlock)
 
 
