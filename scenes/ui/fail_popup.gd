@@ -27,6 +27,7 @@ var _btn_clear_3: BaseButton
 var _btn_clear_1: BaseButton
 var _hold_btn: Button
 var _hold_tween: Tween
+var _no_coins_tween: Tween
 var _mini_tray_hbox: HBoxContainer
 var _overflow_box_label: Label
 var _close_btn: BaseButton
@@ -118,11 +119,6 @@ func _build_ui() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(spacer)
 
-	_close_btn = UIThemeHelper.make_close_button(104.0)
-	_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_close_btn.pressed.connect(func() -> void: give_up_pressed.emit())
-	top_bar.add_child(_close_btn)
-
 	# --- VIEW 1: RESCUE ("Tray is full!") ---
 	_rescue_view = VBoxContainer.new()
 	_rescue_view.set_anchors_preset(Control.PRESET_CENTER)
@@ -134,6 +130,15 @@ func _build_ui() -> void:
 	_rescue_view.add_theme_constant_override("separation", 38)
 	_content_root.add_child(_rescue_view)
 
+	_close_btn = UIThemeHelper.make_close_button(104.0)
+	_close_btn.set_anchors_preset(Control.PRESET_CENTER)
+	_close_btn.offset_left = 300.0
+	_close_btn.offset_right = 404.0
+	_close_btn.offset_top = -530.0
+	_close_btn.offset_bottom = -426.0
+	_close_btn.pressed.connect(func() -> void: give_up_pressed.emit())
+	_content_root.add_child(_close_btn)
+
 	var title := Label.new()
 	title.text = "Tray is full!"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -143,7 +148,7 @@ func _build_ui() -> void:
 	# Sơ đồ trực quan Mini Tray -> Mũi tên cong xanh lá -> Hộp Vàng thật
 	var diagram_v := VBoxContainer.new()
 	diagram_v.alignment = BoxContainer.ALIGNMENT_CENTER
-	diagram_v.add_theme_constant_override("separation", 12)
+	diagram_v.add_theme_constant_override("separation", 18)
 	_rescue_view.add_child(diagram_v)
 
 	var mini_frame := PanelContainer.new()
@@ -157,19 +162,27 @@ func _build_ui() -> void:
 
 	var box_row := HBoxContainer.new()
 	box_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	box_row.add_theme_constant_override("separation", 8)
+	box_row.add_theme_constant_override("separation", 14)
 	diagram_v.add_child(box_row)
 
+	var arrow_holder := Control.new()
+	arrow_holder.custom_minimum_size = Vector2(156.0, 156.0)
+	arrow_holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box_row.add_child(arrow_holder)
+
 	var arrow_ic := TextureRect.new()
-	arrow_ic.texture = UIThemeHelper.TEX_ARROW_CURVED_GREEN
-	arrow_ic.custom_minimum_size = Vector2(144.0, 144.0)
-	arrow_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	arrow_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	arrow_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arrow_ic.texture = UIThemeHelper.TEX_ARROW_CURVED_GREEN
+	arrow_ic.custom_minimum_size = Vector2(148.0, 148.0)
+	arrow_ic.offset_left = 4.0
+	arrow_ic.offset_top = 4.0
+	arrow_ic.offset_right = 152.0
+	arrow_ic.offset_bottom = 152.0
 	arrow_ic.flip_h = true
-	arrow_ic.pivot_offset = Vector2(72.0, 72.0)
+	arrow_ic.pivot_offset = Vector2(74.0, 74.0)
 	arrow_ic.rotation = -PI * 0.5
-	box_row.add_child(arrow_ic)
+	arrow_holder.add_child(arrow_ic)
 
 	var box_holder := Control.new()
 	box_holder.custom_minimum_size = Vector2(228.0, 208.0)
@@ -194,7 +207,7 @@ func _build_ui() -> void:
 
 	# Cân đối phải để Hộp Vàng nằm đúng chính giữa trục dọc
 	var bal_sp := Control.new()
-	bal_sp.custom_minimum_size = Vector2(144.0, 10.0)
+	bal_sp.custom_minimum_size = Vector2(156.0, 10.0)
 	box_row.add_child(bal_sp)
 
 	# 2 nút Play On cỡ lớn viền trắng dày: Clear 3 slots (xanh lá) & Clear 1 slot (vàng cam)
@@ -232,13 +245,20 @@ func _build_ui() -> void:
 	btn_row.add_child(right_wrap["root"])
 
 	_no_coins_label = Label.new()
+	_no_coins_label.set_anchors_preset(Control.PRESET_CENTER)
+	_no_coins_label.offset_left = -480.0
+	_no_coins_label.offset_right = 480.0
+	_no_coins_label.offset_top = 360.0
+	_no_coins_label.offset_bottom = 440.0
 	_no_coins_label.text = ""
 	_no_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_no_coins_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_no_coins_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_no_coins_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_no_coins_label.add_theme_font_size_override("font_size", 34)
 	_no_coins_label.add_theme_color_override("font_color", Color("#FF8A80"))
 	_no_coins_label.visible = false
-	_rescue_view.add_child(_no_coins_label)
+	_content_root.add_child(_no_coins_label)
 
 	# --- VIEW 2: TRY AGAIN (cỡ lớn tối ưu chạm Mobile, chủ đạo vàng cam) ---
 	_try_again_card = PanelContainer.new()
@@ -326,6 +346,7 @@ func _build_ui() -> void:
 
 
 func show_fail(tray_snapshot: Dictionary, catalog: ContentCatalog) -> void:
+	_stop_no_coins_tween()
 	visible = true
 	_rescue_view.visible = true
 	UIMotion.enter(_rescue_view)
@@ -368,6 +389,8 @@ func refresh_balance() -> void:
 
 
 func show_try_again(level_number: int) -> void:
+	_stop_no_coins_tween()
+	_no_coins_label.visible = false
 	visible = true
 	_rescue_view.visible = false
 	_try_again_card.visible = true
@@ -382,13 +405,30 @@ func show_try_again(level_number: int) -> void:
 
 
 func hide_popup() -> void:
+	_stop_no_coins_tween()
 	visible = false
+
+
+func _stop_no_coins_tween() -> void:
+	if _no_coins_tween != null and _no_coins_tween.is_valid():
+		_no_coins_tween.kill()
+	_no_coins_tween = null
+	if _no_coins_label != null:
+		_no_coins_label.modulate.a = 1.0
 
 
 func _show_not_enough_coins(required_cost: int) -> void:
 	AudioManager.play_sfx(&"blocked")
+	_stop_no_coins_tween()
 	_no_coins_label.text = tr("Not enough Coins! Need %d (You have %d)") % [required_cost, EconomyManager.coins]
 	_no_coins_label.visible = true
+	_no_coins_tween = create_tween()
+	_no_coins_tween.tween_interval(2.0)
+	_no_coins_tween.tween_property(_no_coins_label, "modulate:a", 0.0, 0.25)
+	_no_coins_tween.tween_callback(func() -> void:
+		_no_coins_label.visible = false
+		_no_coins_label.modulate.a = 1.0
+	)
 	_coin_pill.pivot_offset = _coin_pill.size * 0.5
 	var tw := create_tween()
 	tw.tween_property(_coin_pill, "scale", Vector2(1.12, 1.12), 0.08)
