@@ -4,6 +4,7 @@ signal startup_finished
 
 const GAME_SCENE := preload("res://scenes/gameplay/game_screen.tscn")
 const LoadingScreen := preload("res://scenes/ui/loading_screen.gd")
+const STARTUP_TIMEOUT_SEC := 10.0
 
 var _game_instance: GameScreen = null
 var _fade_layer: CanvasLayer = null
@@ -17,11 +18,15 @@ func _ready() -> void:
 	_fade_layer.add_child(splash)
 	var level := GameState.current_level
 	# Smooth the actual catalog and first-room milestones even on a warm cache.
+	var elapsed := 0.0
 	while splash.bar.value < 0.9:
 		await get_tree().process_frame
-		var ready := EndlessLevelProvider.get_ready_buffer_end(level) >= level
+		var dt := get_process_delta_time()
+		elapsed += dt
+		var ready := EndlessLevelProvider.get_ready_buffer_end(level) >= level or elapsed >= STARTUP_TIMEOUT_SEC
 		var target := 0.9 if ready else 0.08 + 0.69 * EndlessLevelProvider.get_texture_progress()
-		splash.bar.value = move_toward(splash.bar.value, target, get_process_delta_time())
+		var rate := 2.4 if ready else 1.0
+		splash.bar.value = move_toward(splash.bar.value, target, dt * rate)
 
 	EconomyManager.refresh_life_regeneration()
 	_mount_game_screen(level)

@@ -65,12 +65,18 @@ func _ready() -> void:
 		child.set_anchors_preset(Control.PRESET_CENTER)
 		child.anchor_top = CENTER.y
 		child.anchor_bottom = CENTER.y
-	logo.size = Vector2(950, 634)
-	logo.position = size * CENTER - logo.size * 0.5
-	frame.size = Vector2(704, 86)
-	frame.position = size * CENTER + Vector2(-352, 432)
-	status.size = Vector2(704, 78)
-	status.position = size * CENTER + Vector2(-352, 548)
+	logo.offset_left = -475.0
+	logo.offset_right = 475.0
+	logo.offset_top = -317.0
+	logo.offset_bottom = 317.0
+	frame.offset_left = -352.0
+	frame.offset_right = 352.0
+	frame.offset_top = 432.0
+	frame.offset_bottom = 518.0
+	status.offset_left = -352.0
+	status.offset_right = 352.0
+	status.offset_top = 548.0
+	status.offset_bottom = 626.0
 	resized.connect(queue_redraw)
 
 

@@ -161,8 +161,7 @@ func reset_view(animate: bool = true, duration: float = 0.25, overview: bool = f
 	var bottom := maxf(_bottom_inset, float(safe.get("bottom", 0.0)))
 	var available := vp_sz - Vector2(0.0, _hud_bottom + bottom)
 	var area := _play_area if _play_area.has_area() else room_bounds
-	var fit := minf(available.x / area.size.x, available.y / area.size.y)
-	var min_zoom := _minimum_zoom(vp_sz.y)
+	var min_zoom := _minimum_zoom(vp_sz)
 	var base_zoom := maxf(DEFAULT_ZOOM_MULTIPLIER, min_zoom)
 	var center := area.get_center() - Vector2.DOWN * (_hud_bottom - bottom) * 0.5 / base_zoom
 	if overview:
@@ -251,8 +250,8 @@ func reveal_hint(point: Vector2, immediate: bool = false) -> void:
 		)
 
 
-func _minimum_zoom(_view_height: float) -> float:
-	return MIN_ZOOM
+func _minimum_zoom(view_size: Vector2) -> float:
+	return maxf(MIN_ZOOM, view_size.x / (ROOM_HALF_WIDTH * 2.0))
 
 
 func _apply_zoom_immediate(before: Vector2, after: Vector2, new_zoom: float) -> void:
@@ -260,7 +259,7 @@ func _apply_zoom_immediate(before: Vector2, after: Vector2, new_zoom: float) -> 
 	var view_size := get_viewport_rect().size
 	var center := view_size * 0.5
 	var anchor := position + (before - center) / zoom
-	zoom = Vector2.ONE * clampf(new_zoom, _minimum_zoom(view_size.y), MAX_ZOOM)
+	zoom = Vector2.ONE * clampf(new_zoom, _minimum_zoom(view_size), MAX_ZOOM)
 	position = clamp_world_pos(anchor - (after - center) / zoom)
 	_target_pos = position
 	force_update_scroll()
@@ -278,7 +277,7 @@ func _zoom_at(before: Vector2, after: Vector2, new_zoom: float) -> void:
 func _smooth_zoom_at(screen_pos: Vector2, factor: float) -> void:
 	var view_size := get_viewport_rect().size
 	var base := _target_zoom if _zoom_smoothing else zoom.x
-	_target_zoom = clampf(base * factor, _minimum_zoom(view_size.y), MAX_ZOOM)
+	_target_zoom = clampf(base * factor, _minimum_zoom(view_size), MAX_ZOOM)
 	_zoom_anchor_screen = screen_pos
 	_zoom_smoothing = true
 	_pending_pan_screen = Vector2.ZERO
@@ -300,7 +299,8 @@ func _apply_pan_delta(screen_rel: Vector2) -> void:
 func _top_rebound_speed() -> float:
 	# Exponential friction carries the camera about speed / INERTIA_DECEL.
 	# Reflect only Y and keep the travel in screen pixels at every zoom.
-	if not bg_world_rect.has_area() or zoom.y <= MIN_ZOOM + 0.001:
+	var vp_sz := get_viewport().get_visible_rect().size if is_inside_tree() and get_viewport() != null else Vector2(1080.0, 1920.0)
+	if not bg_world_rect.has_area() or zoom.y <= _minimum_zoom(vp_sz) + 0.001:
 		return 0.0
 	var travel := clampf(-_pan_velocity.y * zoom.y * 0.22 / INERTIA_DECEL, TOP_REBOUND_MIN_PX, TOP_REBOUND_MAX_PX)
 	return travel * INERTIA_DECEL / zoom.y
@@ -487,7 +487,8 @@ func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
 	var half_view := vp_sz * 0.5 / maxf(z, 0.01)
 	var safe := UIThemeHelper.get_safe_margins(get_viewport())
 	var safe_bottom := float(safe.get("bottom", 0.0))
-	var zoom_blend := clampf((z - MIN_ZOOM) / OVERVIEW_BLEND_SPAN, 0.0, 1.0)
+	var min_zoom := _minimum_zoom(vp_sz)
+	var zoom_blend := clampf((z - min_zoom) / OVERVIEW_BLEND_SPAN, 0.0, 1.0)
 	var bottom := lerpf(safe_bottom, maxf(_bottom_inset, safe_bottom), zoom_blend)
 
 	var play_half_x := ROOM_HALF_WIDTH
@@ -497,7 +498,7 @@ func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
 	var min_x := -max_room_half_x + half_view.x
 	var max_x := max_room_half_x - half_view.x
 	var cx: float
-	if min_x >= max_x:
+	if min_x >= max_x - 0.5:
 		cx = 0.0
 	else:
 		cx = clampf(pos.x, min_x, max_x)
@@ -511,7 +512,7 @@ func clamp_world_pos(pos: Vector2, at_zoom: float = -1.0) -> Vector2:
 	var min_y := room_top_y + half_view.y - _hud_bottom / maxf(z, 0.01)
 	var max_y := room_bot_y - half_view.y + bottom / maxf(z, 0.01)
 	var cy: float
-	if min_y >= max_y:
+	if min_y >= max_y - 0.5:
 		cy = (min_y + max_y) * 0.5
 	else:
 		cy = clampf(pos.y, min_y, max_y)

@@ -305,8 +305,9 @@ func _check_top_rebound(camera: RoomCamera) -> void:
 	_touch(0, start, true)
 	_drag(0, start, end)
 	await create_timer(0.35).timeout
+	var backdrop_top: float = camera.get_parent()._backdrop_rect.position.y
 	_check(absf(camera.position.y - edge) < 1.0, "Drag did not reach the top")
-	_check(camera.position.y - center.y / camera.zoom.y >= camera.bg_world_rect.position.y - 0.01, "Drag exposed the top of the backdrop")
+	_check(camera.position.y - center.y / camera.zoom.y >= backdrop_top - 0.01, "Drag exposed outside the room backdrop")
 	_touch(0, end, false)
 	await create_timer(0.16).timeout
 	_check((camera.position.y - edge) * camera.zoom.y > 5.0, "Held drag did not rebound on release")
@@ -318,7 +319,12 @@ func _check_top_rebound(camera: RoomCamera) -> void:
 	await create_timer(0.95).timeout
 	_check(not camera.is_processing() and camera.position.y > edge, "Top rebound failed to settle inside the room")
 	camera._zoom_at(center, center, 0.1)
-	_check(camera.position.y - center.y / camera.zoom.y >= camera.bg_world_rect.position.y - 0.01, "Zoom out exposed the top of the backdrop")
+	var min_z := camera._minimum_zoom(root.get_visible_rect().size)
+	_check(is_equal_approx(camera.zoom.x, min_z), "Zoom out did not clamp to minimum zoom")
+	_check(is_equal_approx(camera.position.x, 0.0), "Zoom out did not center room horizontally")
+	_check((RoomCamera.ROOM_VISUAL_TOP_Y - camera.position.y) * camera.zoom.y + center.y >= camera._hud_bottom - 0.5,
+		"Zoom out placed room behind trays/HUD")
+	_check(camera.position.y - center.y / camera.zoom.y >= backdrop_top - 0.01, "Zoom out exposed outside the room backdrop")
 
 
 func _check_blocked_badge(game: Node) -> void:
@@ -364,9 +370,24 @@ func _check_video_unlocks(game: Node) -> void:
 		_check(basket.size.is_equal_approx(open_btn.size), "Locked basket video button size differs from Fill")
 		_check(UIMotion.hit_rect(basket).size.is_equal_approx(UIMotion.hit_rect(open_btn).size),
 			"Locked basket video touch area differs from Fill")
-	for btn: Button in [sixth, seventh, basket, fill]:
+	for btn: Button in [sixth, seventh]:
 		_check(btn.visible and btn.text.is_empty() and btn.icon == UIThemeHelper.TEX_REWARDED_VIDEO, "Expected a video icon only")
 		_check(btn.get_theme_constant("icon_max_width") == UIThemeHelper.VIDEO_ICON_WIDTH, "Video icon size mismatch")
+	var fill_slot: Control = game._basket_slots_ui[0]
+	var lock_slot: Control = game._basket_slots_ui[2]
+	var unlock_row: HBoxContainer = lock_slot._unlock_ad_label.get_parent()
+	for entry in [
+		[fill, fill_slot._fill_ad_row, fill_slot._fill_ad_label, "Fill"],
+		[basket, unlock_row, lock_slot._unlock_ad_label, "Unlock"],
+	]:
+		var b: Button = entry[0]
+		var row: HBoxContainer = entry[1]
+		var lbl: Label = entry[2]
+		var key: String = entry[3]
+		var icon_node := row.get_child(0) as TextureRect
+		_check(b.visible and b.icon == null and row.visible, "Expected labeled video button row for " + key)
+		_check(icon_node != null and icon_node.texture == UIThemeHelper.TEX_REWARDED_VIDEO, "Missing video icon for " + key)
+		_check(lbl.text == key and row.get_combined_minimum_size().x <= b.size.x - 16.0, "Video button label overflow for " + key)
 	for btn: Button in [seventh, basket]:
 		var pos := btn.get_global_rect().get_center()
 		_click(pos, true)
@@ -441,7 +462,7 @@ func _check_pause_during_fill(game: Node) -> void:
 	_check(economy.coins == 349 and game._baskets.slots[2].is_full(), "Third basket did not accept a second paid fill")
 	await create_timer(1.3).timeout
 	for slot in game._basket_slots_ui:
-		_check(slot._fill_btn.icon == UIThemeHelper.TEX_REWARDED_VIDEO and not slot._fill_price.visible,
+		_check(slot._fill_ad_row.visible and slot._fill_btn.icon == null and not slot._fill_price.visible,
 			"Every basket must offer a video at 349 coins")
 	for index in [1, 0]:
 		game._on_fill_basket_pressed(index)
@@ -450,7 +471,7 @@ func _check_pause_during_fill(game: Node) -> void:
 		await create_timer(1.3).timeout
 	economy.add_coins(1)
 	for slot in game._basket_slots_ui:
-		_check(slot._fill_btn.icon == null and slot._fill_price.visible, "Price not restored at 350 coins")
+		_check(slot._fill_btn.icon == null and not slot._fill_ad_row.visible and slot._fill_price.visible, "Price not restored at 350 coins")
 	game._on_fill_basket_pressed(0)
 	_check(economy.coins == 0 and not ui._fill_price.visible, "Exact balance must buy the fill and switch to video")
 	await create_timer(1.3).timeout

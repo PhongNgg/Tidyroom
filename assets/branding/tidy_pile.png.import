@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/tidy_pile.png-3db282cd40e3b18ef706089f9b35188
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

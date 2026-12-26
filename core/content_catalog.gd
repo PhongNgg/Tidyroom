@@ -170,16 +170,16 @@ func _register_all_room_blueprints() -> void:
 	# 10 phòng nền 45° oblique (gồm đúng Art Studio & Cinema Lobby từ ảnh tham chiếu!)
 	# wall_color matches background pixel (6, 6) without a GPU readback.
 	var room_specs: Array = [
-		[&"study_desk", "Study Desk", "study", Color("#D8B48A"), Color("#F0E0C8"), Color("#7B5A42"), [&"notebook", &"textbook", &"pencil", &"scissors", &"coffee_cup", &"eyeglasses", &"laptop", &"backpack", &"phone", &"night_lamp"]],
+		[&"study_desk", "Study Desk", "study", Color("#D8B48A"), Color("#EFDEC6"), Color("#7B5A42"), [&"notebook", &"textbook", &"pencil", &"scissors", &"coffee_cup", &"eyeglasses", &"laptop", &"backpack", &"phone", &"night_lamp"]],
 		[&"cozy_kitchen", "Cozy Kitchen", "kitchen", Color("#DFC49C"), Color("#F3E6D4"), Color("#8C5E3C"), [&"ceramic_mug", &"bottled_drink", &"sauce_bottle", &"croissant", &"sandwich", &"pizza_box", &"coffee_cup", &"burger"]],
-		[&"living_room", "Living Room", "living", Color("#C9A27E"), Color("#ECD9C2"), Color("#6E503E"), [&"pillow", &"headphones", &"comic_book", &"ceramic_mug", &"plush_toy", &"laptop", &"eyeglasses", &"popcorn", &"scarf", &"phone", &"tissue_box", &"night_lamp"]],
-		[&"mini_cafe", "Coffee Bar", "cafe", Color("#BA8F68"), Color("#E9D4BB"), Color("#5C3D2E"), [&"coffee_cup", &"croissant", &"milkshake", &"sandwich", &"ceramic_mug", &"bottled_drink", &"burger", &"fries"]],
-		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EDD5DB"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop", &"shirt", &"pants", &"dress", &"skirt", &"scarf", &"alarm_clock", &"mirror", &"night_lamp", &"phone", &"tissue_box"]],
+		[&"living_room", "Living Room", "living", Color("#C9A27E"), Color("#EED7C6"), Color("#6E503E"), [&"pillow", &"headphones", &"comic_book", &"ceramic_mug", &"plush_toy", &"laptop", &"eyeglasses", &"popcorn", &"scarf", &"phone", &"tissue_box", &"night_lamp"]],
+		[&"mini_cafe", "Coffee Bar", "cafe", Color("#BA8F68"), Color("#E8D3BA"), Color("#5C3D2E"), [&"coffee_cup", &"croissant", &"milkshake", &"sandwich", &"ceramic_mug", &"bottled_drink", &"burger", &"fries"]],
+		[&"bedroom_nook", "Cozy Bedroom", "bedroom", Color("#D2AE8D"), Color("#EFD5DB"), Color("#7C5668"), [&"tshirt", &"pillow", &"backpack", &"eyeglasses", &"plush_toy", &"notebook", &"headphones", &"laptop", &"shirt", &"pants", &"dress", &"skirt", &"scarf", &"alarm_clock", &"mirror", &"night_lamp", &"phone", &"tissue_box"]],
 		[&"art_studio", "Art Studio", "art", Color("#D8A670"), Color("#E5B8C5"), Color("#846249"), [&"paint_brush", &"paint_jar", &"sketch_frame", &"pencil", &"scissors", &"notebook", &"ceramic_mug", &"pillow", &"backpack", &"tshirt"]],
 		[&"cinema_lobby", "Cinema Lobby", "cinema", Color("#6E2440"), Color("#43172A"), Color("#D4A238"), [&"bottled_drink", &"onion_rings", &"burger", &"fries", &"popcorn", &"clapperboard", &"cinema_glasses", &"plush_toy", &"dino_toy", &"laptop", &"speaker", &"bowling_ball", &"milkshake", &"pizza_box", &"tshirt", &"pants", &"pillow", &"scarf"]],
-		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#DAECEB"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt", &"shirt", &"pants", &"mirror", &"tissue_box"]],
+		[&"bathroom_vanity", "Bathroom Vanity", "bath", Color("#A9D6D2"), Color("#DBEDEC"), Color("#488885"), [&"towel", &"shampoo_bottle", &"toothbrush", &"rubber_duck", &"spray_can", &"ceramic_mug", &"eyeglasses", &"tshirt", &"shirt", &"pants", &"mirror", &"tissue_box"]],
 		[&"kids_playroom", "Kids Playroom", "kids", Color("#E4C389"), Color("#FAE4B7"), Color("#C97B4B"), [&"toy_block", &"dino_toy", &"plush_toy", &"comic_book", &"bowling_ball", &"pillow", &"backpack", &"pencil", &"rubber_duck", &"headphones", &"dress", &"skirt"]],
-		[&"retro_garage", "Retro Workshop", "garage", Color("#9CA3A8"), Color("#6C777F"), Color("#D97724"), [&"wrench", &"screwdriver", &"spray_can", &"scissors", &"paint_jar", &"speaker", &"backpack", &"bottled_drink", &"pizza_box", &"laptop", &"tshirt", &"towel", &"scarf"]],
+		[&"retro_garage", "Retro Workshop", "garage", Color("#9CA3A8"), Color("#6A747C"), Color("#D97724"), [&"wrench", &"screwdriver", &"spray_can", &"scissors", &"paint_jar", &"speaker", &"backpack", &"bottled_drink", &"pizza_box", &"laptop", &"tshirt", &"towel", &"scarf"]],
 	]
 
 	for r in room_specs:

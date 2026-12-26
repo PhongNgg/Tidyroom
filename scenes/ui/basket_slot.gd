@@ -11,6 +11,7 @@ signal unlock_pressed()
 const RaisedStyle := preload("res://scenes/ui/raised_style.gd")
 const AD_ICON_SIZE := Vector2(48.0, 34.0)
 const AD_ROW_SEPARATION := 8
+const AD_LABEL_OUTLINE := 6
 
 var slot_index: int = 0
 
@@ -154,7 +155,7 @@ func _build_ad_row(button: Button, text_key: String) -> Dictionary:
 	label.text = text_key
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemeHelper.apply_game_label_style(label, 34, Color.WHITE, Color("#6D3200"), 6, true)
+	UIThemeHelper.apply_game_label_style(label, 34, Color.WHITE, Color("#6D3200"), AD_LABEL_OUTLINE, true)
 	row.add_child(label)
 	return {"row": row, "label": label}
 
@@ -163,7 +164,7 @@ func _fit_ad_label(button: Button, label: Label) -> void:
 	if button == null or label == null:
 		return
 	var btn_w := maxf(button.size.x, custom_minimum_size.x * (button.anchor_right - button.anchor_left))
-	var usable_text_w := maxf(64.0, btn_w - 36.0 - AD_ICON_SIZE.x - float(AD_ROW_SEPARATION))
+	var usable_text_w := maxf(64.0, btn_w - 36.0 - AD_ICON_SIZE.x - float(AD_ROW_SEPARATION) - float(AD_LABEL_OUTLINE * 2))
 	var base_size := 31 if TranslationServer.get_locale() == "vi" else 34
 	var display_text := tr(label.text)
 	var text_w := UIThemeHelper.FONT_DISPLAY.get_string_size(display_text, HORIZONTAL_ALIGNMENT_LEFT, -1, base_size).x
