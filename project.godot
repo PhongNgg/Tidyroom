@@ -17,8 +17,8 @@ config/name_localized={
 config/description="Stack-Sort Hidden Object Puzzle with Playliner Difficulty & Endless Pre-Generated Rooms"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-boot_splash/show_image=false
-boot_splash/bg_color=Color(0.137, 0.655, 0.855, 1)
+boot_splash/bg_color=Color(1, 0.737255, 0.14902, 1)
+boot_splash/image="res://assets/branding/tidy_pile.png"
 config/icon="res://assets/icons/android/ic_launcher_512.png"
 
 [autoload]

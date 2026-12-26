@@ -330,6 +330,8 @@ static func make_framed_mascot(mascot_tex: Texture2D, box_size: float = 104.0, u
 	img.offset_top = inset
 	img.offset_bottom = -inset
 	img.texture = mascot_tex
+	img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	holder.add_child(img)

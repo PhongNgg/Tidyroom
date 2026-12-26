@@ -4,7 +4,7 @@ extends Control
 ## Dùng banner gọn + bàn tay chỉ dẫn nhún nhẹ mà vẫn cho người chơi chạm trực tiếp vào vật phẩm.
 
 const BANNER_INSET := 280.0
-const TEX_MASCOT := preload("res://assets/icons/android/ic_launcher_192.png")
+const TEX_LOGO := preload("res://assets/icons/android/ic_launcher_192.png")
 
 var _banner_panel: PanelContainer
 var _banner_label: Label
@@ -28,8 +28,8 @@ func _build_ui() -> void:
 	_banner_panel.offset_top = -BANNER_INSET
 	_banner_panel.offset_bottom = -128.0
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.11, 0.16, 0.28, 0.92)
-	sb.border_color = Color("#FFCA28")
+	sb.bg_color = Color("#572509F0")
+	sb.border_color = UIThemeHelper.PANEL[2]
 	sb.set_border_width_all(4)
 	sb.set_corner_radius_all(22)
 	sb.corner_detail = 16
@@ -49,9 +49,9 @@ func _build_ui() -> void:
 	h.add_theme_constant_override("separation", 14)
 	_banner_panel.add_child(h)
 
-	var bear := UIThemeHelper.make_framed_mascot(TEX_MASCOT, 78.0)
-	bear.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(bear)
+	var logo := UIThemeHelper.make_framed_mascot(TEX_LOGO, 116.0, false)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(logo)
 
 	_banner_label = Label.new()
 	_banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -59,7 +59,7 @@ func _build_ui() -> void:
 	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UIThemeHelper.apply_game_label_style(_banner_label, 34, Color.WHITE, Color("#152239"), 6, false)
+	UIThemeHelper.apply_game_label_style(_banner_label, 34, Color.WHITE, UIThemeHelper.INK, 6, false)
 	h.add_child(_banner_label)
 
 	_hand_icon = TextureRect.new()
